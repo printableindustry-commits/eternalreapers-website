@@ -55,23 +55,23 @@
 
   /* ---------- connexion ---------- */
   function showForm(message,logged){
-    card(`<p class="eyebrow">${TO==='officiers'?'Espace officiers':TO==='chef'?'Espace chef de guerre':'Eternal Reapers'}</p>
+    card(`<p class="eyebrow">${(location.hostname.startsWith('dev.')?'DEV · ':'')+(TO==='officiers'?'Espace officiers':TO==='chef'?'Espace chef de guerre':'Eternal Reapers')}</p>
       <h1 class="cx-h">Connexion</h1>
-      ${logged?`<p class="hint cx-logged" data-x="logged">Tu es connecté en tant que <b>${esc(logged.n)}</b>. ${TO!=='officiers'?'':logged.officer?'Pour ouvrir l\'espace officiers, entre ton ID de connexion ci-dessous.':'Ton compte n\'a pas de rang d\'officier : l\'espace officiers ne lui est pas ouvert.'}</p>`:''}
+      ${logged?`<p class="hint cx-logged" data-x="logged">Tu es connecté en tant que <b>${esc(logged.n)}</b>. ${TO!=='officiers'?'':logged.officer?'Pour ouvrir l\'espace officiers, entre ton mot de passe personnel ci-dessous.':'Ton compte n\'a pas de rang d\'officier : l\'espace officiers ne lui est pas ouvert.'}</p>`:''}
       <form id="login" novalidate>
-        <label for="code">${TO==='officiers'?'Ton ID ou le mot de passe des officiers':'Ton code ou ton ID de connexion'}</label>
+        <label for="code">Ton mot de passe personnel pour accéder à la page</label>
         ${secret('code','name="code" aria-describedby="cxHelp" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"')}
         <div class="err" id="loginErr" role="alert">${esc(message||'')}</div>
         <button class="btn main" type="submit">Entrer</button>
       </form>
-      <p class="hint" id="cxHelp">Première fois ? Entre le code donné par un officier (Pseudo-1234).${TO==='officiers'?'':' Officier : le mot de passe des officiers marche aussi.'}</p>
+      <p class="hint" id="cxHelp">Première fois ? Entre le code donné par un officier (Pseudo-1234). Ensuite tu choisiras ton mot de passe personnel.${TO==='officiers'?' Officiers : le mot de passe commun de l\'espace marche aussi.':''}</p>
       ${logged?'<div class="cx-go" data-x="go"></div>':''}`);
     const f=$('#login'),input=$('#code'),err=$('#loginErr'),btn=$('button[type=submit]',f);
     let busy=false;
     f.addEventListener('submit',async e=>{
       e.preventDefault();if(busy)return;
       const v=input.value.trim();err.textContent='';
-      if(!v){err.textContent='Entre ton code ou ton ID.';input.focus();return}
+      if(!v){err.textContent='Entre ton mot de passe personnel (ou ton code d\'activation).';input.focus();return}
       busy=true;btn.disabled=true;btn.textContent='Vérification…';
       try{await attempt(v)}
       catch(x){err.textContent=x.message;busy=false;btn.disabled=false;btn.textContent='Entrer';input.focus();input.select()}
@@ -93,7 +93,7 @@
       try{await api('loginPassword',{password:v},'officiers')}
       catch(e2){
         if(e2.status===429)throw e2;
-        throw new Error('Code, ID ou mot de passe incorrect. Code d\'activation : Pseudo-1234.');
+        throw new Error('Code ou mot de passe incorrect. Code d\'activation : Pseudo-1234.');
       }
       return hello('',()=>go(PAGES.officiers,BACK&&TO==='officiers'?BACK:''));
     }
@@ -117,23 +117,23 @@
     const d=dest(R,officerOk);
     // Page officiers demandée mais pas ouverte : on le dit au lieu de renvoyer en silence ailleurs
     if(TO==='officiers'&&(!officerOk||R.sys)){
-      ss.set('er2.cxmsg',R.officer?'Pour ouvrir l\'espace officiers, entre ton ID de connexion (choisi sur ton espace membre).':'Ton compte n\'a pas de rang d\'officier : tu as été envoyé vers ton espace.');
+      ss.set('er2.cxmsg',R.officer?'Pour ouvrir l\'espace officiers, entre ton mot de passe personnel (celui choisi sur ton espace membre).':'Ton compte n\'a pas de rang d\'officier : tu as été envoyé vers ton espace.');
     }
     hello(R.n,()=>go(d.page,d.hash));
   }
 
-  /* ---------- choix de l'ID de connexion (proposé à la première connexion) ---------- */
+  /* ---------- choix du mot de passe personnel (proposé à la première connexion) ---------- */
   function chooseId(R,pseudo){
     return new Promise(resolve=>{
-      const lead=R.officer?'Choisis ton ID de connexion : c\'est lui qui t\'ouvrira ensuite l\'espace officiers, sans autre mot de passe.':'Choisis ton propre ID : c\'est lui qui te servira à te reconnecter, et le code d\'activation ne marchera plus.';
-      card(`<p class="eyebrow">Bonjour ${esc(pseudo)}</p><h1 class="cx-h">Choisis ton ID de connexion</h1>
+      const lead=R.officer?'Choisis ton mot de passe personnel : c\'est lui qui t\'ouvrira ensuite l\'espace officiers.':'Choisis ton mot de passe personnel : c\'est lui qui te servira à te reconnecter, et le code d\'activation ne marchera plus.';
+      card(`<p class="eyebrow">Bonjour ${esc(pseudo)}</p><h1 class="cx-h">Choisis ton mot de passe personnel</h1>
         <p class="lid-sub">${esc(lead)}</p>
         <ul class="lid-rules"><li>8 à 40 caractères, avec au moins une lettre et un chiffre</li><li>pas d'espace au début ni à la fin</li><li>différent de ton pseudo (${esc(pseudo)}) et sans le contenir</li><li>secret : personne ne le voit, pas même les officiers. Note-le bien.</li></ul>
         <form id="lid" novalidate>
-          <label for="id1">Ton ID de connexion</label>${secret('id1','autocomplete="new-password" autocapitalize="off" spellcheck="false"')}
-          <label for="id2">Confirme ton ID</label>${secret('id2','autocomplete="new-password" autocapitalize="off" spellcheck="false"')}
+          <label for="id1">Ton mot de passe personnel pour accéder à la page</label>${secret('id1','autocomplete="new-password" autocapitalize="off" spellcheck="false"')}
+          <label for="id2">Confirme ton mot de passe personnel</label>${secret('id2','autocomplete="new-password" autocapitalize="off" spellcheck="false"')}
           <div class="err" id="lidErr" role="alert"></div>
-          <div class="cx-acts"><button class="btn main" type="submit">Enregistrer mon ID</button><button class="btn" type="button" data-x="later">Plus tard</button></div>
+          <div class="cx-acts"><button class="btn main" type="submit">Enregistrer mon mot de passe</button><button class="btn" type="button" data-x="later">Plus tard</button></div>
         </form>`);
       const f=$('#lid'),err=$('#lidErr');
       $('[data-x=later]').addEventListener('click',()=>resolve(null));

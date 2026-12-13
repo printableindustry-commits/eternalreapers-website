@@ -1,5 +1,6 @@
 config.php
 discord_config.php
+SECRETS.env
 data/*
 !data/.htaccess
 !data/.gitignore
@@ -7,3 +8,4 @@ data/*
 !data/captures/.htaccess
 *.lock
 .DS_Store
+.ovhconfig
