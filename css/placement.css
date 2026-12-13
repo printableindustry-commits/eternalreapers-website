@@ -1,0 +1,232 @@
+/* placement : styles du lot L5 (écran 6, placement des parties). Jetons var(--…) uniquement. */
+
+/* ---------- en-tête de la vue ---------- */
+.v-placement .pl-vtitle{display:block}
+.v-placement .pl-vtitle .eyebrow{margin:0 0 6px;letter-spacing:.08em}
+.v-placement .pl-vtitle .vt{font-size:40px}
+
+/* ---------- barre : sélecteur d'événement et boutons ---------- */
+.pl-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 14px}
+.pl-sel{display:flex;align-items:center;gap:10px;min-width:0;flex:0 1 420px}
+.pl-sel .pl-lab{color:var(--muted);font-size:13px;text-transform:var(--label-case);letter-spacing:var(--label-spacing);flex:none}
+.pl-sel select{min-width:0;flex:1 1 auto;max-width:100%}
+.pl-acts{display:flex;flex-wrap:wrap;gap:10px}
+.pl-note{margin:0 0 12px;color:var(--muted);font-size:14px;display:flex;gap:8px;align-items:center}
+.pl-warn{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:0 0 16px;padding:10px 14px;border:1px solid var(--gold-line);border-radius:var(--radius);background:var(--warn-bg);color:var(--text);font-size:14px}
+.pl-warn b{color:var(--warn)}
+.pl-warn.info{border-color:var(--line);background:var(--sunk);color:var(--muted)}
+.pl.busy,.vsub.busy .pl{opacity:.7;pointer-events:none}
+
+/* ---------- grille 4 × 3 et panneau Non placés ---------- */
+.pl-main{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;align-items:start}
+.pl-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+.pl-cols>.pl-ch{align-self:end;margin-bottom:-2px}
+.pl-ch{margin:0;text-align:center;font:600 14px var(--font-title);color:var(--gold);text-transform:var(--label-case);letter-spacing:var(--label-spacing);padding:2px 0 0}
+.pl-free{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px;align-items:start}
+.pl-free.extra{margin-top:16px}
+.pl-free.extra .pl-ch{grid-column:1/-1;text-align:left}
+
+/* ---------- carte de partie ---------- */
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 12px 12px;min-width:0;position:relative}
+.pcard[draggable=true]{cursor:grab}
+.pcard.over,.pl-un.over{border-color:var(--gold);background:var(--gold-bg)}
+.pc-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.pc-n{font:700 22px var(--font-title);color:var(--cream);line-height:1.1}
+.pc-n.txt{font-size:17px}
+.pc-c{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.pc-c.cap-over{color:var(--no);font-weight:600}
+.pc-g{order:5;flex:1 1 100%;color:var(--gold);font-weight:600;font-size:14px;margin-top:6px;overflow-wrap:anywhere}
+.pc-x{background:none;border:0;color:var(--muted);cursor:pointer;padding:0 2px;font-size:14px}
+.pc-x:hover{color:var(--danger-text)}
+.pc-l{color:var(--muted);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+.pc-h:not(:has(.pc-g))+.pc-l{margin-top:6px}
+.faint{color:var(--faint)}
+.pc-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.pchip{display:inline-flex;align-items:center;gap:5px;max-width:100%;background:transparent;border:1px solid var(--line);border-radius:var(--radius-btn);color:var(--text);padding:4px 9px;font:inherit;font-size:13px;line-height:1.35;cursor:grab;overflow-wrap:anywhere;text-align:left}
+.pchip:hover{border-color:var(--gold-line);color:var(--cream)}
+.pchip.pmore{color:var(--muted);cursor:pointer}
+.pchip.hid{display:none}
+.pabs{font-style:normal;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--no-text);border:1px solid var(--no-line);background:var(--no-bg);border-radius:var(--pill);padding:0 6px;white-space:nowrap}
+.pc-empty{color:var(--faint);font-size:13px;padding:4px 0}
+.pc-none{display:none;color:var(--faint);font-size:13px;margin:10px 0 0}
+.lnk{background:none;border:0;color:var(--gold);cursor:pointer;padding:0;font:inherit;font-size:13px}
+.lnk:hover{color:var(--gold-hi);text-decoration:underline}
+.pc-less{display:block;margin-top:10px}
+
+/* lignes (liste complète) : desktop quand la carte est dépliée ; mobile dans l'accordéon */
+.pc-rows{display:none;list-style:none;margin:10px 0 0;padding:0}
+.pcard.open .pc-chips{display:none}
+.pcard.open .pc-rows{display:block}
+.prow{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--sep);min-width:0}
+.prow:first-child{border-top:0}
+.prow[draggable=true]{cursor:grab}
+.pr-n{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}
+.pr-n b{color:var(--cream);font-weight:500;overflow-wrap:anywhere}
+.pr-n small{color:var(--muted);font-size:12px;flex-basis:100%}
+.pr-k{flex:none;background:none;border:1px solid transparent;border-radius:var(--radius-btn);color:var(--faint);cursor:pointer;width:30px;height:30px;padding:0;font-size:14px}
+.pr-k:hover{color:var(--gold);border-color:var(--line)}
+.pr-k.on{color:var(--gold);border-color:var(--gold-line);background:var(--gold-bg)}
+.pr-mv{flex:none}
+.pc-more{display:none}
+
+/* ---------- Non placés ---------- */
+.pl-un{position:sticky;top:76px;margin:0;padding:16px 18px}
+.pl-un>.ct{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.pl-un .pl-cnt{font:600 13px var(--font-body);color:var(--muted)}
+.pl-un .hint{font-size:13px;margin:0 0 10px}
+.pl-un input[type=search]{width:100%;margin:0 0 8px}
+.pl-un .un-chips{margin:0;max-height:46vh;overflow-y:auto}
+.pl-rappel{margin:14px 0 10px;padding-top:12px;border-top:1px solid var(--sep);color:var(--muted);font-size:13px}
+.pl-out{width:100%}
+.pl-mfoot{display:none}
+
+/* ---------- feuilles ---------- */
+.pl-q{width:100%;margin-bottom:10px}
+.pl-mlist{max-height:55vh;overflow-y:auto}
+.pl-mlist li[hidden]{display:none}
+.pl-wtxt{margin:0 0 6px;color:var(--warn)}
+.sheet .field{display:grid;gap:4px;margin:10px 0}
+.sheet .field select{width:100%}
+
+/* ---------- desktop étroit : grille sur toute la largeur, Non placés dessous ---------- */
+@media(min-width:760px) and (max-width:1199px){
+  .pl-main{grid-template-columns:minmax(0,1fr)}
+  .pl-un{position:static}
+  .pl-un .un-chips{max-height:none}
+}
+
+/* ---------- mobile : segmenté 8/4/2/1, cartes en accordéon, « Non placés (n) » ---------- */
+.pl-seg{display:none}
+@media(max-width:759px){
+  .v-placement .pl-vtitle .vt{font-size:28px}
+  .pl-bar{margin-bottom:10px}
+  .pl-sel{flex:1 1 100%}
+  .pl-sel .pl-lab{display:none}
+  .pl-sel select{width:100%}
+  .pl-bar .pl-acts{display:none}
+  .pl-warn{font-size:13px;padding:8px 12px}
+  .pl-seg{display:block;margin:0 0 12px}
+  .pl-seg .seg{width:100%}
+  .pl-main{grid-template-columns:minmax(0,1fr)}
+  .pl-un{display:none}
+  .pl-cols{grid-template-columns:minmax(0,1fr);gap:10px}
+  .pl-cols>.pl-ch,.pl-cols>.pcard-gap,.pl-cols>.pcard{display:none}
+  .pl-cols[data-show="8"]>.pcard[data-col="8"],.pl-cols[data-show="4"]>.pcard[data-col="4"],
+  .pl-cols[data-show="2"]>.pcard[data-col="2"],.pl-cols[data-show="1"]>.pcard[data-col="1"]{display:block}
+  .pl-free.extra{margin-top:12px}
+  .pcard{padding:12px 14px}
+  .pcard[draggable=true]{cursor:default}
+  .pc-h{cursor:pointer;flex-wrap:nowrap;align-items:baseline}
+  .pc-g{order:0;flex:0 1 auto;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pc-chips,.pcard.open .pc-chips{display:none}
+  .pc-rows,.pcard.open .pc-rows{display:none}
+  .pcard.acc{border-color:var(--gold-line);background:var(--card-hi)}
+  .pcard.acc .pc-rows{display:block;margin-top:8px;border-top:1px solid var(--sep)}
+  .pcard.acc .pc-rows .prow:first-child{border-top:0}
+  .pcard.acc:not(.all) .prow.extra{display:none}
+  .pcard.acc:not(.all) .pc-more{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:8px;border-top:1px solid var(--sep);color:var(--muted);font-size:13px}
+  .pcard.acc .pc-none{display:block}
+  .pc-less{display:none}
+  .prow{padding:6px 0}
+  .pr-n small{display:none}
+  .pr-mv{min-height:38px}
+  .pl-mfoot{display:grid;gap:10px;margin-top:14px}
+  .pl-unbtn{width:100%;min-height:48px}
+  .pl-macts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pl-macts .btn{width:100%;font-size:14px;padding-left:8px;padding-right:8px}
+}
+
+/* =====================================================================
+   Placement = écran « Membres & équipes » de la V1 (équipes permanentes), placement.js › placementTeams
+   ===================================================================== */
+.plv-hint{margin:0 0 14px}
+.plv{display:grid;grid-template-columns:465px minmax(0,1fr);gap:18px;align-items:start}
+
+/* liste des membres du clan */
+.plv-list{position:sticky;top:76px;display:flex;flex-direction:column;max-height:calc(100vh - 96px);padding:0;overflow:hidden;margin:0}
+.card h2.plv-lh{margin:0;padding:10px 12px;background:var(--team-head);border-bottom:1px solid var(--gold-line)}
+.plv-fold{display:flex;align-items:baseline;gap:8px;width:100%;background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;text-align:left;cursor:default}
+.plv-lc{margin-left:auto;font:600 13px var(--font-body);color:var(--muted);white-space:nowrap}
+.plv-chev{display:none;color:var(--gold);font-size:14px}
+.plv-lbody{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
+/* pseudo + Ajouter sur une ligne, classe + équipe (libellés longs « Équipe 4.2 · Cendre (8) ») sur la suivante */
+.plv-new{display:grid;grid-template-columns:160px minmax(0,1fr) auto;grid-template-areas:"h h h" "n n b" "c t t";gap:6px;padding:8px 10px;border-bottom:1px solid var(--sep);background:var(--sunk)}
+.plv-new strong{grid-area:h}.plv-new input{grid-area:n;min-width:0}.plv-new [name=c]{grid-area:c}.plv-new [name=team]{grid-area:t}.plv-new .btn{grid-area:b}
+.plv-new strong{color:var(--gold);font-size:14px}
+.plv-new select{min-width:0;width:100%}
+.plv-tools{display:grid;grid-template-columns:minmax(150px,200px) minmax(0,1fr);gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--sep)}
+.plv-tools input{grid-column:1/-1;width:100%}
+.plv-tools select{min-width:0}
+.plv-count{color:var(--muted);font-size:13px;text-align:right}
+.plv-mlist{overflow-y:auto;flex:1 1 auto;min-height:120px}
+.plv-former{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--sep);color:var(--muted);font-size:14px}
+.plv-former span{min-width:0;overflow-wrap:anywhere}
+.plv-former b{color:var(--cream)}
+
+/* grille des équipes */
+.plv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(410px,100%),1fr));gap:16px;min-width:0}
+.plv-team{min-width:0;scroll-margin-top:calc(var(--head-h,0px) + 12px)}
+.plv-team h3{align-items:baseline;gap:8px}
+.plv-tn{min-width:0;overflow-wrap:anywhere}
+.plv-gn{margin-left:8px;font:600 14px var(--font-body);color:var(--gold)}
+.team h3 small.plv-cnt{white-space:nowrap;margin-left:auto}
+/* « Modifier » : 40 px à toucher, sans agrandir l'en-tête de l'équipe */
+.plv-edit{flex:none;align-self:center;width:40px;height:40px;margin:-8px -8px -8px 0;padding:0;background:none;border:0;border-radius:var(--radius-btn);color:var(--gold);font:400 17px/1 var(--font-body);cursor:pointer}
+.plv-edit:hover{background:var(--gold-bg);color:var(--gold-hi)}
+.team h3 small.plv-cnt.low{color:var(--muted)}
+.team h3 small.plv-cnt.high{color:var(--warn)}
+.plv-add{padding:6px 8px;background:var(--sunk)}
+.plv-add select{width:100%}
+
+/* lignes (liste et équipes) */
+.plv-row{display:grid;gap:6px;align-items:center;padding:4px 8px;border-bottom:1px solid var(--sep);min-width:0}
+/* classe 148px comme la V1 (« Demon Hunter », « Nécromancien » en entier), équipe 84px (« Aucune », « 8.1 (8) ») */
+.plv-team .plv-row{grid-template-columns:18px 24px minmax(0,1fr) 148px 84px 30px}
+.plv-list .plv-row{grid-template-columns:18px minmax(0,1fr) 148px 84px 34px}
+.plv-row.lead{background:var(--leader)}
+.plv-row.hit{box-shadow:inset 0 0 0 2px var(--gold)}
+.plv-row.dragging{opacity:.4}
+.plv-row .nm{min-width:0}
+.plv-row input[type=text],.plv-row select{width:100%;min-width:0;padding:3px 4px;font-size:14px}
+.plv-row .btn.small{min-width:0;padding-left:0;padding-right:0}
+.plv-row .star{width:24px;height:28px}
+.plv-row .star:hover{color:var(--cream)}
+.plv-row .star.on:hover{color:var(--gold-hi)}
+.alias{display:block;color:var(--muted);font-size:12px;line-height:1.2;padding:1px 0 0 6px;overflow-wrap:anywhere}
+.grip{font-size:18px;touch-action:none}
+.grip:active{cursor:grabbing}
+.plv [data-drop].over{background:var(--gold-bg)}
+
+@media(min-width:1100px){[data-theme=nouveau] .plv-list{top:calc(var(--head-h,108px) + 8px);max-height:calc(100vh - var(--head-h,108px) - 24px)}}
+/* desktop étroit : liste au-dessus de la grille */
+@media(max-width:1099px){
+  .plv{grid-template-columns:minmax(0,1fr)}
+  .plv-list{position:static;max-height:80vh}
+}
+/* téléphone : pas de glisser-déposer tactile, le menu d'équipe de chaque ligne suffit ; liste repliable ; une colonne */
+@media(max-width:759px){
+  .plv-fold{cursor:pointer}
+  .plv-chev{display:inline}
+  .plv-list.folded .plv-chev{transform:rotate(-90deg)}
+  .plv-list.folded .plv-lbody{display:none}
+  .card h2.plv-lh{padding:12px 14px}
+  .plv-list.folded h2.plv-lh{border-bottom:0}
+  .plv-grid{grid-template-columns:minmax(0,1fr)}
+  .plv-row .grip{display:none}
+  .plv-team .plv-row{grid-template-columns:28px minmax(0,1fr) 84px 34px;grid-template-areas:"s n n x" "s c m m"}
+  .plv-list .plv-row{grid-template-columns:minmax(0,1fr) 84px 38px;grid-template-areas:"n n x" "c m m"}
+  .plv-row .star{grid-area:s}.plv-row .nm{grid-area:n}.plv-row [data-f=c]{grid-area:c}.plv-row [data-f=t]{grid-area:m}.plv-row .btn{grid-area:x}
+  .plv-row{padding:6px 10px}
+  /* Groupes : lignes d'équipe plus serrées (12 équipes de 8 joueurs) ; champs à 16 px gardés (pas de zoom iOS) */
+  .plv-team .plv-row{padding:3px 8px;gap:3px 6px}
+  .plv-team .plv-row :is(input[type=text],select){padding-top:2px;padding-bottom:2px}
+  [data-theme=nouveau] .plv-team .plv-row .btn.small{min-height:40px}
+  .plv-team .plv-row .star{height:24px}
+  .plv-add{padding:4px 8px}
+  .plv-new{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h h" "n n" "c b" "t t"}
+}
+
+/* Groupe mis en vue depuis une remontée : encadré qui clignote */
+@keyframes plvBlink{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 3px var(--gold),0 0 18px var(--gold-line)}}
+.plv-team.plv-blink{animation:plvBlink .7s ease-in-out 6}
+@media(prefers-reduced-motion:reduce){.plv-team.plv-blink{animation:none;box-shadow:0 0 0 3px var(--gold)}}

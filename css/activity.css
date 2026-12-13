@@ -1,0 +1,54 @@
+/* Paramètres › Activité : qui fait quoi (30 lignes par page). Jetons var(--…) uniquement. */
+.act-bar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end;margin-bottom:8px}
+.act-bar .field{margin:0;min-width:0}
+.act-bar select,.act-bar input{min-height:40px;max-width:100%}
+.act-q{flex:1 1 220px}
+.act-q input{width:100%}
+.act-ord{min-height:40px}
+.act-count{margin:6px 2px 10px}
+.act-tbl{width:100%;border-collapse:collapse}
+.act-tbl th{text-align:left;font-size:12px;font-weight:500;color:var(--muted);text-transform:var(--label-case);letter-spacing:var(--label-spacing);padding:10px 8px;border-bottom:1px solid var(--sep);white-space:nowrap}
+.act-tbl td{padding:9px 8px;border-bottom:1px solid var(--sep);vertical-align:top}
+.act-tbl tr:last-child td{border-bottom:0}
+.act-when{white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+.act-tbl b{color:var(--cream);overflow-wrap:anywhere}
+.act-do{overflow-wrap:anywhere}
+.act-pager{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
+.act-pager .btn{min-height:40px}
+.act-pg{color:var(--muted);font-variant-numeric:tabular-nums}
+@media(max-width:759px){
+  .act-bar .field{flex:1 1 140px}
+  .act-bar .act-ord{flex:1 1 100%}
+  .act-tbl thead{display:none}
+  .act-tbl,.act-tbl tbody{display:block}
+  .act-tbl tr{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:10px 0;border-bottom:1px solid var(--sep)}
+  .act-tbl td{display:block;padding:0;border:0}
+  .act-tbl td::before{content:attr(data-l) " : ";color:var(--muted);font-size:12px}
+  .act-tbl td.act-when::before,.act-tbl td:nth-child(2)::before{content:""}
+}
+
+.act-ttl{margin:0 0 4px}
+.act-help{margin:0 0 12px}
+.retention .field{max-width:360px}
+.retention select,.retention input{width:100%;min-height:42px;box-sizing:border-box}
+.retention .btn{margin-top:10px}
+
+/* Calendrier de l'activité (Historique, suivi de la saisie du chef) */
+.dc{width:238px;max-width:100%;padding:10px;border:1px solid var(--line);border-radius:var(--radius-card,12px)}
+.dc-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.dc-h b{color:var(--cream);font-size:13.5px}
+.dc-n{width:30px;height:30px;border:1px solid var(--line);border-radius:var(--radius-btn);background:transparent;color:var(--text);font:inherit;cursor:pointer}
+.dc-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.dc-w{font-size:11px;color:var(--muted);padding:2px 0}
+.dc-d{min-height:30px;display:flex;align-items:center;justify-content:center;font-size:12.5px;color:var(--muted);border:1px solid transparent;border-radius:var(--radius-btn);background:transparent;font-family:inherit}
+.dc-d.on{color:var(--cream);background:var(--gold-bg);border-color:var(--gold-line);font-weight:600;cursor:pointer}
+.dc-d.sel{background:var(--gold);color:var(--on-gold);border-color:var(--gold)}
+.dc-all{width:100%;margin-top:8px}
+.act-cal{margin-left:auto}
+@media(max-width:759px){.act-cal,.dc{width:100%}.act-cal{margin-left:0}}
+.gdo-clog{margin-top:12px;display:grid;gap:12px}
+@media(min-width:760px){.gdo-clog{grid-template-columns:238px minmax(0,1fr);align-items:start}}
+.gdo-cl-list{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.gdo-cl-list li{padding:8px 0;border-bottom:1px solid var(--sep);display:flex;flex-direction:column;gap:2px}
+.gdo-cl-list .t{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.act-bar [hidden]{display:none}

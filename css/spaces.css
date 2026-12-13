@@ -1,0 +1,51 @@
+/* Raccourcis d'espace (Membre · Chef de guerre · Officier) sous l'en-tête de toutes les pages, et page de connexion autonome.
+   Jetons var(--…) uniquement. */
+.spaces{display:flex;justify-content:center;align-items:center;gap:6px;padding:6px 12px;background:var(--frame);border-top:1px solid var(--sep)}
+.spaces a{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:4px 16px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:13.5px;font-weight:600;text-decoration:none;white-space:nowrap}
+.spaces a:hover,.spaces a:focus-visible{color:var(--cream);border-color:var(--gold-line)}
+.spaces a.on{border-color:var(--ok-line);background:var(--ok-bg);color:var(--ok-text)}
+@media(max-width:400px){.spaces{gap:4px;padding:6px 8px}.spaces a{padding:4px 11px;font-size:12.5px}}
+
+/* Paysage avec encoche : la bande va d'un bord à l'autre, comme l'en-tête */
+#top>.spaces{margin:0 calc(0px - env(safe-area-inset-right)) 0 calc(0px - env(safe-area-inset-left))}
+
+/* Page de connexion autonome */
+.cx-head{display:flex;align-items:center;gap:12px;min-height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));background:var(--frame);border-bottom:1px solid var(--line)}
+.cx-main{max-width:520px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.cx-head .tright{margin-left:auto}
+html[data-theme=nouveau] body:not(.officer) .cx-head .brand b{display:block}
+/* Grand emblème décoratif (connexion.html) : vide, affiché par theme-nouveau.css (image : icons/emblem-400.png) */
+.cx-emblem{display:none}
+.cx-card{padding:22px}
+.cx-h{margin:0 0 12px;color:var(--cream);font-size:24px}
+.cx-card label{display:block;margin:14px 0 6px;color:var(--gold);font-size:13px;font-weight:600}
+.cx-card input{display:block;width:100%;min-height:44px;box-sizing:border-box}
+/* Bouton Afficher / Masquer dans le champ : 44 px, il suit la hauteur du champ */
+.cx-card .cx-pass{position:relative;display:flex}
+.cx-card #login .cx-pass{margin:10px 0}
+.cx-card .cx-pass input{padding-right:88px}
+.cx-card #login #code{margin:0}
+#cx .cx-eye{position:absolute;top:0;right:0;bottom:0;width:auto;min-width:80px;min-height:44px;margin:0;padding:0 12px;border:0;border-radius:var(--radius-btn);background:none;box-shadow:none;color:var(--gold);font-size:13px;font-weight:600;text-align:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#cx .cx-eye:hover{color:var(--gold-hi)}
+#cx .cx-eye:focus:not(:focus-visible){outline:0}
+.cx-card .btn.main{width:100%;margin-top:12px;min-height:46px}
+.cx-card .hint{margin:14px 0 0}
+.cx-logged{padding:10px 12px;border:1px solid var(--ok-line);border-radius:var(--radius);background:var(--ok-bg);color:var(--ok-text)}
+.cx-go{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.cx-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cx-acts .btn{flex:1 1 140px;min-height:46px;margin-top:0}
+.lid-sub{margin:0 0 8px;color:var(--text)}
+.lid-rules{margin:0 0 6px;padding-left:18px;color:var(--muted);font-size:13.5px;display:grid;gap:3px}
+
+/* Connexion, Reapers Theme : en-tête aligné sur celui des autres pages, carte alignée à gauche */
+[data-theme=nouveau] .cx-head{min-height:calc(60px + env(safe-area-inset-top));padding-left:max(24px,env(safe-area-inset-left),calc(50vw - 616px));padding-right:max(24px,env(safe-area-inset-right),calc(50vw - 616px))}
+[data-theme=nouveau] .cx-card #login{max-width:none;margin:0;text-align:left}
+[data-theme=nouveau] .cx-card #login #code{text-align:left;font-size:17px}
+[data-theme=nouveau] .cx-card #login label{margin:16px 0 0}
+[data-theme=nouveau] .cx-card #login .cx-pass{margin:8px 0 4px}
+[data-theme=nouveau] .cx-card input{min-height:48px;font-size:16px}
+[data-theme=nouveau] .cx-card .btn{min-height:48px}
+[data-theme=nouveau] .cx-card .btn.small{min-height:40px}
+[data-theme=nouveau] .cx-card #login .btn.main{margin-top:6px}
+[data-theme=nouveau] .cx-card .cx-acts .btn.main{margin-top:0}
+@media(max-width:759px){[data-theme=nouveau] .cx-head{min-height:calc(54px + env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}}

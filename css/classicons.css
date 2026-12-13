@@ -1,0 +1,11 @@
+/* Icônes de classe (classicons.js) : 20 px, au trait, couleur des jetons. */
+.ci{width:20px;height:20px;flex:none;display:inline-block;vertical-align:-5px;color:var(--gold);opacity:.9}
+.ci.ci-x{color:var(--faint);opacity:1}
+/* Icône + pseudo sur une ligne, sans élargir la colonne (le pseudo se coupe ou s'abrège) */
+.ci-nm{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%;vertical-align:middle}
+.ci-nm>b,.ci-nm>span{min-width:0}
+.ci-gap{margin-right:5px}
+/* Placement façon V1 : l'icône prend place dans la colonne du pseudo, les menus gardent leur largeur */
+.plv-row .nm-l{display:flex;align-items:center;gap:5px;min-width:0}
+.plv-row .nm-l input[type=text]{flex:1 1 0;min-width:0;width:auto}
+.plv-former .ci{margin-right:4px}

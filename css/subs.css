@@ -1,0 +1,61 @@
+/* Remplaçants proposés au chef (subs.js, lot L13). Jetons var(--…) uniquement. */
+.sb-box{display:grid;gap:14px;margin-bottom:18px;min-width:0}
+.sb-box[hidden]{display:none}
+.sb-box .card{margin:0}
+.sb-card{min-width:0}
+.sb-card.sb-need{border-color:var(--gold-line)}
+.sb-card .ct{margin:2px 0 6px;overflow-wrap:anywhere}
+.sb-card .eyebrow{margin:0}
+.sb-abs{margin:0 0 4px;overflow-wrap:anywhere}
+.sb-help{margin:0 0 10px;font-size:13px}
+.sb-sub{margin:12px 0 4px}
+.sb-list{list-style:none;margin:0;padding:0}
+.sb-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:9px 0;border-top:1px solid var(--sep);min-width:0}
+.sb-row:first-child{border-top:0}
+.sb-who{flex:1 1 140px}
+.sb-who b{color:var(--cream);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sb-kind{font-size:12px;color:var(--muted)}
+.sb-row .btn{margin-left:auto;max-width:100%}
+.sb-none{margin:10px 0 0}
+.sb-row.sb-off .sb-who b{color:var(--muted);text-decoration:line-through}
+.sb-morebtn{display:none;margin-top:8px}
+.sb-me .ct{overflow-wrap:anywhere}
+.sb-me .hint{margin:4px 0 0}
+.sb-me .hint b{color:var(--cream)}
+.sb-mine{display:grid;gap:14px;margin-bottom:18px}
+.sb-mine .card{margin:0}
+/* Ligne « Remplaçant » dans le tableau de Mon groupe et la carte du chef */
+.gtbl tr.g-sub td.gn b,.cr-row.cr-sub b{color:var(--gold)}
+.g-subtag{margin-left:6px}
+
+/* En-tête compact : titre plus petit, « Remplaçants disponibles » seulement s'il suit la liste des remplaçants pris,
+   phrase d'aide sur le premier encart seulement */
+.sb-card .ct{font-size:clamp(16px,4.2vw,18px);margin:0 0 2px}
+.sb-abs{margin:0 0 2px;font-size:14px}
+.sb-card:not(:has(.sb-taken)) .sb-sub-c{display:none}
+.sb-box .sb-card~.sb-card .sb-help{display:none}
+.sb-who{min-width:0;max-width:100%}
+/* Page chef (chef.html) : 3 candidats d'abord en bureau aussi, le reste derrière « Voir les N autres » */
+.grp .sb-cands:not(.sb-open) .sb-row:nth-child(n+4){display:none}
+.grp .sb-morebtn{display:inline-flex}
+@media(min-width:760px){
+  .sb-row{padding:6px 0}
+}
+
+@media(max-width:759px){
+  /* Encart d'aide : 3 candidats d'abord, le reste derrière « Voir les N autres » ; cibles tactiles de 40 px */
+  html[data-theme] .sb-card .btn.small:is([data-x=sbTake],[data-x=sbDrop],[data-x=sbMore]),.sb-card .btn.small:is([data-x=sbTake],[data-x=sbDrop],[data-x=sbMore]){min-height:40px}
+  .sb-cands:not(.sb-open) .sb-row:nth-child(n+4){display:none}
+  .sb-morebtn{display:inline-flex}
+  .sb-help{display:none}
+  /* Une ligne par candidat : nom et réponse à gauche, bouton à droite */
+  .sb-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"w b" "t b";column-gap:10px;row-gap:2px}
+  .sb-who{grid-area:w;min-width:0;display:flex;align-items:center}
+  .sb-who b{min-width:0}
+  .sb-tags{grid-area:t;min-width:0}
+  .sb-row .btn{grid-area:b;margin-left:0;white-space:normal;max-width:9.5em;text-align:center;line-height:1.2}
+}
+@media(prefers-reduced-motion:reduce){
+  .sb-row .btn{transition:none}
+}

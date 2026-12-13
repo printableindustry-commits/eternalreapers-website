@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Installer l'appli · Eternal Reapers</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+:root{--bg:#0e0c0b;--card:#1a1715;--line:#3a3128;--gold:#d8b46a;--text:#ece4d6;--muted:#a89c8a;--red:#e51e25}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--gold)}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);background:#141110;position:sticky;top:0;z-index:2}
+header img{width:40px;height:40px;border-radius:8px}
+header b{font:600 20px/1.1 Georgia,"Times New Roman",serif;letter-spacing:.04em;color:var(--gold);font-variant:small-caps}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font:600 32px/1.15 Georgia,serif;color:var(--text);margin:8px 0 6px;font-variant:small-caps}
+h2{font:600 24px/1.2 Georgia,serif;color:var(--gold);margin:0 0 4px;font-variant:small-caps}
+.lead{color:var(--muted);margin:0 0 18px;max-width:70ch}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+nav.tabs a{padding:9px 16px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--text);background:var(--card)}
+nav.tabs a:hover,nav.tabs a:focus-visible{border-color:var(--gold);color:var(--gold)}
+section.space{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:0 0 22px;scroll-margin-top:80px}
+.who{color:var(--muted);margin:0 0 16px}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+ol.steps li{display:flex;flex-direction:column;gap:10px}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;flex:none}
+.st{display:flex;gap:10px;align-items:flex-start;min-height:3.2em}
+.st p{margin:3px 0 0}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line)}
+.box{border-left:4px solid var(--gold);background:#16130f;padding:12px 16px;border-radius:8px;margin:14px 0}
+.box h3{margin:0 0 6px;font-size:17px;color:var(--gold)}
+.box p,.box ul{margin:4px 0}
+.notif{max-width:504px}
+.ios ol{padding-left:22px;margin:6px 0}
+kbd{font:inherit;padding:1px 7px;border:1px solid var(--line);border-radius:6px;background:#100e0c}
+footer{color:var(--muted);font-size:14px;text-align:center;padding:10px 16px 30px}
+@media(max-width:760px){
+  ol.steps{grid-template-columns:1fr;gap:26px}
+  figure img{max-width:380px;margin:0 auto}
+  .st{min-height:0}
+  h1{font-size:27px}
+}
+</style>
+</head>
+<body>
+<header><img src="../icons/icon-192.png" alt=""><b>Eternal Reapers · Wiki</b></header>
+<main>
+  <h1>Installer l'appli sur ton téléphone</h1>
+  <p class="lead">Le site s'installe comme une appli : une icône sur ton écran d'accueil, ouverture en plein écran, et tu restes connecté. Rien à télécharger depuis un store, c'est gratuit et ça prend 10 secondes. Choisis ton espace :</p>
+  <nav class="tabs" aria-label="Espaces">
+    <a href="#membre">Membre</a><a href="#chef">Chef de guerre</a><a href="#officiers">Officiers</a><a href="#iphone">iPhone</a><a href="#aide">Ça ne marche pas ?</a>
+  </nav>
+
+  <section class="space" id="membre">
+    <h2>Espace membre</h2>
+    <p class="who">Pour tout le monde : tes disponibilités pour les GDO et les Rites. Connecte-toi d'abord avec ton code personnel (ex. <kbd>Pseudo-1234</kbd>) dans Chrome.</p>
+    <ol class="steps">
+      <li><div class="st"><span class="num">1</span><p>En haut de la page, touche le bouton doré <b>Installer l'appli</b> (la flèche vers le bas), ou le bandeau juste dessous.</p></div>
+        <figure><img src="img/membre-1.png?v=7.7" alt="Page Événements : le bouton Installer l'appli est encadré en rouge en haut à droite" loading="lazy"></figure></li>
+      <li><div class="st"><span class="num">2</span><p>Chrome demande confirmation : touche <b>Installer</b>.</p></div>
+        <figure><img src="img/membre-2.png?v=7.7" alt="Fenêtre Installer l'application de Chrome, le bouton Installer est encadré en rouge" loading="lazy"></figure></li>
+      <li><div class="st"><span class="num">3</span><p>L'icône <b>Reapers</b> est sur ton écran d'accueil. L'appli s'ouvre en plein écran, déjà connectée.</p></div>
+        <figure><img src="img/membre-3.png?v=7.7" alt="L'appli ouverte en plein écran, sans barre d'adresse" loading="lazy"></figure></li>
+    </ol>
+    <div class="box"><h3>Le téléphone confirme</h3><p>Une notification « Appli installée » s'affiche, et le bouton du site devient « Appli installée ? » (l'appli est déjà là).</p>
+      <figure class="notif"><img src="img/notif-installee.png?v=7.7" alt="Notification Android : Reapers, Appli installée" loading="lazy"></figure></div>
+  </section>
+
+  <section class="space" id="chef">
+    <h2>Espace chef de guerre</h2>
+    <p class="who">Pour les chefs de groupe : présences de ton groupe, remplaçants, remontées aux officiers. Connecte-toi avec ton code, puis ouvre <b>Chef de guerre</b> dans le menu de ton profil.</p>
+    <ol class="steps">
+      <li><div class="st"><span class="num">1</span><p>Sur la page de ton groupe, touche <b>Installer l'appli</b> en haut.</p></div>
+        <figure><img src="img/chef-1.png?v=7.7" alt="Page Mon groupe : le bouton Installer l'appli est encadré en rouge" loading="lazy"></figure></li>
+      <li><div class="st"><span class="num">2</span><p>Touche <b>Installer</b> dans la fenêtre de Chrome.</p></div>
+        <figure><img src="img/chef-2.png?v=7.7" alt="Fenêtre Installer l'application, bouton Installer encadré" loading="lazy"></figure></li>
+      <li><div class="st"><span class="num">3</span><p>L'icône <b>Reapers</b> ouvre le dernier espace utilisé : ton groupe, en plein écran.</p></div>
+        <figure><img src="img/chef-3.png?v=7.7" alt="L'appli chef ouverte sur le groupe, en plein écran" loading="lazy"></figure></li>
+    </ol>
+  </section>
+
+  <section class="space" id="officiers">
+    <h2>Espace officiers</h2>
+    <p class="who">Pour les officiers : connecte-toi avec le mot de passe officier sur la page Officiers.</p>
+    <ol class="steps">
+      <li><div class="st"><span class="num">1</span><p>Sur les Statistiques, touche <b>Installer l'appli</b> en haut à droite.</p></div>
+        <figure><img src="img/officiers-1.png?v=7.7" alt="Page Statistiques : le bouton Installer l'appli est encadré en rouge" loading="lazy"></figure></li>
+      <li><div class="st"><span class="num">2</span><p>Touche <b>Installer</b> dans la fenêtre de Chrome.</p></div>
+        <figure><img src="img/officiers-2.png?v=7.7" alt="Fenêtre Installer l'application, bouton Installer encadré" loading="lazy"></figure></li>
+      <li><div class="st"><span class="num">3</span><p>L'icône <b>Reapers</b> ouvre le dernier espace utilisé : l'espace officier, en plein écran.</p></div>
+        <figure><img src="img/officiers-3.png?v=7.7" alt="L'appli officiers ouverte sur les statistiques, en plein écran" loading="lazy"></figure></li>
+    </ol>
+  </section>
+
+  <section class="space ios" id="iphone">
+    <h2>Sur iPhone (Safari)</h2>
+    <p class="who">Apple ne permet pas l'installation en un bouton. Le bouton <b>Installer l'appli</b> affiche ces mêmes explications :</p>
+    <ol>
+      <li>Ouvre le site dans <b>Safari</b>.</li>
+      <li>Touche le bouton <b>Partager</b> (le carré avec une flèche vers le haut).</li>
+      <li>Choisis <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.</li>
+    </ol>
+    <p>Dans l'appli installée sur iPhone, il faudra entrer ton code (ou le mot de passe officier) une fois.</p>
+  </section>
+
+  <section class="space" id="aide">
+    <h2>Ça ne marche pas ?</h2>
+    <div class="box"><h3>Chrome ne propose pas « Installer »</h3>
+      <ul>
+        <li><b>Une seule appli pour tout le site</b> : installée depuis n'importe quel espace, elle s'ouvre sur le dernier espace utilisé (membre, chef ou officiers). Une ancienne appli « ER Chef » ou « ER Officiers » encore installée bloque l'installation : désinstalle-la (voir plus bas).</li>
+        <li><b>Le menu de Chrome affiche « Ouvrir dans l'application »</b> : l'appli est encore installée. Retirer l'icône de l'écran d'accueil ne suffit pas.</li>
+        <li>Le bouton du site devient <b>« Appli installée ? »</b> quand le téléphone a encore l'appli : il explique quoi faire, avec des infos techniques à copier si besoin.</li>
+        <li>Tu n'es pas dans <b>Chrome</b> (par exemple le navigateur intégré à Discord) : ouvre le lien dans Chrome.</li>
+        <li>Sinon, dans Chrome : menu <kbd>⋮</kbd> en haut à droite, puis <b>Installer l'application</b> (ou <b>Ajouter à l'écran d'accueil</b>).</li>
+      </ul></div>
+    <div class="box"><h3>Je suis déconnecté dans l'appli</h3><p>Entre de nouveau ton code personnel : il est donné par un officier. Sur Android, l'appli garde la connexion de Chrome.</p></div>
+    <div class="box"><h3>Désinstaller (pour réinstaller)</h3><p>Ouvre <b>Paramètres du téléphone › Applications</b>, cherche <b>Reapers</b>, <b>ER Chef</b> ou <b>ER Officiers</b> et touche <b>Désinstaller</b> (l'appui long sur l'icône peut seulement la retirer de l'écran d'accueil). Ferme ensuite Chrome (<b>Forcer l'arrêt</b>), rouvre le site et réinstalle. Le site reste accessible dans le navigateur.</p></div>
+  </section>
+</main>
+<footer>Eternal Reapers · images de la version 7.7 (Android, Chrome)</footer>
+</body>
+</html>

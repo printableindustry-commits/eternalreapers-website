@@ -1,0 +1,37 @@
+/* Séries et badges discrets (badges.js, lot L13). Jetons var(--…) uniquement. */
+/* Flamme + série dans son propre compteur de présences */
+.counter .bd-streak{display:inline-flex;align-items:center;gap:3px;margin-left:2px;padding-left:10px;border-left:1px solid var(--sep);color:var(--warn);white-space:nowrap}
+.counter .bd-streak b{font:700 18px var(--font-title);color:var(--warn)}
+.bd-flame{flex:none;display:block}
+
+/* Carte du profil */
+.member-page>[data-x=badges]{max-width:660px;margin-left:auto;margin-right:auto}
+.bd-card{min-width:0}
+.bd-card .hint{font-size:13px}
+.bd-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 4px}
+.bd-stat{border:1px solid var(--line);background:var(--sunk);border-radius:var(--radius);padding:8px 6px;text-align:center;min-width:0}
+.bd-stat b{display:block;font:700 22px var(--font-title);color:var(--cream)}
+.bd-stat span{display:block;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.bd-stat[data-x=cur] b{color:var(--warn)}
+.card h3.bd-sub{margin:14px 0 4px;font-size:15px}
+.bd-list{list-style:none;margin:0;padding:0}
+.bd-badge{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--sep);min-width:0}
+.bd-badge:first-child{border-top:0}
+.bd-ico{flex:none;color:var(--gold)}
+.bd-badge.todo .bd-ico{color:var(--faint)}
+.bd-txt{flex:1 1 auto;min-width:0}
+.bd-txt b{display:block;color:var(--cream);font-weight:600}
+.bd-badge.todo .bd-txt b{color:var(--muted)}
+.bd-txt small{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.bd-when{flex:none;font-size:12px;color:var(--muted);text-align:right;max-width:40%}
+.bd-badge.got .bd-when{color:var(--gold)}
+.bd-more{margin-top:10px}
+.bd-more summary{cursor:pointer;color:var(--muted)}
+.bd-none{margin-top:10px}
+
+@media(max-width:759px){
+  .bd-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){
+  .bd-badge,.bd-streak{transition:none;animation:none}
+}

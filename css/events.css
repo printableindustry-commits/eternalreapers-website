@@ -1,0 +1,142 @@
+/* events : styles du lot L4 (Officiers > Événements, Suivi des guerres). Jetons var(--…) uniquement. */
+
+/* ---------- liste ---------- */
+.evcols{align-items:start;grid-template-columns:minmax(0,1fr) 340px}
+.evlist{padding-bottom:8px}
+.evhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.evhead .eyebrow{margin:0}
+.evhead .seg>button{padding:4px 10px;font-size:13px}
+.evtblwrap{min-width:0}
+.evtbl{width:100%;border-collapse:collapse}
+.evtbl th{text-align:left;font-size:12px;font-weight:500;color:var(--muted);text-transform:var(--label-case);letter-spacing:var(--label-spacing);padding:12px 6px;border-bottom:1px solid var(--sep);white-space:nowrap}
+.evtbl td{padding:10px 6px;border-bottom:1px solid var(--sep);vertical-align:middle}
+.evtbl tbody tr:last-child td{border-bottom:0}
+[data-theme=nouveau] .evtbl td{height:62px}
+.evtbl .ev-t{display:block;color:var(--cream);font-weight:600;overflow-wrap:anywhere}
+.evtbl .ev-s{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.evtbl .ev-sd{display:none}
+.evtbl .ev-d{white-space:nowrap}
+.evtbl .ev-v{white-space:nowrap}
+.evtbl .ev-v .bdg+.bdg{margin-left:4px}
+.evtbl .ev-l .btn.evlink{padding-left:8px;padding-right:8px}
+.evtbl .ev-l .btn{width:118px;line-height:1.2;white-space:normal;text-align:center}
+.evtbl .ev-a{width:40px;text-align:right;padding-right:0}
+.evmore{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;padding:0;background:transparent;border:1px solid var(--line);border-radius:var(--radius-btn);color:var(--muted);cursor:pointer}
+.evmore:hover{color:var(--cream);border-color:var(--gold-line)}
+.evmore svg{width:18px;height:18px}
+.evtbl tr.cancelled .ev-t{text-decoration:line-through;color:var(--muted)}
+.evtbl tr.cancelled .ev-d{color:var(--muted);text-decoration:line-through}
+.evtbl tr.past .ev-n,.evtbl tr.past .ev-d{opacity:.7}
+.evempty{margin:14px 4px}
+.evcamp{display:inline-flex}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- menu d'actions ---------- */
+.evmenu-when{margin:0 0 10px}
+.evmenu .danger{color:var(--danger-text)}
+
+/* ---------- création ---------- */
+.evcreate .ct{margin-bottom:4px}
+.evform .field{margin-top:12px}
+.evform .field:first-child{margin-top:0}
+.evform .field>span{margin-bottom:6px}
+.evform input,.evform select{width:100%;min-height:40px}
+.evform [hidden]{display:none}
+.evform .evrow>.field{margin-top:12px}
+.evform .evrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.evchoice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.evchoice button{min-height:38px;padding:8px;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:var(--radius-btn);cursor:pointer;font:inherit;font-size:14px}
+.evchoice button:hover:not(:disabled){border-color:var(--gold-line)}
+.evchoice button.on{border-color:var(--gold-line);background:var(--gold-bg);color:var(--cream);font-weight:600}
+.evchoice button:disabled{opacity:.4;cursor:not-allowed}
+.evform .evhelp{font-size:13px;margin:14px 0 4px}
+.evform .err{min-height:0;margin:4px 0}
+.evform .err:empty{display:none}
+.evsubmit{width:100%;margin-top:8px}
+.evnew{width:100%;margin-top:2px}
+
+/* ---------- Suivi des guerres : choix de l'événement du jour (officiers) ---------- */
+.warpick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.warpick[hidden]{display:none}
+.warpick button{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:var(--pill);padding:5px 14px;cursor:pointer;font:inherit;font-size:14px}
+.warpick button.on{border-color:var(--gold-line);background:var(--gold-bg);color:var(--cream);font-weight:600}
+.calgrid button.ev{border-style:dashed}
+
+@media(min-width:760px) and (max-width:979px){
+  .evcols{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:759px){
+  .evcols{grid-template-columns:minmax(0,1fr)}
+  .evlist{background:transparent;border:0;padding:0;box-shadow:none}
+  [data-theme] .evlist{padding:0}
+  .evhead{margin-bottom:10px}
+  .evtbl thead{display:none}
+  .evtbl,.evtbl tbody{display:block}
+  .evtbl tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"n v a" "l l l";align-items:start;gap:10px 8px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 12px 12px 14px;margin-bottom:12px}
+  .evtbl td,[data-theme=nouveau] .evtbl td{display:block;padding:0;border:0;height:auto}
+  .evtbl .ev-n{grid-area:n;min-width:0}
+  .evtbl .ev-v{grid-area:v;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  .evtbl .ev-v .bdg+.bdg{margin-left:0}
+  .evtbl .ev-a{grid-area:a;width:auto}
+  .evtbl .ev-l{grid-area:l}
+  .evtbl .ev-l .btn{width:100%}
+  .evtbl .ev-l .muted{display:none}
+  .evtbl td.ev-d{display:none}
+  .evtbl .ev-sx{display:none}
+  .evtbl .ev-sd{display:inline}
+  .evmore{width:30px;height:30px}
+}
+
+/* ---------- Remontées des chefs ---------- */
+.rp-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding:10px 14px;border:1px solid var(--gold-line);border-radius:var(--radius);background:var(--gold-bg);color:var(--cream);text-decoration:none;font-weight:600}
+.rp-banner:hover{border-color:var(--gold)}
+.rp-banner span{color:var(--gold);font-size:18px}
+.rp-card{max-width:920px}
+.rp-bar{display:flex;justify-content:space-between;align-items:flex-start;gap:10px 16px;flex-wrap:wrap}
+.rp-bar .ct{margin:0}
+.rp-help{margin:4px 0 0;font-size:13.5px}
+.rp-card>.eyebrow{margin:14px 0 8px}
+.rp-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rp-item{border:1px solid var(--line);border-radius:var(--radius);background:var(--sunk);padding:12px 14px;min-width:0}
+.rp-item.unread{border-color:var(--gold-line);background:var(--gold-bg)}
+.rp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 12px}
+.rp-who{min-width:0}
+.rp-who b{display:block;color:var(--cream);overflow-wrap:anywhere}
+.rp-who span{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.rp-head .bdg{flex:none}
+.rp-txt{margin:10px 0 0;white-space:pre-line;overflow-wrap:anywhere;color:var(--text)}
+.rp-quote{margin:0 0 6px;padding:8px 10px;border-left:3px solid var(--gold-line);background:var(--sunk)}
+.rp-meta{margin:6px 0 0;color:var(--muted);font-size:12.5px}
+.rp-reply{margin-top:8px;padding:8px 10px;border-left:3px solid var(--gold-line);background:var(--card)}
+.rp-reply span{display:block;color:var(--gold);font-size:12px;font-weight:600}
+.rp-reply p{margin:2px 0 0;white-space:pre-line;overflow-wrap:anywhere}
+.rp-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.rp-empty{margin:10px 2px}
+.rp-ta{display:block;width:100%;resize:vertical;line-height:1.4}
+@media(max-width:759px){
+  .rp-item{padding:10px 12px}
+  .rp-acts .btn{flex:1 1 auto}
+}
+/* « Voir le groupe » : bouton bien visible (doré, icône), poussé à droite de la ligne d'actions sur ordinateur */
+.rp-acts .rp-go{margin-left:auto;display:inline-flex;align-items:center;gap:7px;color:var(--on-gold);border-color:var(--gold);background:var(--gold);font-weight:700;text-decoration:none}
+.rp-acts .rp-go svg{width:17px;height:17px;flex:none}
+.rp-acts .rp-go:hover,.rp-acts .rp-go:focus-visible{color:var(--on-gold);border-color:var(--gold-hi);background:var(--gold-hi)}
+@media(max-width:759px){.rp-acts .rp-go{margin-left:0;flex-basis:100%;justify-content:center}}
+/* Remontées : rangées par GdO, et vue Statistiques */
+.rp-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rp-tools .seg[hidden]{display:none}
+.rp-day{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;margin:10px 2px 0;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.rp-day:first-child{margin-top:0}
+.rp-day h3{margin:0;font-size:15px;color:var(--cream)}
+.rp-day span{color:var(--muted);font-size:13px}
+.rp-kpis{margin:4px 0 6px}
+.rp-kpis .kv em{font-style:normal;font-size:.55em;color:var(--muted)}
+.rp-h{margin:18px 0 8px;font-size:15px;color:var(--cream)}
+.rp-st td.num,.rp-st th.num{text-align:right;white-space:nowrap}
+.rp-kinds{display:flex;flex-wrap:wrap;gap:8px}
+.rp-kind{border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--sunk);color:var(--text);font-size:13.5px}
+.rp-kind b{color:var(--gold)}
+@media(max-width:759px){
+  .rp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rp-st .opt{display:none}
+}

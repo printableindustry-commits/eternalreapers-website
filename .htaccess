@@ -1,0 +1,22 @@
+# Eternal Reapers V2 : fichiers de travail jamais servis (notes de déploiement, exemples de configuration).
+<Files "DEPLOY.txt">
+  Require all denied
+</Files>
+<FilesMatch "^(discord_config\.example\.php|\.gitignore)$">
+  Require all denied
+</FilesMatch>
+# Appli installable (PWA) : type des manifestes ; pages et sw.js toujours revalidés (il ne couvre que ce dossier, jamais la V1)
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+</IfModule>
+<IfModule mod_headers.c>
+  <Files "sw.js">
+    Header set Cache-Control "no-cache"
+  </Files>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.webmanifest$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

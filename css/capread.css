@@ -1,0 +1,140 @@
+/* « Remplir avec une capture » (capread.js) : page chef (Mon groupe) et carte chef de l'espace membre (#/evenements) */
+.gocr .ocr-drop{display:flex;flex-direction:column;align-items:center;gap:2px;padding:18px 12px;border:2px dashed var(--line);border-radius:10px;cursor:pointer;text-align:center}
+.gocr .ocr-drop.over{border-color:var(--gold)}
+.gocr .ocr-drop.busy{opacity:.55;cursor:progress}
+.gocr .ocr-st{min-height:1.2em;margin:8px 0 0}
+.gocr .ocr-st.err{color:var(--no-text)}
+.gocr .ocr-list{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.gocr .ocr-list li{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
+.gocr .ocr-list li.warn b{color:var(--gold)}
+.gocr .ocr-list label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.gocr .ocr-res{display:flex;gap:6px;align-items:center;margin:6px 0}
+.gocr .ocr-miss{font-size:.92em}
+.grp>.gocr{margin-bottom:20px}
+.cr-ocr{margin:14px 0 4px;padding:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--sunk)}
+.cr-ocr .ocr-ttl{margin:0 0 4px;color:var(--cream);font-weight:600}
+.cr-ocr .ocr-drop{padding:12px}
+/* Joueurs ajoutés depuis une capture : hors groupe (membre du clan) ou hors clan */
+.gtbl tr.g-guest td.gn b,.cr-row.cr-guest b{color:var(--gold)}
+.gtbl .g-rm,.cr-row .g-rm{margin-left:6px}
+.cr-row .cr-ext{display:flex;align-items:center;gap:6px}
+.gocr .gacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+/* Ligne ajoutée : badge, présence et « Retirer » passent sous le pseudo quand la place manque */
+.cr-row.cr-guest{flex-wrap:wrap;row-gap:4px}
+.cr-row.cr-guest .cr-n{flex:1 1 100%}
+.cr-row.cr-guest .cr-t{display:flex;align-items:center;gap:6px;margin-left:auto}
+.cr-row .cr-t .g-rm{margin-left:0}
+
+/* Galerie des captures gardées (carte chef, vue officiers) */
+.cr-caps{margin:10px 0 4px}
+.capg-ttl{margin:0 0 6px;color:var(--cream);font-weight:600;font-size:14px}
+.cap-mini.capg{display:flex;flex-wrap:wrap;gap:8px}
+.capg .cap-mt{width:120px;height:68px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--sunk);overflow:hidden;cursor:zoom-in}
+.capg .cap-mt img{width:100%;height:100%;object-fit:cover;display:block}
+.capg-none{margin:0}
+.gocr .ocr-cap{margin:6px 0 0;font-size:.92em}
+/* Officiers : Statistiques › GdO par équipe */
+.gdo-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 16px;margin-bottom:14px}
+.gdo-bar .gfield{display:flex;flex-direction:column;gap:4px;min-width:0;max-width:100%}
+.gdo-bar select{max-width:100%}
+.gdo-bar p{margin:0}
+.gdo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:16px}
+.gdo-team{min-width:0}
+.gdo-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:6px 12px;margin-bottom:8px}
+.gdo-head .ct{margin:0}
+.gdo-head p{margin:2px 0 0}
+.gdo-sum{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:13px}
+.gdo-tbl{width:100%}
+.gdo-caps{margin-top:12px}
+@media(max-width:759px){.gdo-sum{align-items:flex-start}}
+
+/* Journal de lecture (WASM) et association des pseudos non reconnus */
+.gocr .ocr-log{margin-top:10px}
+.gocr .ocr-log summary{cursor:pointer;color:var(--muted);font-size:13px}
+.gocr .ocr-log pre{margin:6px 0 0;max-height:260px;overflow:auto;padding:8px 10px;background:var(--sunk);border:1px solid var(--line);border-radius:var(--radius);font-size:12px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.gocr .ocr-sub{margin:10px 0 4px;color:var(--muted);font-size:13px}
+.gocr .ocr-assoc li{align-items:center}
+.gocr .ocr-assoc select{max-width:100%;min-width:0}
+
+/* Carte « Captures d'écran » plus tirée : lecture et captures gardées dans un seul cadre, sections séparées d'un filet */
+.gcapcard>.ct{margin-bottom:10px}
+.gocr .ocr-ttl{margin:0 0 2px;color:var(--cream);font-weight:600;font-size:14px}
+.gocr .ocr-h{margin:0 0 10px;color:var(--cream);font:700 15px var(--font-title);letter-spacing:.02em}
+.gocr .ocr-hint{margin:0 0 10px;color:var(--muted);font-size:13px;line-height:1.4}
+.gocr .ocr-drop{flex-direction:row;justify-content:center;flex-wrap:wrap;gap:4px 10px;padding:12px 10px;border-width:1px;border-radius:var(--radius);background:var(--sunk)}
+.gocr .ocr-drop:hover,.gocr .ocr-drop:focus-visible{border-color:var(--gold);outline:none}
+.gocr .ocr-drop b{color:var(--gold)}
+.gocr .ocr-drop .muted{font-size:13px}
+.gocr .ocr-st{margin:6px 0 0;font-size:13px}
+.gocr .ocr-st:empty{display:none}
+.gocr .ocr-list{gap:4px;margin:8px 0}
+.gocr .ocr-list li{font-size:14px}
+.gocr .ocr-kept{margin-top:12px;padding-top:12px;border-top:1px solid var(--sep)}
+.gocr .ocr-kept .capg-ttl{font-size:13px;color:var(--muted);font-weight:500;text-transform:var(--label-case);letter-spacing:var(--label-spacing)}
+.gocr .capg .cap-mt{width:104px;height:58px}
+.cr-ocr{padding:12px 14px}
+
+/* Présence venue d'une capture (automatique, la saisie à la main l'emporte) ; identification d'un pseudo non reconnu */
+.g-auto{display:inline-block;margin-left:6px;padding:1px 6px;border:1px dashed var(--line);border-radius:999px;color:var(--muted);font-size:11px;vertical-align:middle}
+.cr-t .g-auto{margin:0 4px 0 0}
+.gdo-fix{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.gdo-fix select{max-width:100%;min-width:0;font-size:13px}
+.gdo-or{color:var(--muted);font-size:12px}
+.gocr .ocr-miss{align-items:flex-start}
+.gocr .ocr-miss input{margin-top:3px}
+
+/* Réinitialiser le tableau ; GdO pas encore jouée */
+.g-reset{color:var(--no-text)}
+.cr-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gocr .ocr-future{display:block;margin-bottom:6px;color:var(--muted)}
+
+.gocr .ocr-drop{align-items:center;justify-content:flex-start;gap:12px;padding:12px 14px;text-align:left;transition:border-color .12s,background-color .12s}
+.gocr .ocr-drop:hover{background:var(--hover)}
+.gocr .ocr-ic{width:30px;height:30px;flex:none;padding:6px;border-radius:50%;background:var(--gold-bg);stroke:var(--gold);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gocr .ocr-dt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.gocr .ocr-future{padding:10px 12px;border-radius:var(--radius);background:var(--gold-bg);border:1px solid var(--gold-line);color:var(--cream)}
+
+/* Officiers : tableaux à compléter, présences modifiables */
+.gdo-todo{margin-bottom:16px}
+.gdo-todo ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.gdo-todo button{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;width:100%;text-align:left;padding:9px 12px;border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:var(--radius);background:var(--sunk);color:var(--text);cursor:pointer}
+.gdo-todo button:hover{border-color:var(--gold-line);border-left-color:var(--warn)}
+.gdo-todo-l{color:var(--muted);font-size:13px}
+.gdo-ok{color:var(--ok-text);margin:0 0 14px;font-size:14px}
+.gdo-p .toggle-pa{margin-right:6px}
+.gdo-save{display:flex;align-items:center;gap:10px;margin-top:10px}
+.gdo-team.gdo-hl{box-shadow:0 0 0 2px var(--gold)}
+.gdo-all{margin-top:8px}
+.gdo-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,540px),1fr))}
+
+/* Mobile robuste : la grille de la relecture ne s'élargit jamais au contenu (un <select> aux options longues
+   poussait toute la carte hors de l'écran) ; select pleine largeur sur sa propre ligne */
+.gocr .ocr-list{grid-template-columns:minmax(0,1fr)}
+.gocr .ocr-list li{min-width:0}
+.gocr .ocr-list li>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.gocr .ocr-list label{align-items:flex-start}
+.gocr .ocr-list input[type=checkbox],.gocr .ocr-res input[type=checkbox]{flex:none;width:20px;height:20px;margin:1px 0 0}
+.gocr .ocr-assoc li{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.gocr .ocr-assoc select{width:100%;max-width:100%;min-width:0;text-overflow:ellipsis}
+.gocr .ocr-res{align-items:flex-start}
+.gocr .ocr-res>span{min-width:0;overflow-wrap:anywhere}
+.gocr .ocr-pre{margin:8px 0 0;font-size:.92em}
+.gocr .gacts .btn{min-height:44px}
+@media(max-width:759px){.gocr .gacts .btn{flex:1 1 auto}}
+/* Aperçu de la lecture dans le tableau des présences (rien n'est enregistré avant « Valider ») */
+.cr-row.cr-pre-oui,.gtbl tr.cr-pre-oui td{box-shadow:inset 3px 0 0 var(--ok,var(--gold))}
+.cr-row.cr-pre-non,.gtbl tr.cr-pre-non td{box-shadow:inset 3px 0 0 var(--no-text,var(--muted))}
+.cr-pre-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;border:1px dashed var(--gold-line);color:var(--gold);font-size:11.5px;font-weight:600;white-space:nowrap}
+.cr-pre-non .cr-pre-tag{border-color:var(--line);color:var(--muted)}
+/* Aperçu : le bouton que la lecture propose (Présent / Absent) est entouré en pointillés jusqu'à la validation */
+.cr-row.cr-pre-oui .toggle-pa button[data-v=oui]:not(.on),.gtbl tr.cr-pre-oui .toggle-pa button[data-v=oui]:not(.on),
+.cr-row.cr-pre-non .toggle-pa button[data-v=non]:not(.on),.gtbl tr.cr-pre-non .toggle-pa button[data-v=non]:not(.on){outline:2px dashed var(--gold-line);outline-offset:-3px;color:var(--gold)}
+.cr-pre-tag{flex:none}
+
+/* Un joueur d'une autre partie est venu : liste du clan + saisie libre */
+.gadd{margin:12px 0 4px;border:1px dashed var(--line);border-radius:var(--radius);padding:8px 12px}
+.gadd>summary{cursor:pointer;color:var(--gold);font-weight:600;font-size:14px}
+.gadd-body{display:grid;gap:8px;margin-top:10px}
+.gadd-body .field{margin:0}
+.gadd-body select,.gadd-body input{width:100%;min-height:42px;box-sizing:border-box}
+.gadd-body .btn{justify-self:start;min-height:42px}

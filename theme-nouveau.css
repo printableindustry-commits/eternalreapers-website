@@ -1,0 +1,409 @@
+/* Règles de FORME du « Reapers Theme » (data-theme=nouveau). Toutes préfixées ; couleurs, dégradés et pictogrammes en jetons (tokens.css).
+   :where() garde une spécificité faible : les composants compacts et les états des fichiers css/*.css, chargés après, passent devant. */
+
+/* ---------- fond : pierre noire, braise sous l'en-tête ----------
+   Calque fixe à part (pas de background-attachment:fixed) : le téléphone ne le redessine pas au défilement. Le grain efface les bandes du dégradé. */
+[data-theme=nouveau] body{-webkit-font-smoothing:antialiased;line-height:1.45;background:none;--w:1280px}
+[data-theme=nouveau] body::before{content:"";position:fixed;z-index:-1;inset:0;min-height:100lvh;background:url(icons/grain-128.png?v=7.7),var(--body-bg);pointer-events:none}
+html[data-theme=nouveau]{scrollbar-color:var(--neutral-line) transparent}
+[data-theme=nouveau] ::selection{background:var(--gold);color:var(--on-gold)}
+
+/* ---------- échelle de texte : 34 / 26 page, 19 titre de carte, 15 texte, 13 détail, 12 mini ---------- */
+[data-theme=nouveau] h1{letter-spacing:.01em}
+[data-theme=nouveau] .vt{font-size:34px;font-weight:600;line-height:1.12;letter-spacing:.01em;text-wrap:balance}
+[data-theme=nouveau] .v-placement .pl-vtitle .vt{font-size:34px}
+:where([data-theme=nouveau]) .card :is(h2,h3),:where([data-theme=nouveau]) .card>.ct{font-weight:600;line-height:1.25}
+[data-theme=nouveau] .card :is(h2,h3){color:var(--gold)}
+[data-theme=nouveau] .card>.ct,[data-theme=nouveau] .gcaps .ct,[data-theme=nouveau] .gres .ct,[data-theme=nouveau] .cap-det .ct,[data-theme=nouveau] .cap-shots .ct{font-size:19px;font-weight:600;line-height:1.25}
+[data-theme=nouveau] .hello{color:var(--cream)}
+[data-theme=nouveau] .eyebrow{font-size:13px}
+[data-theme=nouveau] :is(.bottomnav a,.tcount,.bcount,.bdg,.badge,.rank-badge,.g-via,.g-auto,.cr-pre-tag,.cr-legend,.lock-tag,.dc-w,.pabs){font-size:12px}
+[data-theme=nouveau] :is(.gpills,.gtbl,.d-tags,.cap-row,.tright .tbadge) .bdg,[data-theme=nouveau] .v-members :is(.bdg.rank-badge,.mbi .bdg,.mmarks .bdg),[data-theme=nouveau] :is(.evch-b small,.cap-dz .dropzone small,.cap-th figcaption,.wplot .gl em,.wx b,.mnav .mnav-b){font-size:12px}
+[data-theme=nouveau] :is(.dc-d,.t-reset,.mine-t small,.mine-note,.cr-count,.cr-meta,.rp-meta,.ou-fact>span,.pwa-diag),[data-theme=nouveau] :is(.gdo-cl-list .t,.evtbl .ev-s,p.cr-sub .gcount,.gtop .calgrid button,.gtop .calgrid .dow,.cr-row .toggle-pa button,.gdispo .dteam select,.pwa-banner .pwa-go small){font-size:13px}
+[data-theme=nouveau] :is(.dc-h b,.rp-help,.rp-kind,.t-resetmsg,.mine-c button,.ou-abs,.rsvp-msg,.lid-rules),[data-theme=nouveau] .ev-page .intro .hint{font-size:14px}
+/* derniers textes sous 12 px et demi-pixels hérités des fichiers de page */
+[data-theme=nouveau] :is(.dr-sgrid .dr-st .dr-sn small,.rank tr td.pl small,.publi h4 small,.dteam thead tr th,.dteam thead tr th span,.stats .kpis .tile .tl,.arc-pl.arc-pl thead th button){font-size:12px;letter-spacing:0}
+[data-theme=nouveau] :is(.donut .keys li small,.bars li small,.hl-list li small,.stats .kpis .tile .td,.rank tr.rr td){font-size:13px}
+
+/* ---------- repère clavier : un seul, doré ---------- */
+[data-theme=nouveau] :is(a,button,summary,input,select,textarea,[role=button]):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[data-theme=nouveau] :is(input,select,textarea):focus{outline:2px solid var(--gold);outline-offset:0}
+[data-theme=nouveau] :is(.ttab,.seg>a,.seg>button,.bottomnav a,.plist a,.plist button,.umenu a,.umenu .mi,.accmenu button,.calgrid button):focus-visible,
+[data-theme=nouveau] :is(.st-pb tr[data-id],.st-rk tbody tr,.arc-tab tbody tr[tabindex],a.kpi.hl-k):focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+[data-theme=nouveau] :is(.pill,.switch) input:focus-visible+span,[data-theme=nouveau] .gocr .ocr-drop:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* ---------- matière des cartes : lumière par le haut, ombre douce, presque pas de contour ---------- */
+:where([data-theme=nouveau]) :is(.card,.tile,.kpi,.plist,.dteam,.team,.pcard,.soon),[data-theme=nouveau] .steps .step{background:var(--stone-face) border-box;border-color:var(--rim);box-shadow:var(--lift)}
+[data-theme=nouveau] .card:where(:not(.plv-list,.dr-card,.mcard,.settings)){padding:20px 22px}
+[data-theme=nouveau] .card.hi{background:var(--hero) border-box;border-color:var(--rim)}
+[data-theme=nouveau] .tile{padding:16px 18px}
+[data-theme=nouveau] .tile strong{font-family:var(--font-title);font-weight:600;color:var(--gold)}
+[data-theme=nouveau] .tile .tl{font-size:13px;text-transform:none;letter-spacing:0}
+[data-theme=nouveau] :is(.team h3,.dteam h2,.card h2.plv-lh){border-bottom-color:var(--line);font-weight:600}
+/* blocs posés dans une carte : creux sans second contour */
+[data-theme=nouveau] :is(.gitem,.rp-item,.cr-row,.cr-sent-i,.bd-stat,.metric,.dchip,.dr-st,.stg-v1k,.wb-k,.wb-exp,.arc-note,.cr-ocr),[data-theme=nouveau] :is(.st-fk,.arc-fk)>div,[data-theme=nouveau] .mchars .mch-list li{border-color:transparent;background-color:var(--sunk)}
+[data-theme=nouveau] :is(.gitem.on,.dr-st.chg,.metric.on,.rp-item.unread){background-color:var(--gold-bg);border-color:var(--gold-line)}
+[data-theme=nouveau] .gdispo .dteam{background:none;border:0;border-radius:0;box-shadow:none}
+[data-theme=nouveau] .gdispo .dteam h2{background:none;padding:6px 8px 8px;font-size:17px;color:var(--cream)}
+
+/* ---------- en-tête ---------- */
+[data-theme=nouveau] body.officer{--w:1480px}
+[data-theme=nouveau] .topbar,[data-theme=nouveau] #view{max-width:var(--w)}
+[data-theme=nouveau] #top,[data-theme=nouveau] .cx-head{background:var(--head);border-bottom:0}
+[data-theme=nouveau] #top,[data-theme=nouveau] .cx-head+.spaces{box-shadow:var(--head-sh)}
+[data-theme=nouveau] .cx-head+.spaces{position:relative}
+[data-theme=nouveau] .brand{gap:11px}
+[data-theme=nouveau] .brand b{letter-spacing:.01em}
+[data-theme=nouveau] .brand .bmark{width:38px;height:38px;border-radius:50%;background:var(--sunk);box-shadow:0 0 0 1px var(--gold-line);display:grid;place-items:center;margin:1px}
+html[data-theme=nouveau] .brand .bmark img{content:url(icons/reaper-96.webp?v=7.7);width:30px;height:30px;margin:0}
+[data-theme=nouveau] .ttab{min-height:40px}
+[data-theme=nouveau] .tinstall{min-height:40px;padding:0 14px 0 11px;border:0;border-radius:var(--radius-btn);background:var(--gold-face);box-shadow:var(--gold-sh);color:var(--on-gold);font-size:14px}
+[data-theme=nouveau] .tinstall:is(:hover,:focus-visible){background:var(--gold-face-hi);color:var(--on-gold)}
+[data-theme=nouveau] .tinstall.compact{width:40px;padding:0}
+[data-theme=nouveau] .tright .tname{min-height:40px;font-size:15px}
+[data-theme=nouveau] .tright .tname::after{border-color:var(--gold)}
+/* espaces Membre · Chef de guerre · Officier */
+[data-theme=nouveau] .spaces{background:var(--head-lo);border-top-color:var(--rim);padding-top:5px;padding-bottom:5px}
+[data-theme=nouveau] .spaces a{min-height:36px;padding:4px 17px;border-color:transparent;font-size:14px;font-weight:500}
+[data-theme=nouveau] .spaces a:hover{color:var(--cream);background:var(--hover)}
+[data-theme=nouveau] .spaces a.on{border-color:var(--ok-line);background:var(--ok-bg);color:var(--ok-text);font-weight:600}
+
+/* ---------- sous-onglets : vert = où je suis ; les filtres (.seg ailleurs, .pill) restent dorés ---------- */
+[data-theme=nouveau] .seg>:is(a,button){min-height:34px}
+[data-theme=nouveau] .vbar>.seg{flex:1 1 100%;gap:2px;padding:0;border:0;border-radius:0;background:none;box-shadow:inset 0 -1px 0 var(--line)}
+[data-theme=nouveau] .vbar>.seg>a{min-height:44px;padding:4px 12px;border:0;border-radius:var(--radius-btn) var(--radius-btn) 0 0;color:var(--muted);font-size:14px}
+[data-theme=nouveau] .vbar>.seg>a:hover{color:var(--cream)}
+[data-theme=nouveau] .vbar>.seg>a.on{background:none;color:var(--ok-text);font-weight:600;box-shadow:inset 0 -2px 0 var(--ok)}
+[data-theme=nouveau] .gdo-tabs button.on{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok-text)}
+
+/* ---------- boutons ---------- */
+[data-theme=nouveau] .btn{min-height:40px;padding:8px 17px;color:var(--gold-hi);font-weight:500;transition:background-color .15s,border-color .15s,transform .08s}
+[data-theme=nouveau] .btn.small{min-height:32px;padding:4px 12px}
+[data-theme=nouveau] .btn.main{color:var(--on-primary);font-weight:600;background:var(--red-face) border-box;border-color:var(--primary-line);box-shadow:var(--red-sh)}
+[data-theme=nouveau] .btn.main:not(:disabled):hover{background:var(--red-hi) border-box}
+[data-theme=nouveau] .btn.danger,[data-theme=nouveau] .btn.g-reset{color:var(--danger-text)}
+[data-theme=nouveau] .btn:disabled{opacity:1;background:var(--off-face);border-color:var(--off-line);color:var(--off-text);box-shadow:none}
+[data-theme=nouveau] :is(.btn,.tinstall,.pwa-go,.l6-ib,.evmore,.calhead button,.dc-n):not(:disabled):active{transform:scale(.97);filter:brightness(1.12)}
+[data-theme=nouveau] :is(.ttab,.spaces a,.seg>a,.seg>button,.mi,.umenu a,.plist a,.evlink,.gitem,.mine-c button,.evchoice button,.stg-camp button,.calgrid button):active{filter:brightness(1.2)}
+[data-theme=nouveau] .rp-acts .rp-go{background:var(--gold-face) border-box;box-shadow:var(--gold-sh);color:var(--on-gold);font-weight:600}
+
+/* ---------- champs, listes déroulantes (chevron dessiné), cases ---------- */
+:where([data-theme=nouveau]) :is(input,textarea,select){background-color:var(--sunk);border-color:var(--ctl);border-radius:var(--radius-btn);padding:9px 12px}
+:where([data-theme=nouveau]) :is(input,textarea)::placeholder{color:var(--faint);opacity:1}
+[data-theme=nouveau] select:not(.thsel-in):not([multiple]){appearance:none;-webkit-appearance:none;background-image:var(--chev);background-repeat:no-repeat;background-position:right 11px center;padding-right:32px;text-overflow:ellipsis}
+[data-theme=nouveau] :is(.plv-row,.dr-p,.mc-o,.dteam,.grid) select:not(.thsel-in):not([multiple]){background-size:9px 6px;background-position:right 6px center;padding-right:17px}
+[data-theme=nouveau] :is(.dteam,.grid) select:not(.thsel-in):not([multiple]){padding-left:7px}
+@media(min-width:641px){[data-theme=nouveau] .dteam select{width:126px}}
+[data-theme=nouveau] .grid select{width:92px}
+[data-theme=nouveau] .cap-evsel select:not(.thsel-in):not([multiple]){background-image:none;padding-right:20px}
+[data-theme=nouveau] :is(.plv-row,.dr-p,.mc-o,.dteam,.grid) :is(select,input){border-color:var(--line)}
+[data-theme=nouveau] :is(.plv-row,.dr-p,.mc-o,.dteam,.grid) :is(select,input):hover{border-color:var(--ctl)}
+[data-theme=nouveau] :is(.dteam,.grid) select.oui{border-color:var(--ok-line);color:var(--ok-text)}
+[data-theme=nouveau] :is(.dteam,.grid) select.non{border-color:var(--no-line);color:var(--no-text)}
+[data-theme=nouveau] :is(.dteam,.grid) select.pas_sur{border-color:var(--gold-line);color:var(--warn)}
+:where([data-theme=nouveau]) input[type=checkbox]{appearance:none;-webkit-appearance:none;width:18px;height:18px;padding:0;border:1px solid var(--ctl);border-radius:5px;cursor:pointer}
+[data-theme=nouveau] input[type=checkbox]:checked{background:var(--gold) var(--i-tick) center/14px no-repeat;border-color:var(--gold)}
+[data-theme=nouveau] input::-webkit-calendar-picker-indicator{opacity:.75;cursor:pointer}
+[data-theme=nouveau] input[list]::-webkit-calendar-picker-indicator{-webkit-appearance:none;appearance:none;width:14px;height:14px;opacity:1;color:transparent;background:var(--chev) center no-repeat}
+[data-theme=nouveau] .field>span{color:var(--muted);font-size:13px;font-weight:500}
+[data-theme=nouveau] :is(.mchars .mch-add .mch-l,.cx-card label,.cap-clan>span,.pc-label){color:var(--muted);font-weight:500}
+
+/* ---------- choix : lisibles au repos, rien de présélectionné ---------- */
+[data-theme=nouveau] :is(.choices,.mine-c,.evchoice,.stg-camp,.gdo-tabs,.toggle-pa) button:not(.on){background:var(--sunk);border:1px solid var(--ctl);color:var(--text);font-weight:500}
+[data-theme=nouveau] :is(.choices,.mine-c) button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border-radius:var(--radius-btn);padding:6px 4px}
+@media(hover:hover){[data-theme=nouveau] :is(.choices,.mine-c,.evchoice,.stg-camp,.gdo-tabs,.toggle-pa) button:not(.on,:disabled):hover{border-color:var(--gold-line);color:var(--cream)}}
+[data-theme=nouveau] :is(.choices,.mine-c) button.on.oui,[data-theme=nouveau] .rsvp .rsvp-yes.on,[data-theme=nouveau] .toggle-pa.toggle-pa button.on[data-v=oui]{background:var(--ok-bg);border:1px solid var(--ok);color:var(--ok-text);font-weight:600;box-shadow:none}
+[data-theme=nouveau] :is(.choices,.mine-c) button.on.non,[data-theme=nouveau] .rsvp .rsvp-no.on,[data-theme=nouveau] .toggle-pa.toggle-pa button.on[data-v=non]{background:var(--no-bg);border:1px solid var(--no);color:var(--no-text);font-weight:600;box-shadow:none}
+[data-theme=nouveau] :is(.choices,.mine-c) button.on.pas_sur,[data-theme=nouveau] .rsvp .rsvp-maybe.on{background:var(--warn-bg);border:1px solid var(--warn);color:var(--gold-hi);font-weight:600;box-shadow:none}
+[data-theme=nouveau] .choices.locked button:disabled{opacity:1}
+[data-theme=nouveau] .choices.locked button:disabled:not(.on){border-color:var(--line);color:var(--faint);background:transparent}
+/* pictogrammes oui / non / pas sûr : la couleur n'est jamais le seul repère */
+[data-theme=nouveau] .rsvp .btn.btn::before,[data-theme=nouveau] :is(.choices,.mine-c) button::before{content:"";flex:none;width:15px;height:15px;margin:0;background:var(--ok);-webkit-mask:var(--i-yes) center/contain no-repeat;mask:var(--i-yes) center/contain no-repeat}
+[data-theme=nouveau] .rsvp .btn.rsvp-no::before,[data-theme=nouveau] :is(.choices,.mine-c) button:is(.non,[data-v=non])::before{background:var(--no);-webkit-mask-image:var(--i-no);mask-image:var(--i-no)}
+[data-theme=nouveau] .rsvp .btn.rsvp-maybe::before,[data-theme=nouveau] :is(.choices,.mine-c) button:is(.pas_sur,[data-v=pas_sur])::before{background:var(--gold);-webkit-mask-image:var(--i-maybe);mask-image:var(--i-maybe)}
+[data-theme=nouveau] .choices.locked button:disabled:not(.on)::before{background:var(--neutral-line)}
+/* Présent | Absent : deux boutons nets au lieu d'une pastille grise */
+[data-theme=nouveau] :is(.toggle-pa.g-seg,.gres .toggle-pa){gap:6px;padding:0;border:0;border-radius:0;background:none}
+[data-theme=nouveau] :is(.toggle-pa.g-seg,.gres .toggle-pa) button{min-height:40px;border-radius:var(--radius-btn)}
+[data-theme=nouveau] .pill span{border-radius:var(--radius-btn);background:var(--sunk);border-color:var(--line);color:var(--text)}
+[data-theme=nouveau] .pill input:checked+span{background:var(--gold-bg);border-color:var(--gold-line);color:var(--gold-hi);font-weight:600}
+[data-theme=nouveau] :is(.switch span,.stg-knob){border-color:var(--ctl)}
+[data-theme=nouveau] .switch input:checked+span{background:var(--gold-bg);border-color:var(--gold-line)}
+[data-theme=nouveau] .switch input:checked+span::after{background:var(--gold)}
+
+/* ---------- badges ---------- */
+[data-theme=nouveau] :is(.badge,.rank-badge){font-weight:600;text-transform:none;letter-spacing:0;padding:2px 10px}
+[data-theme=nouveau] .rank-badge{background:transparent;color:var(--gold);border-color:var(--gold-line)}
+[data-theme=nouveau] .rank-badge.chef_clan{background:var(--gold-bg)}
+[data-theme=nouveau] .cap-st{letter-spacing:0}
+[data-theme=nouveau] .bdg-gold{border-color:var(--neutral-line)}
+[data-theme=nouveau] .evline .bdg-gold{color:var(--neutral-text)}
+[data-theme=nouveau] .counter{padding:5px 16px 5px 14px;border:1px solid var(--rim);border-radius:var(--radius);background:var(--stone-face) border-box;box-shadow:var(--lift)}
+[data-theme=nouveau] .counter b{font-family:var(--font-title);color:var(--gold)}
+
+/* ---------- calendriers ---------- */
+[data-theme=nouveau] .calgrid .dow{color:var(--muted)}
+[data-theme=nouveau] .calgrid>*{border-radius:var(--radius-btn)}
+[data-theme=nouveau] :is(.calgrid button,.dc-d.on){background:var(--gold-bg);border-color:transparent;color:var(--gold-hi);font-weight:600}
+[data-theme=nouveau] :is(.calgrid button,.dc-d.on):hover{border-color:var(--gold-line)}
+[data-theme=nouveau] .gcal .calgrid button.past{opacity:1;color:var(--muted);background:var(--hover)}
+[data-theme=nouveau] .calgrid button.ev{border:1px dashed var(--gold-line)}
+[data-theme=nouveau] .calgrid.calgrid button.sel.sel,[data-theme=nouveau] .dc-d.dc-d.sel{background:var(--gold-face);color:var(--on-gold);border-color:transparent}
+[data-theme=nouveau] .calhead{font-weight:600}
+[data-theme=nouveau] :is(.calhead button,.dc-n){min-height:0;border-color:var(--line);border-radius:var(--radius-btn);color:var(--gold)}
+[data-theme=nouveau] .card .dc{border-color:transparent;background:var(--sunk)}
+
+/* ---------- tableaux ---------- */
+[data-theme=nouveau] .grid{border:0}
+[data-theme=nouveau] .grid th{background:transparent;color:var(--muted);border:0;border-bottom:1px solid var(--line);font-size:13px;font-weight:500;padding:10px 8px}
+[data-theme=nouveau] .grid td{border:0;border-bottom:1px solid var(--sep);padding:6px 8px}
+[data-theme=nouveau] .grid tbody tr:nth-child(even){background:transparent}
+[data-theme=nouveau] .rank th button{color:var(--muted);font-weight:500}
+[data-theme=nouveau] .tbl td{height:56px}
+[data-theme=nouveau] .dteam th{color:var(--muted);font-size:13px;text-transform:none;letter-spacing:0}
+[data-theme=nouveau] .publi h4{text-transform:none;letter-spacing:0;font-size:14px}
+[data-theme=nouveau] :is(.gtbl,.evtbl,.act-tbl,.arc-tab,.st-rk,.st-ptab,.al-tab,.stg-log) thead th,[data-theme=nouveau] .v-members .mtab .mhead,[data-theme=nouveau] .dr-th{font-size:13px;border-bottom-color:var(--line)}
+@media(hover:hover){[data-theme=nouveau] :is(.grid tbody tr,.v-members .mtab .member,.act-tbl tbody tr):hover{background-color:var(--hover)}}
+
+/* ---------- fenêtres, menus, messages ---------- */
+@keyframes er2n-up{from{opacity:0;transform:translateY(28px)}}
+@keyframes er2n-pop{from{opacity:0;transform:translateY(-6px)}}
+@keyframes er2n-fade{from{opacity:0}}
+[data-theme=nouveau] dialog{background:var(--sheet) border-box;border-color:var(--rim);border-radius:14px;box-shadow:var(--lift),0 24px 60px var(--shadow)}
+[data-theme=nouveau] dialog h2{font-weight:600;color:var(--gold)}
+[data-theme=nouveau] dialog[open]{animation:er2n-up .2s cubic-bezier(.2,.8,.3,1)}
+[data-theme=nouveau] dialog[open]::backdrop{animation:er2n-fade .2s ease-out}
+[data-theme=nouveau] :is(.umenu,.accmenu){background:var(--sheet) border-box;border-color:var(--rim);border-radius:12px;box-shadow:var(--lift),0 18px 44px var(--shadow);animation:er2n-pop .16s ease-out}
+[data-theme=nouveau] .umenu-bg{animation:er2n-fade .16s ease-out}
+[data-theme=nouveau] .umenu .uhead b{font:600 18px var(--font-title);color:var(--gold)}
+/* menu sous le pseudo, même sur grand écran */
+@media(min-width:760px){[data-theme=nouveau] .umenu{width:310px;right:max(16px,calc((100vw - var(--w))/2 + 24px))}}
+[data-theme=nouveau] .umenu .uhead{justify-items:start}
+[data-theme=nouveau] .toast{box-shadow:0 0 0 1px var(--shadow),0 10px 28px var(--shadow);animation:er2n-fade .18s ease-out}
+[data-theme=nouveau] .toast.info{background:var(--card-hi);border-color:var(--ctl)}
+[data-theme=nouveau] .tip{border-color:var(--ctl);border-radius:var(--radius-btn)}
+
+/* ---------- Où aller : le prochain événement en pièce maîtresse ---------- */
+[data-theme=nouveau] .ou-page .ou-next{position:relative;overflow:hidden;isolation:isolate;padding:28px 32px}
+[data-theme=nouveau] .ou-next::after{content:"";position:absolute;z-index:-1;right:20px;top:50%;width:380px;height:380px;transform:translateY(-50%);background:url(icons/reaper-560.webp?v=7.7) center/contain no-repeat;opacity:.82;-webkit-mask:linear-gradient(100deg,transparent 2%,var(--bg) 58%);mask:linear-gradient(100deg,transparent 2%,var(--bg) 58%);pointer-events:none}
+[data-theme=nouveau] .ou-head{display:block}
+[data-theme=nouveau] .card .ou-name{font-size:20px;font-weight:600}
+[data-theme=nouveau] .ou-head .ou-when{display:block;margin:8px 0 0;padding:0;border:0;color:var(--cream);font:600 44px/1.08 var(--font-title);letter-spacing:.005em;white-space:normal}
+[data-theme=nouveau] .ou-facts{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 48px;margin:24px 0 26px}
+[data-theme=nouveau] .ou-fact{padding:0;border:0;background:none}
+[data-theme=nouveau] .ou-fact>span{font-size:14px;margin-bottom:4px}
+[data-theme=nouveau] .ou-fact>b{font-weight:600;font-size:26px}
+[data-theme=nouveau] .ou-fact [data-x=part]{font-size:58px;line-height:1;background:var(--metal);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--gold)}
+[data-theme=nouveau] .ou-fact [data-x=part] small{-webkit-text-fill-color:var(--cream);font-size:26px;white-space:nowrap}
+[data-theme=nouveau] .ou-fact [data-x=leader]{font-size:26px;line-height:1.4}
+[data-theme=nouveau] .ou-none{max-width:560px;border:0;padding:0;background:none}
+[data-theme=nouveau] .rsvp .btn{min-height:48px;padding:8px 20px;gap:9px}
+[data-theme=nouveau] .rsvp .btn:not(.on){background:var(--sunk);border-color:var(--ctl);color:var(--text);font-weight:500}
+@media(hover:hover){[data-theme=nouveau] .rsvp .btn:not(.on):hover{border-color:var(--gold-line);color:var(--cream)}}
+[data-theme=nouveau] .evline .t{font-size:15px}
+[data-theme=nouveau] .evline .s{font-size:13px}
+/* absence et reroll sont des actions secondaires ici : pas de rouge à côté de l'action principale */
+[data-theme=nouveau] :is(.ou-side .abs-form,.mch-add) .btn.main{background:var(--btn);border-color:var(--gold-line);color:var(--gold-hi);font-weight:500;box-shadow:none}
+[data-theme=nouveau] :is(.ou-side .abs-form,.mch-add) .btn.main:hover{background:var(--btn-hi)}
+@media(min-width:760px){
+  [data-theme=nouveau] .ou-page.cols{grid-template-columns:minmax(0,1fr) minmax(300px,360px);gap:20px}
+  [data-theme=nouveau] .ou-col{display:contents}
+  [data-theme=nouveau] .ou-page .card{margin:0}
+  [data-theme=nouveau] :is(.ou-col>.sb-mine,.ou-next){grid-column:1/-1;margin:0}
+  [data-theme=nouveau] .ou-col>.sb-mine:empty{display:none}
+}
+
+/* ---------- Événements, Absences, Moi ---------- */
+[data-theme=nouveau] :is(.member-page,.pub,.pub-skel){max-width:none}
+[data-theme=nouveau] .card.week .day h3{font:600 17px var(--font-title);color:var(--cream)}
+@media(min-width:1000px){
+  [data-theme=nouveau] .moi-page{columns:2;column-gap:20px}
+  [data-theme=nouveau] .moi-page>:is(.card,[data-x]){max-width:none;margin:0 0 20px;break-inside:avoid}
+  [data-theme=nouveau] .moi-page>.card:first-child{column-span:all}
+  [data-theme=nouveau] .moi-page>div>.card{margin:0}
+  [data-theme=nouveau] .moi-page>div:empty{display:none}
+}
+[data-theme=nouveau] .mnav-t{font-size:22px;font-weight:600}
+[data-theme=nouveau] .ask{grid-template-columns:150px minmax(0,1fr)}
+@media(max-width:520px){[data-theme=nouveau] .ask{grid-template-columns:minmax(0,1fr);gap:3px}}
+
+/* ---------- Connexion et accueil invité ---------- */
+[data-theme=nouveau] .cx-main{padding-top:34px}
+[data-theme=nouveau] .cx-emblem{display:block;width:230px;height:230px;margin:0 auto -18px;background:url(icons/reaper-560.webp?v=7.7) center/88% no-repeat,radial-gradient(closest-side,var(--ember),transparent)}
+[data-theme=nouveau] .cx-card.card{position:relative;padding:24px;background:var(--sheet) border-box}
+[data-theme=nouveau] .cx-h{font-weight:600;font-size:26px}
+[data-theme=nouveau] #cx .cx-eye{background:none;border:0;color:var(--gold-hi)}
+[data-theme=nouveau] .pub-hero{align-items:center}
+[data-theme=nouveau] .pub-intro::before{content:"";display:block;width:260px;height:260px;margin:-14px 0 6px -26px;background:url(icons/reaper-560.webp?v=7.7) center/88% no-repeat,radial-gradient(closest-side,var(--ember),transparent)}
+[data-theme=nouveau] .pub-h1{font-size:50px;margin-bottom:16px}
+[data-theme=nouveau] .pub-cta .btn{min-height:48px;padding:8px 24px}
+[data-theme=nouveau] .pub-min .pm-logo{width:200px;height:200px;border-radius:0}
+[data-theme=nouveau] .pub-min .pm-logo img{content:url(icons/reaper-560.webp?v=7.7);width:100%}
+
+/* ---------- Chef de guerre ---------- */
+[data-theme=nouveau] .gtbl td{height:56px}
+[data-theme=nouveau] .g-ci{border-color:transparent}
+[data-theme=nouveau] .nextbar{justify-content:flex-start;text-align:left}
+[data-theme=nouveau] .dteam:only-child{max-width:none;grid-column:1/-1}
+[data-theme=nouveau] .team h3{align-items:baseline}
+@media(min-width:900px){
+  [data-theme=nouveau] .teams>.team:only-child:has(>.squad){grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-theme=nouveau] .teams>.team:only-child>h3{grid-column:1/-1}
+  [data-theme=nouveau] .teams>.team:only-child>.squad:nth-of-type(odd){border-right:1px solid var(--sep)}
+}
+[data-theme=nouveau] .gcard .gacts{background:var(--card);border-top-color:var(--line);border-radius:0 0 var(--radius) var(--radius)}
+[data-theme=nouveau] .gocr .ocr-drop{border-color:var(--gold-line);background:var(--btn)}
+[data-theme=nouveau] .gocr .ocr-drop:hover{background:var(--btn-hi)}
+[data-theme=nouveau] .gocr .ocr-drop b{color:var(--gold-hi)}
+
+/* ---------- Officier ---------- */
+[data-theme=nouveau] .sset .card:not(.settings){border-color:transparent;background:var(--sunk)}
+[data-theme=nouveau] .sset .card.settings{background:none}
+[data-theme=nouveau] .wk:not(.off){border-color:transparent}
+[data-theme=nouveau] .wk{background-color:var(--sunk);border-radius:var(--radius-btn);padding:10px}
+[data-theme=nouveau] .kpi.cream .kv{color:var(--gold)}
+[data-theme=nouveau] .ct.act-ttl{font:600 19px/1.25 var(--font-title);color:var(--gold)}
+[data-theme=nouveau] .dc.act-cal{border-color:var(--rim);background:var(--stone-face) border-box;box-shadow:var(--lift)}
+[data-theme=nouveau] .publi .field{margin-top:12px}
+[data-theme=nouveau] .publi .card>:first-child:is(.field),[data-theme=nouveau] .publi .card>:first-child>.field:first-child{margin-top:0}
+[data-theme=nouveau] .gdo-bar .gfield{align-items:flex-start}
+[data-theme=nouveau] .gdo-todo .btn.gdo-all{display:inline-flex;align-items:center;width:auto;padding:4px 12px;border:1px solid var(--gold-line);background:var(--btn)}
+@media(min-width:760px){[data-theme=nouveau] .gtbl.gdo-tbl td{height:50px;padding-top:5px;padding-bottom:5px}[data-theme=nouveau] .gdo-tbl .gdo-p{text-align:right}[data-theme=nouveau] .gdo-p .toggle-pa{margin-right:0}}
+/* Historique : le calendrier reste en haut à droite, la liste commence à côté et non dessous */
+@media(min-width:1000px){[data-theme=nouveau] :has(>.act-bar>.act-cal){position:relative;padding-right:262px;min-height:270px}[data-theme=nouveau] .act-bar>.act-cal{position:absolute;top:0;right:0}}
+/* Groupes : la place va au pseudo, coupé à 60 px sinon */
+@media(min-width:900px){[data-theme=nouveau] .plv-team .plv-row{grid-template-columns:16px 24px minmax(0,1fr) 124px 74px 30px;gap:5px}[data-theme=nouveau] .plv-list .plv-row{grid-template-columns:16px minmax(0,1fr) 124px 74px 34px;gap:5px}}
+[data-theme=nouveau] .gdo-todo button{border-color:transparent;border-left-color:var(--warn)}
+[data-theme=nouveau] .gdo-save{margin:14px 0 8px}
+[data-theme=nouveau] .bars .track{border-radius:4px;background:var(--track)}
+
+@media(min-width:760px) and (max-width:1000px){
+  [data-theme=nouveau] .ou-next::after{right:-110px;opacity:.4}
+}
+/* Membres en petite fenêtre : toutes les colonnes tiennent, sans défilement de la page */
+@media(min-width:760px) and (max-width:890px){[data-theme=nouveau] .v-members .mtab :is(.mhead,.member){grid-template-columns:minmax(104px,1.5fr) 42px minmax(54px,1fr) minmax(46px,1fr) 164px 96px 120px 32px;gap:5px;padding-left:10px;padding-right:10px}[data-theme=nouveau] .v-members .mtab .mhead{font-size:12px}}
+@media(max-width:759px){
+  [data-theme=nouveau] .vt,[data-theme=nouveau] .vbar>.vtitle>.vt,[data-theme=nouveau] .v-placement .pl-vtitle .vt{font-size:26px}
+  [data-theme=nouveau] .btn{min-height:44px}
+  [data-theme=nouveau] .btn.small{min-height:36px}
+  [data-theme=nouveau] .card:where(:not(.plv-list,.dr-card,.mcard,.settings)){padding:16px}
+  /* en-tête : emblème, installation, pseudo ; cibles de 36 x 40 px au moins */
+  [data-theme=nouveau] .topbar{min-height:56px}
+  [data-theme=nouveau] .brand{gap:9px}
+  [data-theme=nouveau] .brand .bmark{width:34px;height:34px}
+  html[data-theme=nouveau] .brand .bmark img{width:27px;height:27px}
+  [data-theme=nouveau] .tinstall{width:36px;height:40px;padding:0}
+  [data-theme=nouveau] .tright .tname{min-width:44px;min-height:44px;max-width:150px;padding:6px 0 6px 4px}
+  [data-theme=nouveau] .tright .tname::after{display:inline-block;margin-left:7px}
+  [data-theme=nouveau] .spaces a{min-height:40px;padding:4px 15px}
+  /* barre du bas : vert, plus un trait et une graisse qui ne dépendent pas de la couleur */
+  [data-theme=nouveau] body.has-bottom #bottom{background:var(--foot);border-top:0;box-shadow:var(--foot-sh)}
+  [data-theme=nouveau] .bottomnav a{min-height:60px;gap:4px;padding:8px 2px;font-weight:500}
+  [data-theme=nouveau] .bottomnav a svg{width:22px;height:22px}
+  [data-theme=nouveau] .bottomnav a.on{color:var(--ok-text);font-weight:600}
+  [data-theme=nouveau] .bottomnav a.on::before{content:"";position:absolute;top:0;left:26%;right:26%;height:3px;border-radius:0 0 3px 3px;background:var(--ok)}
+  [data-theme=nouveau] .bottomnav a .bcount{top:4px}
+  [data-theme=nouveau] .vbar>.seg>a{padding:4px 11px}
+  /* feuilles */
+  [data-theme=nouveau] dialog.sheet,[data-theme=nouveau] .umenu{border-radius:18px 18px 0 0}
+  [data-theme=nouveau] dialog.sheet[open]{animation:er2n-up .24s cubic-bezier(.2,.8,.3,1)}
+  [data-theme=nouveau] .umenu{animation:er2n-up .22s cubic-bezier(.2,.8,.3,1)}
+  [data-theme=nouveau] .umenu :is(a,button.mi){min-height:50px}
+  [data-theme=nouveau] .sheet .shead{padding:16px 18px 12px}
+  [data-theme=nouveau] .pwa-banner .pwa-go{border:0;background:var(--gold-face);box-shadow:var(--gold-sh)}
+  [data-theme=nouveau] .pwa-banner .pwa-later{border-color:transparent;color:var(--text)}
+  /* Où aller */
+  [data-theme=nouveau] .ou-page .ou-next{padding:20px 16px 16px}
+  [data-theme=nouveau] .ou-next::after{width:290px;height:290px;right:-84px;top:-6px;transform:none;opacity:.33}
+  [data-theme=nouveau] .card .ou-name{font-size:18px}
+  [data-theme=nouveau] .ou-head .ou-when{font-size:32px;margin-top:6px}
+  [data-theme=nouveau] .ou-facts{gap:12px 30px;margin:18px 0 20px}
+  [data-theme=nouveau] .ou-fact>span{font-size:13px;margin-bottom:2px}
+  [data-theme=nouveau] .ou-fact [data-x=part]{font-size:44px}
+  [data-theme=nouveau] .ou-fact [data-x=part] small{font-size:21px}
+  [data-theme=nouveau] .ou-fact [data-x=leader]{font-size:21px}
+  [data-theme=nouveau] .rsvp{gap:8px}
+  [data-theme=nouveau] .rsvp .btn{flex-direction:column;gap:5px;min-height:72px;padding:9px 4px 8px;font-size:14px;line-height:1.15}
+  [data-theme=nouveau] .rsvp .btn.btn::before{width:18px;height:18px}
+  [data-theme=nouveau] .choices button{min-height:44px}
+  /* Connexion, invité */
+  [data-theme=nouveau] .cx-main{padding-top:14px}
+  [data-theme=nouveau] .cx-emblem{width:190px;height:190px;margin-bottom:-16px}
+  [data-theme=nouveau] .cx-card.card{padding:18px 16px}
+  [data-theme=nouveau] .pub-intro::before{width:190px;height:190px;margin:-14px auto -2px}
+  [data-theme=nouveau] .pub-badges{justify-content:center}
+  [data-theme=nouveau] .pub-h1{font-size:34px;text-align:center;margin-bottom:10px}
+  [data-theme=nouveau] .pub-lead{text-align:center}
+  /* Chef : une ligne par joueur, une seule rangée pour enregistrer */
+  [data-theme=nouveau] .card.gcard{padding:16px}
+  [data-theme=nouveau] .gfield select:not(.thsel-in):not([multiple]){padding-left:10px;padding-right:26px;background-position:right 8px center;letter-spacing:-.015em}
+  [data-theme=nouveau] .gcard .gacts{flex-flow:row wrap;gap:6px 8px;margin:14px -16px 0;padding:10px 16px}
+  [data-theme=nouveau] .gcard .gacts .btn.main{flex:1 1 auto;width:auto;padding:8px 10px;white-space:nowrap}
+  [data-theme=nouveau] .gcard .gacts .btn.g-reset{flex:0 1 auto;width:min-content;min-width:88px;padding:4px;font-size:13px;line-height:1.2}
+  [data-theme=nouveau] .gcard .gacts .gdirty{flex:1 1 100%;order:-1}
+  [data-theme=nouveau] .gcard .gacts .gdirty:empty{display:none}
+  html[data-theme=nouveau] .gtbl tr:not(:has(.g-rm,.gdo-fix)){grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n r"}
+  html[data-theme=nouveau] .gtbl tr:has(td.ga):not(:has(.g-rm,.gdo-fix)){grid-template-areas:"n r" "a r"}
+  html[data-theme=nouveau] .gtbl td.gn b{white-space:normal;overflow-wrap:anywhere}
+  [data-theme=nouveau] .gtbl .toggle-pa.g-seg button{min-width:72px;min-height:42px;padding:6px 8px;font-size:14px}
+  /* Officier : la saisie tient sur la ligne du joueur, « Notre clan » en un seul bloc */
+  html[data-theme=nouveau] .gdo-tbl tr:not(:has(.gdo-fix)){grid-template-areas:"n r" "a r"}
+  [data-theme=nouveau] .gdo-tbl tr>td:nth-child(2){grid-area:a}
+  [data-theme=nouveau] .gdo-tbl tr>td:nth-child(2):empty{display:none}
+  html[data-theme=nouveau] .gdo-tbl tr:not(:has(.gdo-fix)):has(>td:nth-child(2):empty){grid-template-areas:"n r"}
+  [data-theme=nouveau] .gdo-tbl tr:not(:has(.gdo-fix))>.gdo-p{grid-area:r}
+  [data-theme=nouveau] .gdo-tbl .gdo-p .toggle-pa{margin:0}
+  [data-theme=nouveau] .al-tab tr.ours{padding:8px;border-radius:var(--radius-btn);background:var(--gold-bg)}
+  [data-theme=nouveau] .al-tab tr.ours :is(th,td){background:none}
+  [data-theme=nouveau] .al-tab tbody th .bdg{display:inline-block;margin:0 0 0 8px}
+  [data-theme=nouveau] .al-tab td.num{white-space:nowrap}
+  html[data-theme=nouveau] .al-tab td.num,html[data-theme=nouveau] .arc-tab :is(td,td span.muted){font-size:13px}
+  html[data-theme=nouveau] .arc-tab :is(tbody th,tbody th .pn){font-size:15px}
+  [data-theme=nouveau] [data-sec=roles] .ra select{width:120px}
+  /* Membres : accès et modification sur la ligne du pseudo */
+  [data-theme=nouveau] .v-members .mtab .member>.mc-o{grid-row:2}
+}
+@media(max-width:680px){
+  [data-theme=nouveau] .wartop{row-gap:14px}
+  [data-theme=nouveau] .wartable :is(th,td){padding:5px 3px}
+  [data-theme=nouveau] .wartable :is(th,td):first-child{padding-left:0}
+  [data-theme=nouveau] .wartable th{font-size:12px}
+  html[data-theme=nouveau] .wartable td.pl{min-width:11ch;font-size:14px}
+  html[data-theme=nouveau] .wartable select{min-width:58px;width:58px}
+}
+@media(max-width:374px){
+  [data-theme=nouveau] .gcard .gacts .btn.g-reset{flex:1 1 100%;min-height:36px}
+  [data-theme=nouveau] .spaces{gap:2px;padding-left:6px;padding-right:6px}
+  [data-theme=nouveau] .spaces a{padding:4px 11px;font-size:13px}
+  [data-theme=nouveau] .choices button{gap:4px;font-size:14px}
+  [data-theme=nouveau] :is(.choices,.mine-c) button::before{width:12px;height:12px}
+  [data-theme=nouveau] .gtbl .toggle-pa.g-seg button{min-width:62px;font-size:13px}
+  [data-theme=nouveau] .g-ci{display:none}
+  [data-theme=nouveau] .ou-head .ou-when{font-size:28px}
+  [data-theme=nouveau] .ou-fact [data-x=part]{font-size:38px}
+}
+@media(prefers-reduced-motion:reduce){
+  [data-theme=nouveau] :is(dialog[open],.umenu,.umenu-bg,.accmenu,.toast,.skeleton),[data-theme=nouveau] dialog[open]::backdrop{animation:none!important}
+  [data-theme=nouveau] :is(.btn,.tinstall,.pwa-go,.l6-ib,.evmore,.calhead button,.dc-n):not(:disabled):active{transform:none}
+  [data-theme=nouveau] .btn{transition:none}
+}
+
+/* ---------- ajustements par largeur (après tout le reste) ---------- */
+/* « Où aller » : emblème entier dans la carte */
+@media(min-width:1001px){[data-theme=nouveau] .ou-next::after{top:0;bottom:0;height:auto;transform:none;width:340px;right:36px}}
+/* clavier : la commande active ne finit pas sous la barre « Enregistrer les présences » */
+[data-theme=nouveau] .gcard .gtbl button{scroll-margin-bottom:90px}
+/* « Mes présences » à côté du tableau, écran moyen : réponses sur une ligne */
+@media(min-width:780px) and (max-width:899px){[data-theme=nouveau] .mine-c button{gap:4px;font-size:13px}[data-theme=nouveau] .mine-c button::before{width:12px;height:12px}}
+/* feuille à trois boutons : empilés, l'action principale en premier */
+@media(max-width:759px){
+  html[data-theme=nouveau] dialog.sheet .sacts:has(>.btn:nth-child(3)){flex-direction:column}
+  html[data-theme=nouveau] dialog.sheet .sacts:has(>.btn:nth-child(3))>.btn{flex:none;width:100%}
+  html[data-theme=nouveau] dialog.sheet .sacts:has(>.btn:nth-child(3))>.btn.main{order:-1}
+}
+/* Alliance : libellé au-dessus du chiffre */
+@media(max-width:430px){html[data-theme=nouveau] .al-tab td:is(.im,.om,.gap)::before{display:block}}
+/* GdO par équipe : la place va au pseudo */
+@media(max-width:374px){[data-theme=nouveau] .gdo-tbl td:first-child .ci{display:none}}
+/* connexion en paysage : champ et bouton visibles sans défiler */
+@media(max-height:520px){[data-theme=nouveau] .cx-emblem{display:none}[data-theme=nouveau] .cx-main{padding-top:14px}}

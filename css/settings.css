@@ -1,0 +1,135 @@
+/* Paramètres du clan (lot L10, écran 10). Jetons var(--…) uniquement. */
+
+/* Cartes en deux colonnes : les cartes simples comblent les trous laissés par les cartes pleine largeur */
+.v-settings .sgrid{grid-auto-flow:row dense}
+/* Disposition de la maquette : Camp puis Notifications à gauche, Rôles à droite sur deux rangées */
+@media(min-width:760px){
+  .v-settings .sgrid>[data-sec=camp]:not(.wide){grid-column:1;grid-row:1}
+  .v-settings .sgrid>[data-sec=notify]:not(.wide){grid-column:1;grid-row:2}
+  .v-settings .sgrid:has(>[data-sec=roles]:not(.wide)){grid-template-rows:auto auto 1fr}
+  .v-settings .sgrid>[data-sec=roles]:not(.wide){grid-column:2;grid-row:1/span 3}
+}
+
+.stg-full{width:100%;margin-top:14px}
+
+/* ---------- calendrier : cycle Rite → Veillée → Pas de rite/veillée ---------- */
+.settings .dchip{flex-wrap:wrap;min-width:0}
+.settings .dchip button.r{white-space:nowrap;max-width:100%}
+.settings .dchip button.r:not(.k-rite):not(.k-veillee):not(.no){background:none;border-color:var(--neutral-line);color:var(--neutral-text)}
+.settings .dchip button.r.k-rite{background:var(--gold-bg);border-color:var(--gold-line);color:var(--gold);font-weight:600}
+.settings .dchip button.r.k-rite:hover:not(:disabled){border-color:var(--gold)}
+.settings .dchip button.r.k-veillee{background:var(--ombre-bg);border-color:var(--ombre);color:var(--ombre);font-weight:600}
+.settings .dchip button.r.no{background:none;border-style:dashed;border-color:var(--faint);color:var(--muted);text-decoration:line-through}
+
+/* ---------- camp ---------- */
+.stg-camp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stg-camp button{min-height:40px;padding:8px 12px;background:transparent;border:1px solid var(--line);border-radius:var(--radius-btn);color:var(--text);cursor:pointer;font-weight:500}
+.stg-camp button:hover{background:var(--hover);color:var(--cream)}
+.stg-camp button.on{background:var(--gold-bg);border-color:var(--gold-line);color:var(--gold);font-weight:600}
+.stg-camp button.on[data-camp=ombre]{border-color:var(--ombre);color:var(--ombre);background:var(--ombre-bg)}
+.stg-campinfo{font-size:14px;margin:12px 0}
+.stg-by{color:var(--faint)}
+.stg-chk{display:flex;align-items:center;gap:10px;margin:14px 0 4px;cursor:pointer;color:var(--text)}
+.stg-chk input[type=checkbox]{width:20px;height:20px;margin:0;flex:none}
+.stg-pending{color:var(--warn)}
+
+/* ---------- interrupteurs (classe propre : .switch reste l'accroche du Calendrier) ---------- */
+.stg-sws{display:grid;gap:12px;margin:16px 0 6px}
+.stg-sw{display:flex;align-items:flex-start;gap:12px;cursor:pointer;position:relative}
+.stg-sw input{position:absolute;opacity:0;width:1px;height:1px}
+.stg-knob{width:44px;height:24px;border-radius:var(--pill);background:var(--sunk);border:1px solid var(--line);position:relative;flex:none;margin-top:1px}
+.stg-knob::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:left .15s}
+.stg-sw input:checked+.stg-knob{background:var(--gold-bg);border-color:var(--gold-line)}
+.stg-sw input:checked+.stg-knob::after{left:23px;background:var(--gold)}
+.stg-sw input:focus-visible+.stg-knob{outline:2px solid var(--gold);outline-offset:1px}
+.stg-swl{display:grid;gap:2px;min-width:0}
+.stg-swl b{color:var(--cream);font-weight:600}
+.stg-swl small{color:var(--muted);font-size:13px}
+
+/* ---------- clan ---------- */
+.stg-clan .field{margin-top:12px}
+.stg-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.stg-h{margin:22px 0 8px!important;font:600 13px var(--font-body)!important;color:var(--gold)!important;text-transform:var(--label-case);letter-spacing:var(--label-spacing)}
+.stg-rec .stg-rh,.stg-rec .stg-rr{display:grid;grid-template-columns:110px minmax(0,1fr) 120px 130px;gap:10px;align-items:center}
+.stg-lay .stg-rh,.stg-lay .stg-rr{display:grid;grid-template-columns:170px minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center}
+.stg-rh{padding:0 0 6px;border-bottom:1px solid var(--sep);color:var(--muted);font-size:12px;text-transform:var(--label-case);letter-spacing:var(--label-spacing)}
+.stg-rr{padding:8px 0;border-bottom:1px solid var(--sep)}
+.stg-rr b{color:var(--cream);font-weight:600}
+.stg-rr input,.stg-rr select{width:100%}
+.stg-c{display:block;min-width:0;margin:0}
+.stg-ml{display:none}
+.stg-ret input{max-width:140px}
+.stg-clan .err:empty{min-height:0;margin:0}
+
+/* ---------- journal ---------- */
+.stg-logbar{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.stg-logbar .field{margin:0;flex:0 1 280px}
+.stg-sk{height:90px}
+.stg-log{width:100%;border-collapse:collapse;font-size:14px}
+.stg-log th{text-align:left;color:var(--muted);font-weight:500;font-size:12px;padding:8px 8px;border-bottom:1px solid var(--sep);text-transform:var(--label-case);letter-spacing:var(--label-spacing)}
+.stg-log td{padding:9px 8px;border-bottom:1px solid var(--sep);vertical-align:top;overflow-wrap:anywhere}
+.stg-log td:nth-child(2){color:var(--cream)}
+.stg-when{white-space:nowrap;color:var(--muted)}
+.stg-det{color:var(--muted)}
+.stg-log+.btn{margin-top:10px}
+
+/* ---------- diagnostic ---------- */
+.stg-diag{margin:0}
+.stg-dr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--sep)}
+.stg-dr:first-child{padding-top:0}
+.stg-dr dt{color:var(--muted);font-size:14px}
+.stg-dr dd{margin:0;color:var(--cream);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;min-width:0}
+.stg-ext{display:inline-flex;align-items:center;gap:4px;font-size:14px}
+
+/* ---------- reprise des données de la V1 ---------- */
+.stg-v1>.hint:first-child{margin-top:0}
+.stg-v1ks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:4px 0 12px}
+.stg-v1k{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--sunk);min-width:0}
+.stg-v1k b{font:700 22px var(--font-title);color:var(--gold);line-height:1.1}
+.stg-v1k span{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.stg-v1calm{color:var(--text)}
+.stg-v1d{border-top:1px solid var(--sep);padding:8px 0}
+.stg-v1d:last-of-type{border-bottom:1px solid var(--sep)}
+.stg-v1d summary{cursor:pointer;color:var(--cream);font-weight:600;min-height:32px;display:flex;align-items:center;gap:8px;list-style:none}
+.stg-v1d summary::-webkit-details-marker{display:none}
+.stg-v1d summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;flex:none;margin-right:2px}
+.stg-v1d[open] summary::before{transform:rotate(45deg)}
+.stg-v1n{display:inline-flex;align-items:center;justify-content:center;min-width:24px;padding:0 7px;border:1px solid var(--neutral-line);border-radius:var(--pill);color:var(--neutral-text);font-size:12px;font-weight:600}
+.stg-v1d ul{margin:6px 0 4px;padding:0;list-style:none;display:grid;gap:6px;max-height:320px;overflow:auto}
+.stg-v1d li{font-size:14px;overflow-wrap:anywhere;min-width:0}
+.stg-v1d li b{color:var(--cream);font-weight:600}
+.stg-v1d li span{color:var(--muted)}
+
+/* ---------- page Plus (mobile) ---------- */
+.stg-plus .sset{margin:0 0 14px}
+.stg-saveall{margin:0 0 14px}
+
+@media(max-width:759px){
+  .stg-cols{grid-template-columns:minmax(0,1fr)}
+  /* Mobile : l'en-tête de colonnes laisse place à un libellé visible au-dessus de chaque champ */
+  .stg-rh{display:none!important}
+  .stg-ml{display:block;margin:0 0 4px;color:var(--muted);font-size:12px;text-transform:var(--label-case);letter-spacing:var(--label-spacing)}
+  .stg-rr{padding:12px 0}
+  .stg-rec .stg-rr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .stg-rec .stg-rr b,.stg-rec .stg-rr .stg-c-lab{grid-column:1/-1}
+  .stg-lay .stg-rr{grid-template-columns:minmax(0,1fr)}
+  .stg-log thead{display:none}
+  .stg-log tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--sep)}
+  .stg-log td{border:0;padding:0}
+  .stg-log td.stg-det,.stg-log td:nth-child(3){grid-column:1/-1}
+  .stg-dr{grid-template-columns:minmax(0,1fr)}
+  .stg-v1ks{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:400px){
+  .stg-v1ks{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Rôles du clan en pleine largeur, contenu sur deux colonnes (desktop) : chef de clan | chefs adjoints, puis officiers | chefs de groupe */
+@media(min-width:760px){
+  .v-settings .sset.wide .ranks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px;align-items:start}
+  .v-settings .sset.wide .ranks .rgroup+.rgroup{margin-top:0}
+}
+
+/* Calendrier : verrous de saisie */
+.lock-f{max-width:360px}
+.lock-f select{width:100%;min-height:42px}

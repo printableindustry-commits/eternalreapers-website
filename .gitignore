@@ -1,0 +1,9 @@
+config.php
+discord_config.php
+data/*
+!data/.htaccess
+!data/.gitignore
+!data/captures/
+!data/captures/.htaccess
+*.lock
+.DS_Store

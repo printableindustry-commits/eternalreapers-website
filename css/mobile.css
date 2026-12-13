@@ -1,0 +1,109 @@
+/* Passe « téléphone » (chargée en dernier par index.html, chef.html et officiers.html).
+   Uniquement sous 760 px (ou moins) : l'ordinateur ne change pas. Jetons var(--…) seulement.
+   Principe : sur un écran étroit, le contenu passe à la ligne plutôt que d'être coupé ou de déborder. */
+
+@media(max-width:759px){
+  /* ---------- Cibles tactiles ---------- */
+  html .btn:not(.small){min-height:44px}
+  html select:not(.thsel-in),html .field input{min-height:40px}
+  html dialog.sheet .sx{min-width:40px;min-height:40px}
+  html dialog.sheet .sacts .btn{flex:1 1 0;min-width:0}
+  html .ev-page .evch-b{min-height:36px}
+
+  /* ---------- Tableau « Qui était là ? » (carte chef de #/evenements) ---------- */
+  html .cr-row{flex-wrap:wrap;row-gap:6px}
+  html .cr-n{flex:1 1 150px;flex-wrap:wrap;row-gap:2px}
+  html .cr-n b{flex:0 1 auto;white-space:normal;overflow-wrap:anywhere}
+  html .cr-n .g-via{flex:1 1 100%;max-width:none;margin-left:15px}
+  html .cr-t{display:flex;align-items:center;gap:8px;margin-left:auto}
+  html p.cr-sub .gcount{white-space:normal}
+
+  /* ---------- Chef de groupe : tableau de présence (chef.html #/groupe) ---------- */
+  html .gtbl td.gn b{white-space:normal;overflow-wrap:anywhere}
+  html .gtbl td.gr{display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+
+  /* ---------- Relecture d'une capture ---------- */
+  html .gocr .ocr-list li{align-items:center}
+  html .gocr .ocr-list label{min-height:36px;min-width:0}
+  html .gocr .ocr-list label b{overflow-wrap:anywhere}
+  html .gocr .ocr-assoc b{overflow-wrap:anywhere}
+  html .ocr-dock{position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:80;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;border:1px solid var(--gold-line);border-radius:var(--radius);background:var(--card);box-shadow:0 8px 24px var(--shadow);color:var(--cream);font-weight:600;font-size:14px}
+  html .ocr-dock .btn{flex:none;min-height:40px}
+
+  /* ---------- #/ou : trois réponses de même hauteur ---------- */
+  html .rsvp{align-items:stretch}
+  html [data-theme] .rsvp .btn{padding:8px 4px;font-size:13px;letter-spacing:0;height:auto}
+
+  /* ---------- #/moi : personnages ---------- */
+  html .mchars .mch-list li>select{flex:1 1 100%}
+
+  /* ---------- Toast ---------- */
+  html .toast{text-align:center}
+
+  /* ---------- Officiers ---------- */
+  html .gdo-bar .gfield{flex:1 1 100%}
+  html .gdo-bar select{width:100%}
+  html .gdo-todo button .gdo-todo-t{display:block}
+  html .v-members .mn{flex-wrap:wrap;row-gap:2px}
+  html .v-members .mname{flex:0 1 auto;min-width:6ch}
+  html .week-days .pill span{padding:9px 0;font-size:13px}
+
+  /* ---------- Chef : Guerres et Disponibilités ---------- */
+  html .wartable.one-team .tm{display:none}
+  html .dteam select{padding:4px 2px;min-height:36px}
+  html .dteam input{height:36px}
+}
+
+@media(max-width:680px){
+  html .wartable td.pl{word-break:normal;overflow-wrap:anywhere;min-width:9ch}
+  html .wartable select{width:auto;min-width:64px;min-height:36px}
+}
+
+@media(max-width:640px){
+  /* Officiers > Alliance : lignes en cartes (Clan, puis les chiffres) */
+  html .al-tab .opt{display:none}
+  html .al-tab td,html .al-tab th{padding:6px 4px}
+}
+
+@media(max-width:480px){
+  /* Mon groupe (chef.html) : nom sur sa ligne, bascule dessous à droite */
+  html .gtbl tr{grid-template-columns:minmax(0,1fr);grid-template-areas:"n" "a" "r"}
+}
+
+@media(max-width:400px){
+  html .tright .tname{min-width:44px;min-height:40px}
+  html .tinstall{min-height:40px}
+  /* Bandeau « Installer l'appli » compact */
+  html .pwa-banner{align-items:center}
+  html .pwa-banner .pwa-go{padding:10px 12px}
+  html .pwa-banner .pwa-go small{display:none}
+  html .pwa-banner .pwa-later{align-self:center;padding:10px;min-height:40px}
+}
+
+@media(max-width:360px){
+  html .abs-form{grid-template-columns:1fr}
+  /* Très petit écran : le badge de rôle (OFFICIER…) cède sa place (la page dit déjà où on est), plus de débordement à 320 px */
+  html .tright .tbadge{display:none}
+}
+
+/* Officiers > Alliance : une carte par clan (nom, puis Immortel / Ombre / Écart, actions à droite) */
+@media(max-width:640px){
+  html .al-tab thead{display:none}
+  html .al-tab,html .al-tab tbody,html .al-tab tfoot{display:block;width:100%}
+  html .al-tab tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:center;gap:4px 8px;padding:8px 0;border-bottom:1px solid var(--sep)}
+  html .al-tab tr>:first-child{grid-column:1/-1;text-align:left}
+  html .al-tab td,html .al-tab th{display:block;border:0;padding:0;min-width:0}
+  html .al-tab td.num{text-align:left;font-size:13.5px}
+  html .al-tab td.im::before{content:"Immortel ";color:var(--muted);font-size:12px}
+  html .al-tab td.om::before{content:"Ombre ";color:var(--muted);font-size:12px}
+  html .al-tab td.gap::before{content:"Écart ";color:var(--muted);font-size:12px}
+  html .al-tab tr.al-hist{display:block}
+  html .al-tab tr.al-hist>td{display:block;overflow-x:auto}
+  html .al-tab tr.al-hist table{display:table}
+  html .al-tab tr.al-hist table tr{display:table-row}
+  html .al-tab tr.al-hist table td,html .al-tab tr.al-hist table th{display:table-cell;padding:4px 6px}
+}
+/* Tableau plus large que l'écran : fondu sur le bord droit tant qu'il reste des colonnes à voir (app.js, tbl-more) */
+@media(max-width:759px){
+  html .tblwrap.tbl-more{-webkit-mask-image:linear-gradient(90deg,var(--text) calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,var(--text) calc(100% - 36px),transparent)}
+}

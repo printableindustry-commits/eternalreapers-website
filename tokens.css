@@ -1,0 +1,73 @@
+/* Eternal Reapers V2.5 — jetons de thème. SEUL fichier qui contient des couleurs (exception : bloc .discord d'app.css).
+   Un seul thème : « nouveau » (Reapers Theme). Classique et Sanctuaire sont en réserve, hors du site : docs/eternalreapers-themes/. */
+:root,[data-theme=nouveau]{
+  --body-bg:#0c0908;
+  --bg:#0c0908;--frame:#120e0c;
+  --card:#191412;--card-hi:#1c1613;--sunk:#0f0b0a;
+  --line:#2e2622;--sep:#2a221e;--gold-line:#8c6a2e;
+  --gold:#d4a347;--gold-hi:#e0b558;--gold-bg:#2a2014;
+  --cream:#efe4cf;--text:#e8e2da;--muted:#a39a90;--faint:#6f665e;
+  --primary:#b3262c;--primary-hi:#c62f35;--primary-line:#c9393e;--on-primary:#fff;
+  --btn:transparent;--btn-hi:#2a2014;
+  --danger-bg:#3a1517;--danger-text:#f0a5a5;
+  --ok:#7fd08a;--ok-bg:#1c3524;--ok-line:#3f7a50;--ok-text:#9ad8a6;
+  --no:#c9393e;--no-bg:#3a1517;--no-line:#8a2e33;--no-text:#f0a5a5;
+  --warn:#e0b558;--warn-bg:#2a2014;
+  --neutral-line:#4a423b;--neutral-text:#b8afa5;
+  --ombre:#a58be0;--ombre-bg:#2a2140;
+  --roman:#b8262d;
+  --leader:#1f2a1a;
+  --team-head:#1c1613;
+  --chart-ok:#7fd08a;--chart-no:#c9393e;--chart-none:#4a423b;
+  --meter:#d4a347;--track:#2a221e;
+  --shadow:#0006;--overlay:#000c;--tip-bg:#0f0b0a;--toast-bg:#0f0b0ae6;
+  --hover:#221b17;--on-gold:#1a1405;
+  --font-title:'Cinzel',serif;--font-body:'Inter',system-ui,sans-serif;
+  --radius:8px;--radius-btn:5px;--pill:999px;
+  --label-case:uppercase;--label-spacing:.08em;
+  --fs-body:15px;
+  color-scheme:dark;
+}
+/* Reapers Theme 7.7 : valeurs qui priment sur celles du premier bloc. Pierre noire, braise, or pour les titres et les chiffres. */
+html[data-theme=nouveau],html[data-theme=nouveau] [data-theme=nouveau]{
+  --body-bg:radial-gradient(1150px 540px at 50% 92px,#5c1b0f8c 0,#43130b59 38%,#260c0826 64%,transparent 82%),radial-gradient(760px 340px at 92% 104%,#3f1a0c59 0,transparent 72%),#0c0908;
+  --card:#1a1311;--card-hi:#251b17;--sunk:#0d0908;
+  --line:#3a2e27;--sep:#2d231e;--gold-line:#8f6a30;
+  --gold:#dcae58;--gold-hi:#f4dba0;--gold-bg:#30240f;
+  --cream:#f5ebd8;--text:#e6ddd2;--muted:#b0a497;--faint:#94887c;
+  --btn:#dcae580d;--btn-hi:#dcae5824;
+  --primary-hi:#cc363c;--primary-line:#d4484c;
+  --danger-text:#f2a8a4;
+  --ok:#86d692;--ok-bg:#17331f;--ok-line:#4b8c5c;--ok-text:#a3e0ad;
+  --no:#ea7a77;--no-bg:#3b1516;--no-line:#a34043;--no-text:#f5aaa7;
+  --warn:#e8bd66;--warn-bg:#33260f;
+  --neutral-line:#5d5045;--neutral-text:#c2b7ab;
+  --ombre:#b7a0ec;
+  --roman:#e0605f;
+  --team-head:linear-gradient(#2a1f1a,#1f1613);
+  --chart-ok:#79c886;--chart-no:#d4595b;--chart-none:#54483f;
+  --meter:linear-gradient(90deg,#a87a33,#dcae58);--track:#33271f;
+  --shadow:#0009;--overlay:#050302c7;--tip-bg:#241a16;
+  --hover:#2a1f1a;
+  --radius:10px;--radius-btn:7px;--radius-card:10px;
+  --label-case:none;--label-spacing:0;
+  /* matière : cartes éclairées par le haut, creux, métal, commandes */
+  --edge:#f3e0b826;--rim:#f3e0b812;--ctl:#766353;
+  --stone-face:linear-gradient(var(--card-hi),var(--card) 130px);
+  --lift:inset 0 1px 0 var(--edge),0 1px 2px #0009,0 10px 26px #0006;
+  --head:linear-gradient(#17110e,#110c0a);--head-lo:#110c0a;--head-sh:0 1px 0 #000,0 2px 0 #f3e0b81a,0 10px 24px #0007;
+  --foot:linear-gradient(#17110e,#0e0a08);--foot-sh:0 -1px 0 #f3e0b81f,0 -10px 24px #0008;
+  --hero:linear-gradient(100deg,#261a15 0,#1b120f 52%,#2b150e 100%);
+  --sheet:linear-gradient(#2a1f1a,#1b1411 160px);
+  --red-face:linear-gradient(#c8343a,#a01f25);--red-hi:linear-gradient(#d13b41,#b0262c);--red-sh:inset 0 1px 0 #ffffff40,0 2px 8px #0007;
+  --off-face:#2a211d;--off-line:#43372f;--off-text:#a69a8e;
+  --gold-face:linear-gradient(#efcb80,#cc9a43);--gold-face-hi:linear-gradient(#f7dba0,#d8a850);--gold-sh:inset 0 1px 0 #fff6,0 2px 8px #0007;
+  --metal:linear-gradient(#fdf0cc 4%,#dcae58 46%,#946628 54%,#e6c077 92%);
+  --ember:#ff7a3a1f;
+  /* pictogrammes : chevron des listes, coche, oui / non / pas sûr (masques) */
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23dcae58' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");
+  --i-tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231a1405' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E");
+  --i-yes:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 8.8 3.6 3.6 7.4-8.6'/%3E%3C/svg%3E");
+  --i-no:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='m3.5 3.5 9 9m0-9-9 9'/%3E%3C/svg%3E");
+  --i-maybe:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5.4a3 3 0 1 1 4.4 2.7C8.4 8.7 8 9.200 8 10.200M8 13.400v.01'/%3E%3C/svg%3E");
+}

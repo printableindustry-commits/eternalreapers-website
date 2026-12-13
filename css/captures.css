@@ -1,0 +1,145 @@
+/* captures : styles du lot L8 (écran 9, widget du chef, section IA connectée). Jetons var(--…) uniquement. */
+.cap-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cap-link{background:none;border:0;padding:0;color:var(--gold);cursor:pointer;font:inherit;text-decoration:underline;text-underline-offset:2px}
+
+/* ---------- en-tête ---------- */
+.cap-head{align-items:flex-end}
+.cap-head .cap-title{flex-direction:column;align-items:flex-start;gap:0;max-width:100%}
+.cap-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+/* le sur-titre est le sélecteur d'événement (même apparence que la maquette, avec une flèche discrète) */
+.cap-evsel{position:relative;display:inline-flex;align-items:center;max-width:100%;margin:0 0 6px;text-align:left;cursor:pointer}
+.cap-evsel select{appearance:none;-webkit-appearance:none;field-sizing:content;max-width:100%;min-height:0;margin:0;padding:2px 20px 2px 0;border:0;border-bottom:1px dashed transparent;border-radius:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;letter-spacing:var(--label-spacing);text-transform:var(--label-case);cursor:pointer;text-overflow:ellipsis}
+.cap-evsel select:hover,.cap-evsel select:focus{color:var(--cream);border-bottom-color:var(--gold-line)}
+.cap-evsel select option{background:var(--card);color:var(--text);text-transform:none;letter-spacing:0}
+.cap-evsel::after{content:"▾";position:absolute;right:4px;top:50%;transform:translateY(-55%);color:var(--gold);font-size:12px;pointer-events:none}
+.cap-cols{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.cap-ch{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.cap-ch .ct{margin:0}
+
+/* ---------- vignettes ---------- */
+.cap-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cap-th{position:relative;margin:0;aspect-ratio:16/9;border:1px solid var(--line);border-radius:var(--radius-btn);background:var(--sunk);overflow:hidden;min-width:0}
+.cap-th .cap-open{display:block;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:zoom-in}
+.cap-th img{display:block;width:100%;height:100%;object-fit:cover;opacity:.85}
+.cap-th:hover img{opacity:1}
+.cap-th figcaption{position:absolute;left:0;right:0;bottom:0;padding:14px 9px 6px;font-size:12px;color:var(--muted);background:linear-gradient(transparent,var(--sunk));pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap-del{position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;font-size:12px;line-height:1;opacity:0;transition:opacity .15s}
+.cap-th:hover .cap-del,.cap-th:focus-within .cap-del{opacity:1}
+.cap-del:hover{color:var(--danger-text);border-color:var(--no-line)}
+.cap-dz{min-width:0;aspect-ratio:16/9}
+.cap-dz .dropzone{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;font-size:13px;border-color:var(--gold-line);background:transparent}
+.cap-dz .dropzone small{font-size:11px}
+.cap-none{margin-top:10px}
+.cap-clan{margin-top:16px}
+.cap-clan>span{color:var(--gold);font-size:13px;font-weight:600}
+.cap-clan input{width:100%;min-height:40px}
+.cap-clanhelp{font-size:13px}
+.cap-big{display:block;width:100%;height:auto;border-radius:var(--radius-btn);border:1px solid var(--line);background:var(--sunk)}
+
+/* ---------- progression ---------- */
+.cap-prog{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--muted)}
+.cap-bar{flex:1;height:6px;border-radius:var(--pill);background:var(--track);overflow:hidden}
+.cap-bar i{display:block;height:100%;width:0;background:var(--meter);transition:width .2s}
+
+/* ---------- pseudos détectés ---------- */
+.cap-verif{margin:-6px 0 4px;font-size:13px}
+.cap-ask{margin:0 0 6px;color:var(--cream);font-weight:600}
+.cap-rows{display:block}
+.cap-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding:7px 0;border-top:1px solid var(--sep)}
+.cap-rows>.cap-row:first-child{border-top:0}
+.cap-row .cr-n{min-width:0;overflow-wrap:anywhere;font-size:14px}
+.cap-row .cr-n b{color:var(--cream);font-weight:600}
+.cap-row .cr-n .muted{font-size:13px}
+.cap-to{color:var(--text);font-size:13px}
+.cap-away{color:var(--warn);font-size:12px;margin-left:4px}
+.cap-sugg{color:var(--muted);font-size:12px;margin-left:4px;font-style:italic}
+.cap-row .cr-a{display:flex;align-items:center;gap:8px;flex:none}
+.cap-st{cursor:pointer;font-family:inherit;padding:3px 11px}
+.cap-st:hover{filter:brightness(1.2)}
+.cap-ign{background:none;border:0;color:var(--faint);font-size:12px;cursor:pointer;padding:4px 2px;opacity:0;transition:opacity .15s}
+.cap-ign:hover{color:var(--text)}
+.cap-row:hover .cap-ign,.cap-row:focus-within .cap-ign,.cap-ign[data-undo]{opacity:1}
+@media(hover:none){.cap-ign{opacity:1}}
+.cap-row.st-ignored .cr-n{opacity:.55}
+.cap-rows:not(.all) .virt.more{display:none}
+.cap-more{display:block;margin:10px 0 2px;font-size:13px}
+.cap-ignored{margin-top:8px;border-top:1px solid var(--sep);padding-top:6px}
+.cap-ignored summary{cursor:pointer;color:var(--muted);font-size:13px;padding:4px 0}
+.cap-enemies{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--sep);color:var(--muted);font-size:13px}
+.cap-unseen{border:0;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.cap-unseen legend{padding:0;margin-bottom:6px;color:var(--gold);font-size:13px;font-weight:600;width:100%}
+.cap-unseen label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.cap-unseen input{accent-color:var(--gold);margin:0}
+.cap-validate{display:flex;width:100%;margin-top:14px}
+.cap-sug{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.cap-sug>span{color:var(--gold);font-size:13px;font-weight:600}
+.cap-pl{max-height:min(46vh,360px);overflow-y:auto;margin-top:10px}
+.cap-learn{display:flex;align-items:center;gap:6px;font-size:14px}
+
+/* ---------- widget du chef de groupe ---------- */
+.capdrop .hint{font-size:14px}
+.capdrop .cap-zone .dropzone{margin:12px 0}
+.capdrop .cap-pick{display:flex;width:100%}
+.capdrop .cap-count{margin:10px 0 0;color:var(--muted);font-size:13px}
+.capdrop .cap-mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.capdrop .cap-mt{width:64px;height:36px;padding:0;border:1px solid var(--line);border-radius:4px;background:var(--sunk);overflow:hidden;cursor:zoom-in}
+.capdrop .cap-mt img{width:100%;height:100%;object-fit:cover;display:block}
+.capdrop .cap-mobile{display:none}
+.capdrop.cap-insheet{background:transparent;border:0;padding:0;box-shadow:none;margin:0}
+.capdrop.cap-insheet>.ct{display:none}
+
+/* ---------- section IA connectée (MCP) ---------- */
+.mcp-sec .hint{font-size:14px}
+.mcp-state{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 12px;font-size:14px}
+.mcp-list{list-style:none;margin:0 0 12px;padding:0;border:1px solid var(--line);border-radius:var(--radius-btn)}
+.mcp-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;min-width:0}
+.mcp-list li+li{border-top:1px solid var(--sep)}
+.mcp-list li>div{min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}
+.mcp-list li b{color:var(--cream);font-weight:600}
+.mcp-list.off li b{color:var(--muted)}
+.mcp-new{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.mcp-new .field{flex:1 1 200px;margin-top:0}
+.mcp-new .field input{width:100%}
+.mcp-once{border:1px solid var(--gold-line);background:var(--gold-bg);border-radius:var(--radius);padding:12px 14px;margin:0 0 14px}
+.mcp-once>p{margin:0 0 10px}
+.mcp-cfg{margin:10px 0;min-width:0}
+.mcp-ct{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mcp-ct b{color:var(--cream);font-size:14px}
+.mcp-cfg .hint{margin:4px 0;font-size:13px}
+.mcp-code{margin:6px 0 0;padding:9px 11px;background:var(--sunk);border:1px solid var(--line);border-radius:var(--radius-btn);font:12px/1.5 ui-monospace,Consolas,monospace;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;max-width:100%;overflow-x:auto}
+.mcp-warn{margin:10px 0;padding:8px 11px;border-left:3px solid var(--warn);background:var(--warn-bg);color:var(--text);font-size:13px;border-radius:0 var(--radius-btn) var(--radius-btn) 0}
+.mcp-more{margin:10px 0}
+.mcp-more summary{cursor:pointer;color:var(--gold);font-size:14px}
+.cap-mcpsheet{max-width:100%}
+
+/* ---------- thème nouveau : formes de la maquette ---------- */
+[data-theme=nouveau] .cap-th figcaption{letter-spacing:.01em}
+[data-theme=nouveau] .cap-st{letter-spacing:.08em}
+[data-theme=nouveau] .cap-det .ct,[data-theme=nouveau] .cap-shots .ct{font-size:20px}
+
+/* ---------- mobile ---------- */
+@media(max-width:759px){
+  .cap-head{margin-bottom:12px}
+  .cap-title .vt{font-size:24px}
+  .cap-evsel select{font-size:12px}
+  .cap-addm{display:flex;width:100%;margin-bottom:10px}
+  .cap-cols{grid-template-columns:minmax(0,1fr);gap:12px}
+  .cap-shots{background:transparent;border:0;padding:0;box-shadow:none;margin-bottom:0}
+  [data-theme] .cap-shots{padding:0;box-shadow:none}
+  .cap-shots .cap-ch,.cap-clanhelp,.cap-verif{display:none}
+  .cap-grid{gap:8px}
+  .cap-th{border-radius:var(--radius-btn)}
+  .cap-th figcaption{font-size:10px;padding:10px 6px 4px}
+  .cap-del{display:none}
+  .cap-clan{margin-top:12px}
+  .cap-row{min-height:38px;padding:5px 0}
+  .cap-row .cr-n{font-size:14px}
+  .cap-ign{display:none}
+  .cap-row.st-ignored .cap-ign,.cap-row .cap-ign[data-undo]{display:inline}
+  .cap-st{padding:2px 9px;font-size:10px}
+  .capdrop{background:transparent;border:0;padding:0;box-shadow:none}
+  [data-theme] .capdrop{padding:0;box-shadow:none}
+  .capdrop:not(.cap-insheet)>.ct,.capdrop:not(.cap-insheet)>.hint,.capdrop .cap-zone,.capdrop:not(.cap-insheet) .cap-pick,.capdrop:not(.cap-insheet) .cap-count,.capdrop:not(.cap-insheet) .cap-mini{display:none}
+  .capdrop:not(.cap-insheet) .cap-mobile{display:flex;width:100%}
+  .mcp-new .btn{width:100%}
+}

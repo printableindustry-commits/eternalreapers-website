@@ -1,0 +1,103 @@
+{
+  "id": "eternalreapers-v2/membre",
+  "name": "Eternal Reapers",
+  "short_name": "Reapers",
+  "description": "Disponibilités, placement, absences, espaces Chef de guerre et Officier du clan Eternal Reapers.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0c0908",
+  "theme_color": "#120e0c",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://printableindustry.fr/eternalreapers-v2/manifest-membre.webmanifest"
+    }
+  ],
+  "icons": [
+    {
+      "src": "icons/app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/app-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "prefer_related_applications": false,
+  "shortcuts": [
+    {
+      "name": "Membre",
+      "short_name": "Membre",
+      "description": "Mes événements et mes réponses",
+      "url": "index.html#/evenements",
+      "icons": [
+        {
+          "src": "icons/shortcut-membre-96.png",
+          "sizes": "96x96",
+          "type": "image/png",
+          "purpose": "any maskable"
+        },
+        {
+          "src": "icons/shortcut-membre-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any maskable"
+        }
+      ]
+    },
+    {
+      "name": "Chef de guerre",
+      "short_name": "Chef",
+      "description": "Mon groupe, présences et résultats",
+      "url": "chef.html",
+      "icons": [
+        {
+          "src": "icons/shortcut-chef-96.png",
+          "sizes": "96x96",
+          "type": "image/png",
+          "purpose": "any maskable"
+        },
+        {
+          "src": "icons/shortcut-chef-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any maskable"
+        }
+      ]
+    },
+    {
+      "name": "Officier",
+      "short_name": "Officier",
+      "description": "Espace des officiers du clan",
+      "url": "officiers.html",
+      "icons": [
+        {
+          "src": "icons/shortcut-officier-96.png",
+          "sizes": "96x96",
+          "type": "image/png",
+          "purpose": "any maskable"
+        },
+        {
+          "src": "icons/shortcut-officier-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any maskable"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+/* public : page publique du clan (écran 1) et accès par code (écran 2). Lot L1 — jetons var(--…) uniquement. */
+
+/* ---------- écran 1 : page publique ---------- */
+.pub{max-width:1020px;margin:0 auto}
+.pub-skel{max-width:1020px;margin:0 auto}
+.pub-hero{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:56px;align-items:start;padding-top:22px}
+.pub-intro{padding-top:6px;min-width:0}
+.pub-badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.pub-h1{margin:0 0 22px;font:700 54px/1.05 var(--font-title);color:var(--cream);letter-spacing:.02em;overflow-wrap:anywhere}
+.pub-lead{margin:0 0 26px;max-width:470px;font-size:17px;line-height:1.6;color:var(--text)}
+.pub-cta{display:flex;flex-wrap:wrap;gap:12px}
+.pub-cta .btn{min-height:42px;padding:8px 18px}
+.pub-contact{color:var(--gold)}
+.pub-events{margin:0;padding:22px 22px 18px}
+.pub-events>.ct{margin-bottom:6px;padding-bottom:14px;border-bottom:1px solid var(--sep);font-size:19px}
+.pub-events .evline{padding:14px 0}
+.pub-events .evline:first-child{border-top:0}
+.pub-events .evline .s{font-size:13px}
+.pub-events .cfoot{margin-top:2px;padding-top:16px;font-size:13px}
+.pub-empty{margin:12px 0;color:var(--muted)}
+.pub-how{margin-top:56px}
+.pub-h2{margin:0 0 18px;font:700 22px var(--font-title);color:var(--cream);letter-spacing:.02em}
+.pub-how .steps{gap:18px}
+.pub-how .step{padding:20px 22px 22px}
+.pub-how .step b{margin:14px 0 10px;font-weight:600}
+.pub-how .step p{line-height:1.55}
+.pub-steps-m{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.pub-steps-m li{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:baseline;gap:4px;color:var(--text);font-size:14px}
+.pub-steps-m .roman{font-size:17px}
+
+/* page réduite (publicPage désactivée) */
+.pub-min{max-width:520px;text-align:center;padding:48px 0 24px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.pub-min .pm-logo{display:block;width:88px;height:88px;overflow:hidden;border-radius:var(--radius)}
+.pub-min .pm-logo img{display:block;height:100%;width:auto;max-width:none}
+.pub-min .pub-h1{margin:0}
+.pub-min .pub-enter{min-width:220px}
+
+/* ---------- écran 2 : accès par code ---------- */
+.pub-code{max-width:760px;margin:0 auto;padding-top:34px;text-align:center}
+.pc-title{margin:0 0 12px;font:700 40px/1.1 var(--font-title);color:var(--cream);letter-spacing:.02em}
+.pc-sub{margin:0 0 28px;color:var(--muted);font-size:16px}
+.pc-pend{max-width:450px;margin:-10px auto 18px;padding:8px 12px;border:1px solid var(--gold-line);border-radius:var(--radius-btn);background:var(--gold-bg);color:var(--cream);font-size:14px}
+.pub-code #login.pc-form{max-width:450px;margin:0 auto;text-align:left}
+.pub-code .pc-card{margin:0 0 14px;padding:22px 24px 10px;box-shadow:none}
+.pc-label{display:block;margin-bottom:10px;color:var(--gold);font-size:13px;font-weight:600}
+.pub-code #login #code{display:block;width:100%;margin:0;padding:12px 14px;font-size:19px;letter-spacing:.25em;text-transform:none;text-align:left;color:var(--cream);background:var(--sunk);border:1px solid var(--muted);border-radius:var(--radius-btn)}
+.pub-code #login #code::placeholder{color:var(--faint);letter-spacing:.25em}
+.pc-hint{margin:8px 0 0;color:var(--muted);font-size:13px}
+.pub-code .err{margin-top:8px;min-height:20px;font-size:14px;color:var(--no-text)}
+.pub-code #login .pc-go{width:100%;min-height:44px}
+.pub-code .pc-simple{max-width:450px;margin:18px auto 0;padding:16px 20px;text-align:left;border-color:var(--gold-line);background:var(--card-hi);box-shadow:none}
+.pc-simple p{margin:10px 0 0;color:var(--text);font-size:14px;line-height:1.55}
+.pc-off{margin:24px 0 0;color:var(--muted);font-size:14px}
+.pc-off a{color:var(--gold);text-decoration:underline;text-underline-offset:2px}
+
+/* ---------- mobile ---------- */
+@media(max-width:759px){
+  .pub-hero{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:0}
+  .pub-intro{padding-top:0}
+  .pub-badges{margin-bottom:12px}
+  .pub-h1{font-size:36px;margin-bottom:14px}
+  .pub-lead{font-size:15px;margin-bottom:18px}
+  .pub-cta{display:grid}
+  .pub-cta .btn{width:100%;min-height:44px}
+  .pub-events{padding:16px 14px 14px}
+  .pub-events>.ct{font-size:17px;padding-bottom:10px}
+  .pub-events .evline{padding:10px 0}
+  .pub-events .cfoot{padding-top:12px;font-size:12px}
+  .pub-how{margin-top:26px}
+  .pub-h2{font-size:18px;margin-bottom:14px}
+  .pub-code{padding-top:6px;text-align:left}
+  .pc-title{font-size:28px;margin-bottom:8px}
+  .pc-sub{font-size:14px;margin-bottom:18px}
+  .pc-pend{margin:-4px 0 14px}
+  .pub-code .pc-card{padding:16px 14px 6px}
+  .pub-code #login #code{font-size:17px}
+  .pub-code .pc-simple{margin-top:14px;padding:14px}
+  .pc-off{text-align:center}
+}

@@ -1,0 +1,252 @@
+/* group : écran 4 « Mon groupe » (lot L3). Jetons var(--…) uniquement. */
+.grp{min-width:0}
+.gsel{display:flex;flex-wrap:wrap;gap:10px 14px;margin-bottom:22px}
+.gfield{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%}
+.gfield>span{color:var(--muted);font-size:13px;text-transform:var(--label-case);letter-spacing:var(--label-spacing)}
+.gfield select{min-width:0;max-width:100%;width:auto}
+.ghead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px;margin-bottom:22px}
+.ghead .gtitle{min-width:0}
+.ghead .eyebrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ghead .vt .gpart{font-style:normal;color:var(--gold)}
+.glead{margin:6px 0 0;font-size:14px}
+.gpills{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:6px}
+.gpills .bdg{font-size:11px;padding:3px 12px}
+.gcols{gap:20px}
+@media(min-width:760px){.gcols{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+.gcard{margin:0}
+.gcard.dirty{border-color:var(--gold-line)}
+.gside{display:grid;gap:18px;min-width:0}
+.gside .card{margin:0}
+.gtbl{width:100%;border-collapse:collapse}
+.gtbl th{text-align:left;font-size:12px;font-weight:500;color:var(--muted);text-transform:var(--label-case);letter-spacing:var(--label-spacing);padding:4px 8px 12px;border-bottom:1px solid var(--sep)}
+.gtbl td{padding:10px 8px;border-bottom:1px solid var(--sep);vertical-align:middle}
+.gtbl td.gn b{color:var(--cream);font-weight:600;overflow-wrap:anywhere}
+.gtbl td.gr{white-space:nowrap}
+.gtbl .toggle-pa button{min-width:76px}
+.gnone{margin:8px 0 4px}
+.gacts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:20px}
+.gdirty{color:var(--warn);font-size:13px}
+.grenfort{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--sep)}
+.grenfort p{margin:0;font-size:14px}
+.gres .toggle-pa{display:flex}
+.gres .toggle-pa button{flex:1}
+.gempty p{margin:0 0 6px}
+
+[data-theme=nouveau] .gtbl td{height:60px}
+[data-theme=nouveau] .gcard{padding:20px 22px}
+[data-theme=nouveau] .gcaps .ct,[data-theme=nouveau] .gres .ct{font-size:20px}
+
+@media(max-width:759px){
+  .gsel{margin-bottom:16px}
+  .gfield{flex:1 1 100%}
+  .gfield select{flex:1 1 0;width:0}
+  .ghead{margin-bottom:14px;align-items:flex-start;flex-direction:column;gap:10px}
+  .gpills{padding-bottom:0;gap:6px}
+  .gpills .bdg{font-size:10px;padding:2px 9px}
+  .gcard{padding:4px 12px 14px}
+  .gtbl thead{display:none}
+  .gtbl,.gtbl tbody{display:block}
+  .gtbl tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n r" "a r";column-gap:10px;row-gap:3px;align-items:center;padding:10px 0;border-bottom:1px solid var(--sep)}
+  .gtbl td{display:block;padding:0;border:0;height:auto}
+  [data-theme=nouveau] .gtbl td{height:auto}
+  .gtbl td.gn{grid-area:n}
+  .gtbl td.ga{grid-area:a}
+  .gtbl td.gr{grid-area:r}
+  .gtbl td.gn,.gtbl td.ga{min-width:0}
+  .gtbl .bdg{font-size:10px;padding:1px 8px;white-space:normal;max-width:100%}
+  .gfield>span{display:none}
+  .gtbl .toggle-pa{gap:5px}
+  .gtbl .toggle-pa button{min-width:64px;padding:9px 8px;font-size:13px}
+  .gacts{flex-direction:column;align-items:stretch;margin-top:14px}
+  .gacts .btn{width:100%}
+  .gdirty{text-align:center}
+  .grenfort{flex-direction:column;align-items:stretch;text-align:center}
+  .grenfort .btn{width:100%}
+}
+
+
+/* ---------- Mon groupe, présentation soignée ----------
+   Tableau Membre | Présence (présence binaire : rien de saisi = absent), annonce en point discret, bascule segmentée,
+   barre d'actions collante en bas de la carte. */
+.gcard-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 6px}
+.gcard-h .ct{margin:0}
+.gcount{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gtbl tbody tr{transition:background-color .12s}
+.gtbl tbody tr:hover{background:var(--hover)}
+.gtbl td.gn .ci-nm{display:inline-flex;align-items:center;gap:10px;min-width:0}
+.g-ci{display:inline-grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;background:var(--sunk);border:1px solid var(--line);color:var(--gold)}
+.g-ci svg{width:16px;height:16px}
+.g-ann{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none;margin-left:2px;background:var(--muted)}
+.g-ann.a-oui{background:var(--ok)}
+.g-ann.a-non{background:var(--no)}
+.g-ann.a-pas_sur{background:var(--gold)}
+.gtbl td.gr{text-align:right}
+.gtbl tr.g-guest td.gn b{font-style:italic}
+/* Bascule segmentée Présent | Absent */
+.toggle-pa.g-seg{gap:0;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--sunk)}
+.toggle-pa.g-seg button{border:0;border-radius:999px;min-width:86px;padding:7px 14px;color:var(--muted);font-weight:500}
+.toggle-pa.g-seg button.on[data-v=oui]{background:var(--ok-bg);color:var(--ok-text);box-shadow:inset 0 0 0 1px var(--ok-line)}
+.toggle-pa.g-seg button.on[data-v=non]{background:var(--no-bg);color:var(--no-text);box-shadow:inset 0 0 0 1px var(--no-line)}
+.gres .toggle-pa{padding:3px;gap:0;border:1px solid var(--line);border-radius:999px;background:var(--sunk)}
+.gres .toggle-pa button{border:0;border-radius:999px}
+/* Barre d'actions collante */
+.gcard .gacts{position:sticky;bottom:0;z-index:2;margin:16px -22px 0;padding:12px 22px;background:linear-gradient(to top,var(--card) 70%,transparent);border-top:1px solid var(--sep)}
+.gcard .gacts .g-reset{margin-left:auto;background:transparent;border-color:transparent;font-weight:500}
+.gcard .gacts .g-reset:hover{border-color:var(--no-line)}
+.gcard.dirty .gacts{border-top-color:var(--gold-line)}
+.gpills .bdg{font-variant-numeric:tabular-nums}
+@media(max-width:759px){
+  .gtbl tr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n r"}
+  .gtbl td.gr{text-align:left}
+  .toggle-pa.g-seg button{min-width:64px;padding:8px 10px}
+  .gcard .gacts{margin:14px -12px 0;padding:12px;bottom:calc(64px + env(safe-area-inset-bottom))}
+  .gcard .gacts .g-reset{margin-left:0}
+  .g-ci{width:26px;height:26px}
+}
+.gtbl th:last-child{text-align:right}
+.gcard .gacts .btn.g-reset{color:var(--no-text)}
+.gtbl td.gr>*{vertical-align:middle}
+.gtbl td.gr .g-auto{margin:0 8px 0 0}
+.gtbl td.gr .g-rm{margin-left:8px}
+@media(max-width:759px){
+  .gtbl td.gr .g-auto{display:none}
+  .gtbl td.gn b{overflow-wrap:normal;word-break:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .gtbl td.gn .ci-nm{max-width:100%}
+  .toggle-pa.g-seg button{min-width:0;padding:8px 11px;font-size:13px}
+}
+
+/* Page chef : calendrier, disponibilités, relance */
+.gcal .calgrid button.sel{background:var(--gold);color:var(--on-gold);border-color:var(--gold)}
+.gcal .calgrid button.past{opacity:.75}
+.gcal .calgrid .today{outline:1px dashed var(--gold-line);outline-offset:-3px}
+.gcal-now{margin-top:10px;width:100%}
+.gdispo{margin-bottom:18px}
+.gdispo .dtables{display:block}
+.gdispo .dteam{margin:0}
+.grel .grel-pre,.grel .grel-vars{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.grel textarea{width:100%;min-height:84px;font-size:14px}
+.grel .grel-vars{margin-top:6px;color:var(--muted);font-size:13px;align-items:center}
+.grel-prev{margin:6px 0 10px;padding:8px 10px;border-left:3px solid var(--gold-line);background:var(--sunk);border-radius:0 var(--radius) var(--radius) 0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.grel-all{margin-bottom:8px}
+.grel-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.grel-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;padding:5px 0;border-bottom:1px solid var(--sep)}
+.grel-list li.muted{display:block}
+.grel-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grel-tags{display:flex;flex-wrap:wrap;gap:4px;grid-column:1/-1;grid-row:2;min-width:0}
+.grel-tags:empty{display:none}
+.grel-tag{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.grel-tag{font-size:12px}
+
+.gcols>.gdispo{margin:0;min-width:0}
+.gdispo [data-x=dispoBody]{overflow-x:auto}
+/* Tableau des disponibilités : dense dans sa colonne en bureau (la classe reste sur la page Équipe),
+   grille d'app.css sans largeur minimale sur téléphone */
+.gdispo .dteam{box-shadow:none}
+@media(min-width:641px){
+  .gdispo .dteam table{min-width:0;table-layout:auto}
+  .gdispo .dteam .clsname{display:none}
+  .gdispo .dteam .name{min-width:0}
+  .gdispo .dteam td:first-child{white-space:normal;overflow-wrap:anywhere}
+  .gdispo .dteam select{width:100%;min-width:96px;font-size:12.5px}
+  .gdispo .dteam input{width:44px}
+}
+@media(max-width:640px){
+  .gdispo [data-x=dispoBody]{overflow-x:visible}
+  .gdispo .dteam table{min-width:0}
+}
+/* Mon groupe : un seul événement, une ligne par joueur (pseudo, résonance, réponse) */
+.d-tags{display:flex;flex-wrap:wrap;gap:3px 5px;margin:2px 0 3px}
+.d-tags:empty{display:none}
+.d-tags .bdg{font-size:10px;padding:1px 7px}
+.d-tags .g-via{margin-left:0}
+@media(max-width:640px){
+  .gdispo .d-one tr{grid-template-columns:minmax(0,1fr) 54px 122px;align-items:center}
+  .gdispo .d-one td:first-child,.gdispo .d-one td:nth-child(2){grid-column:auto}
+  .gdispo .d-one td:nth-child(n+2){text-align:center}
+  .gdispo .d-one .clsname{display:none}
+  .gdispo .d-one thead th:nth-child(3){grid-column:3}
+}
+@media(max-width:350px){.gdispo .d-one tr{grid-template-columns:minmax(0,1fr) 46px 78px}.gdispo .d-one td:last-child .bdg{white-space:normal;max-width:100%;font-size:10px;padding:1px 6px}}
+.gdispo .nextbar{flex-wrap:wrap;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;gap:2px;margin:4px 0 12px;font-size:13px}
+.gcard-h{flex-wrap:wrap}
+.gdispo .gcount{white-space:normal}
+
+/* Ligne du groupe : vient avec un autre personnage du compte */
+.g-via{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid var(--line);border-radius:999px;font-size:11px;color:var(--muted);white-space:nowrap}
+
+/* Page Équipe : pseudos en jeu (alias lus sur les captures) sous le pseudo, modifiables par le chef (setMemberAka) */
+.dteam .t-aka{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin:2px 0 3px;white-space:normal;min-width:0}
+.t-akachip{display:inline-flex;align-items:center;gap:2px;max-width:100%;padding:0 6px;border:1px solid var(--line);border-radius:var(--pill);background:var(--sunk);color:var(--text);font-size:12px;line-height:20px;overflow-wrap:anywhere}
+.t-akachip button{background:none;border:0;color:var(--muted);cursor:pointer;padding:0 2px;min-width:24px;min-height:24px;font-size:12px}
+.t-akachip button:hover{color:var(--danger-text)}
+.t-akaedit{background:none;border:1px dashed var(--line);border-radius:var(--radius-btn);color:var(--muted);cursor:pointer;font-size:12px;line-height:18px;padding:0 6px;min-height:22px}
+.t-akaedit:hover,.t-akaedit:focus-visible{color:var(--gold);border-color:var(--gold-line)}
+.t-akaform>p{margin:0 0 8px}
+.t-akalist{display:flex;flex-wrap:wrap;gap:5px;min-height:24px}
+.t-akaerr{margin:8px 0 0;padding:6px 8px;border-radius:var(--radius);background:var(--danger-bg);color:var(--danger-text);font-size:13px}
+.t-akaacts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
+@media(max-width:640px){.t-akaedit{min-height:30px}}
+
+/* Chef de guerre : réinitialiser l'accès d'un joueur de son équipe */
+.t-reset{display:block;margin-top:6px;padding:4px 10px;min-height:32px;border:1px solid var(--line);border-radius:var(--radius-btn);background:transparent;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer}
+.t-reset:hover{color:var(--cream);border-color:var(--gold-line)}
+.t-resetmsg{margin:8px 0 0;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:var(--radius);background:var(--sunk);color:var(--text);font:inherit;font-size:13.5px}
+
+/* Chef de guerre : mes présences (comme un membre) */
+.gmine{padding:14px}
+.mine-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
+.mine-row{display:grid;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--sep)}
+.mine-row:last-child{border-bottom:0;padding-bottom:0}
+.mine-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+.mine-t b{color:var(--cream)}
+.mine-t small{color:var(--muted);font-size:12.5px}
+.mine-c{display:flex;gap:6px;flex-wrap:wrap}
+.mine-c button{flex:1 1 0;min-width:78px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--radius-btn);background:transparent;color:var(--text);font:inherit;font-size:13.5px;cursor:pointer}
+.mine-c button:hover:not(:disabled){border-color:var(--gold-line)}
+.mine-c button.on.oui{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok-text);font-weight:600}
+.mine-c button.on.non{background:var(--no-bg);border-color:var(--no-line);color:var(--no-text);font-weight:600}
+.mine-c button.on.pas_sur{background:var(--gold-bg);border-color:var(--gold-line);color:var(--cream);font-weight:600}
+.mine-c button:disabled{opacity:.6;cursor:not-allowed}
+.mine-note{margin:0;font-size:12.5px}
+
+/* GdO par équipe (officiers) : onglets d'un bloc, « Saisie du chef de guerre » */
+.gdo-tabs{display:flex;gap:6px;margin:8px 0 10px;flex-wrap:wrap}
+.gdo-tabs button{min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:var(--radius-btn);background:transparent;color:var(--text);font:inherit;font-size:13px;cursor:pointer}
+.gdo-tabs button.on{background:var(--gold-bg);border-color:var(--gold-line);color:var(--cream);font-weight:600}
+.gdo-cstate{margin:0 0 10px}
+.gdo-cdl{margin:0 0 10px;display:grid;gap:8px}
+.gdo-cdl div{display:flex;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--sep)}
+.gdo-cdl dt{color:var(--muted);font-size:13px}
+.gdo-cdl dd{margin:0;text-align:right;color:var(--cream);overflow-wrap:anywhere}
+
+/* Listes de disponibilités : seule la valeur choisie est colorée, les options de la liste gardent la couleur normale */
+.dteam select option{color:var(--text);background:var(--card)}
+.dteam select option[value=oui]{color:var(--ok-text)}
+.dteam select option[value=non]{color:var(--no-text)}
+
+/* Chef de guerre : en-tête en deux colonnes, le calendrier en haut à droite */
+.gtop{display:grid;gap:0 24px;align-items:start}
+@media(min-width:760px){.gtop{grid-template-columns:minmax(0,1fr) 270px}.gtop>.gtopl{min-width:0}.gtop>.gcal{margin:0 0 18px}}
+.gtop>.gcal{padding:12px}
+.gtop .calgrid button,.gtop .calgrid .dow{font-size:12.5px}
+@media(max-width:759px){.gtop>.gcal{order:2;margin-bottom:14px}}
+
+/* Relancer mon équipe : carte pleine largeur sous le tableau, liste en deux colonnes sur grand écran */
+.grel-wide{margin-top:18px}
+@media(min-width:900px){.grel-wide .grel-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px}}
+
+/* Demande de renfort : message libre aux officiers */
+form.grenfort{display:grid;gap:8px;align-items:stretch;justify-content:stretch}
+form.grenfort textarea{width:100%;min-height:64px;font:inherit;font-size:14px;box-sizing:border-box}
+form.grenfort .btn{justify-self:start}
+
+/* Relancer mon équipe : messages enregistrés du chef */
+.grel-mine{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px;font-size:13px;color:var(--muted)}
+.grel-mlist{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.grel-m{display:inline-flex;align-items:center;gap:2px;max-width:100%}
+.grel-m .chip{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grel-del{border:0;background:none;color:var(--muted);font-size:18px;line-height:1;padding:4px 6px;min-width:28px;min-height:28px;cursor:pointer;border-radius:var(--radius)}
+.grel-del:hover,.grel-del:focus-visible{color:var(--cream,#fff);background:var(--sunk)}
+.grel-save{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}
+.grel-save input{flex:1 1 220px;min-width:0;font:inherit;font-size:14px}
+@media(max-width:759px){.grel-save .btn{width:100%}}

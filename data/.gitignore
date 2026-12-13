@@ -1,0 +1,8 @@
+*
+!.htaccess
+!.gitignore
+!captures/
+captures/*
+!captures/.htaccess
+backup/
+.test

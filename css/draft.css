@@ -1,0 +1,66 @@
+/* Officiers > Membres et groupes > Brouillon d'équipes (lot C, classeur → V2). Jetons var(--…) uniquement. */
+.dr{display:grid;gap:16px;min-width:0}
+.dr>.card{margin:0;min-width:0}
+
+/* ---------- en-tête : nom, auteur, boutons ---------- */
+.dr-ht{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px 16px}
+.dr-ht>div:first-child{min-width:0}
+.dr-ht .ct{margin:0;overflow-wrap:anywhere}
+.dr-meta{margin:4px 0 0;font-size:13px}
+.dr-acts{display:flex;flex-wrap:wrap;gap:8px}
+.dr-head .hint{margin:10px 0 0;font-size:12px}
+
+/* ---------- bilan par équipe : nombre et réso, actuel → proposé ---------- */
+.dr-sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.dr-st{display:grid;gap:2px;min-width:0;padding:8px 12px;background:var(--sunk);border:1px solid var(--line);border-radius:var(--radius-btn);font-size:13px}
+.dr-st b{color:var(--cream);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dr-st .dr-sn,.dr-st .dr-sr{color:var(--text);font-variant-numeric:tabular-nums}
+.dr-st small{color:var(--muted)}
+.dr-st em{font-style:normal;font-weight:700;color:var(--gold)}
+.dr-st.chg{border-color:var(--gold-line);background:var(--gold-bg)}
+
+/* ---------- filtres ---------- */
+.dr-card{padding:0;overflow:hidden}
+.dr-tools{padding:14px 16px;margin:0;border-bottom:1px solid var(--sep)}
+.dr-tools input[type=search]{flex:1 1 200px;min-width:0}
+.dr-tools select{flex:0 1 220px;min-width:0}
+.dr-only{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--text);cursor:pointer;white-space:nowrap}
+.dr-count{font-size:13px;margin-left:auto}
+
+/* ---------- tableau ---------- */
+.dr-row{display:grid;grid-template-columns:minmax(130px,1.4fr) minmax(80px,.8fr) 64px minmax(110px,1fr) minmax(150px,1.1fr);gap:10px;align-items:center;padding:4px 16px;min-height:44px;border-bottom:1px solid var(--sep)}
+.dr-row>div{min-width:0}
+.dr-th{min-height:0;padding-top:12px;padding-bottom:10px;color:var(--muted);font-size:12px;font-weight:500;text-transform:var(--label-case);letter-spacing:var(--label-spacing)}
+.dr-tab [data-x=list]>.dr-row:last-child{border-bottom:0}
+.dr-row.chg{background:var(--gold-bg);box-shadow:inset 3px 0 0 var(--gold)}
+.dr-row.stale{box-shadow:inset 3px 0 0 var(--warn)}
+.dr-n{display:flex;align-items:center;gap:8px}
+.dr-n b{color:var(--cream);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dr-lead{flex:none;color:var(--gold);font-size:13px}
+.dr-c{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dr-r{font-size:13px;color:var(--text);white-space:nowrap}
+.dr-t{font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dr-p select{width:100%;min-width:0;padding:4px 6px;font-size:13px}
+.dr-p select.dr-ok{border-color:var(--ok-line);box-shadow:0 0 0 2px var(--ok-bg)}
+.dr-row.chg .dr-p select{border-color:var(--gold-line)}
+.dr-lbl{display:none}
+.dr-tab .empty{padding:18px 16px;color:var(--muted)}
+
+/* ---------- téléphone (320 px) : deux lignes par joueur ---------- */
+@media(max-width:759px){
+  .dr{gap:12px}
+  .dr-acts{width:100%}
+  .dr-acts .btn{flex:1 1 auto;min-height:40px}
+  .dr-sgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .dr-st{padding:6px 8px;font-size:12px}
+  .dr-st b{font-size:13px}
+  .dr-tools{padding:12px}
+  .dr-tools input[type=search],.dr-tools select{flex:1 1 100%}
+  .dr-count{margin-left:0}
+  .dr-th{display:none}
+  .dr-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;padding:10px 12px}
+  .dr-c{display:none}
+  .dr-t,.dr-p{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-width:0}
+  .dr-lbl{display:inline-block;flex:none;width:64px;font-size:12px;color:var(--muted)}
+  .dr-p select{flex:1 1 auto;min-height:40px;font-size:14px}
+}

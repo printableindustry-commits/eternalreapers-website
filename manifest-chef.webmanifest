@@ -1,0 +1,41 @@
+{
+  "id": "eternalreapers-v2/chef",
+  "name": "Eternal Reapers",
+  "short_name": "ER Chef",
+  "description": "Espace Chef de guerre du clan Eternal Reapers.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "chef.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0c0908",
+  "theme_color": "#120e0c",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://printableindustry.fr/eternalreapers-v2/manifest-chef.webmanifest"
+    }
+  ],
+  "icons": [
+    {
+      "src": "icons/app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/app-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "prefer_related_applications": false
+}

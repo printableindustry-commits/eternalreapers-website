@@ -1,0 +1,24 @@
+/* Lot L13 — finitions sur téléphone (polish.js) : fondu entre les vues, zones tactiles, retour visuel au toucher, pas de zoom iOS */
+
+/* Fondu court du nouveau contenu (changement de vue ou de sous-onglet) */
+@keyframes er2-enter{from{opacity:0}to{opacity:1}}
+#view>.vroot.er2-enter{animation:er2-enter .16s ease-out}
+
+/* Boutons de choix : pas de double toucher qui zoome, pas de surlignage gris du navigateur */
+:is(.choices,.toggle-pa,.rsvp) button,.bottomnav a,.seg a,.seg button,.mnav-a .btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+
+/* Retour visuel au toucher */
+:is(.choices,.toggle-pa,.rsvp) button:not(:disabled):active,.bottomnav a:active,.mnav-a .btn:not(:disabled):active{filter:brightness(1.18);transform:scale(.97)}
+
+@media(max-width:759px){
+  /* Zones tactiles d'au moins 40 px pour les choix */
+  .choices button,.toggle-pa button,.rsvp .btn,.cr-row .toggle-pa button,.gtbl .toggle-pa button,.mnav-a .btn{min-height:40px}
+  .mnav .mnav-a .btn:is(.mnav-p,.mnav-n){min-height:40px;min-width:46px}
+  /* Champs à 16 px : iOS ne zoome plus sur la page quand on touche un champ */
+  :is(select:not(.thsel-in),textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file])){font-size:16px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  #view>.vroot.er2-enter{animation:none}
+  :is(.choices,.toggle-pa,.rsvp) button:active,.bottomnav a:active,.mnav-a .btn:active{transform:none}
+}

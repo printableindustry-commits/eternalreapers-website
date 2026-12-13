@@ -1,0 +1,280 @@
+/* Écran 8 : Statistiques, points, alliance (lot L7). Jetons var(--…) uniquement. */
+.st8 .sr,.st-acard .sr{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.st8{position:relative;display:flex;flex-direction:column;gap:18px}
+.st8>*,.st8 .tblwrap{min-width:0}
+.st8 .tblwrap,.st8 .card{position:relative}
+:is(.st-pb,.st-ptab,.st-rk,.al-tab,.al-htab,.al-mini,.st-ft) th{overflow-wrap:anywhere}
+.st8 .card{margin:0}
+.st8 .num{text-align:right;font-variant-numeric:tabular-nums}
+.st8 .im,.st-acard .im{color:var(--gold)}
+.st8 .om,.st-acard .om{color:var(--ombre)}
+.st-ch{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin-bottom:12px}
+.st-ch .ct{margin:0}
+.st-avg{color:var(--muted);font-size:13px}
+.st-more{margin-top:12px}
+.st-note{margin:14px 0 0;color:var(--muted);font-size:13px}
+
+/* ---------- Détail (.stats, styles hérités d'app.css) : mêmes espacements que les autres sous-onglets ---------- */
+.stats{gap:18px}
+.stats .kpis{gap:16px}
+.stats .duo{gap:18px}
+.stats .duo .card>h3{margin-bottom:12px}
+.stats .cardhead{margin-bottom:12px}
+
+/* ---------- indicateurs ---------- */
+.st-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.st-kpis .kpi{padding:20px 20px 18px;position:relative}
+.st-kpis .kpi .kpi-edit{position:absolute;top:14px;right:14px}
+.st-kpis .kpi:has(.kpi-edit) .kl{padding-right:74px}
+.st-kpis .kpi .kv{margin-top:10px;font-size:34px}
+
+/* ---------- deux colonnes : semaines / joueurs ---------- */
+.st-duo{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:18px;align-items:start}
+
+/* ---------- barres verticales par semaine ---------- */
+.wchart{--wg:clamp(6px,3.4%,26px);margin-top:28px}
+.wplot{position:relative;height:150px;margin:0 6px 0 44px}
+.wplot .gl{position:absolute;left:0;right:0;height:0;border-top:1px solid var(--sep)}
+.wplot .gl em{position:absolute;right:100%;margin-right:12px;transform:translateY(-50%);font-style:normal;font-size:11px;color:var(--muted);white-space:nowrap}
+.wbars{position:absolute;inset:0;display:flex;align-items:flex-end;gap:var(--wg);padding:0 10px}
+.wcol{flex:1 1 0;height:100%;position:relative;display:flex;align-items:flex-end;justify-content:center;min-width:0;padding:0;margin:0;box-sizing:border-box}
+.wcol i{display:block;width:100%;max-width:40px;background:var(--meter);opacity:.72;border-radius:2px 2px 0 0}
+.wcol.cur i{background:var(--gold-hi);opacity:1}
+.wcol:hover i{opacity:.95}
+.wcol .wv{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.wcol .wnone{position:absolute;left:0;right:0;bottom:6px;text-align:center;color:var(--faint);font-size:14px}
+.wx{display:flex;gap:var(--wg);padding:8px 10px 0;margin:0 6px 0 44px}
+.wx b{flex:1 1 0;min-width:0;text-align:center;font-size:12px;font-weight:500;color:var(--muted)}
+.wx b.cur{color:var(--cream);font-weight:600}
+
+/* ---------- barres horizontales (joueurs, comptes) ---------- */
+.st-pb{width:100%;border-collapse:collapse}
+.st-pb tr{border-bottom:1px solid var(--sep);cursor:pointer}
+.st-pb tr:last-child{border-bottom:0}
+.st-pb tr.none{cursor:default}
+.st-pb tr[data-id]:hover,.st-pb tr[data-id]:focus-visible{background:var(--hover);outline:0}
+.st-pb th{text-align:left;font-weight:600;color:var(--cream);padding:8px 8px 8px 0;width:40%;max-width:0;overflow-wrap:anywhere}
+.st-pb td.trk{padding:8px 10px}
+.st-pb td.pc{width:52px;text-align:right;white-space:nowrap;color:var(--text);font-size:14px;font-variant-numeric:tabular-nums;padding:8px 0}
+.st-track{display:block;height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.st-track i{display:block;height:100%;background:var(--meter);border-radius:3px}
+.st-rr{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--muted)}
+
+/* ---------- tableaux (relevés, classement, alliance) ---------- */
+.st-ptab,.st-rk,.al-tab,.al-htab,.al-mini,.st-ft{width:100%;border-collapse:collapse}
+:is(.st-ptab,.st-rk,.al-tab,.al-htab,.al-mini,.st-ft) thead th{text-align:left;font-size:12px;font-weight:500;color:var(--muted);text-transform:var(--label-case);letter-spacing:var(--label-spacing);padding:8px;border-bottom:1px solid var(--sep);white-space:nowrap}
+:is(.st-ptab,.st-rk,.al-tab,.al-htab,.al-mini,.st-ft) thead th.num{text-align:right}
+:is(.st-ptab,.st-rk,.al-tab,.al-htab,.al-mini,.st-ft) td,:is(.st-rk,.al-tab,.al-mini) tbody th{padding:10px 8px;border-bottom:1px solid var(--sep);text-align:left;vertical-align:middle}
+:is(.st-ptab,.st-rk,.al-tab,.al-htab,.al-mini) td.num{text-align:right}
+:is(.st-ptab,.al-tab,.al-htab) .act{width:1%;white-space:nowrap;text-align:right}
+.st-rk tbody th,.al-tab tbody th,.al-mini tbody th{font-weight:600;color:var(--cream)}
+.st-rk tbody tr{cursor:pointer}
+.st-rk tbody tr:hover,.st-rk tbody tr:focus-visible{background:var(--hover);outline:0}
+.st-rk .c{text-align:center;width:36px}
+.st-rk .trkh{width:30%}
+.st-rk td.trk{white-space:nowrap}
+.st-rk td.trk .st-track{display:inline-block;vertical-align:middle;width:calc(100% - 56px);min-width:60px}
+.st-rk td.trk b{display:inline-block;width:50px;padding-left:6px;box-sizing:border-box;text-align:right;font-weight:500;color:var(--text);font-variant-numeric:tabular-nums}
+.st-player .st-ch input[type=search]{min-width:240px}
+.st-ptab th:first-child{width:34%}
+.st-ptab .num{width:16%}
+.st-ptab td.opt,.st-ptab th.opt{padding-left:28px}
+
+/* ---------- alliance ---------- */
+.al-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 18px;margin-bottom:14px}
+.al-head .eyebrow{margin:0 0 2px}
+.al-head .ct{margin:0}
+.al-name{display:flex;gap:8px;align-items:center}
+.al-name input{width:220px}
+.al-tab tbody th .bdg{margin-left:8px}
+.al-tab tr.ours th,.al-tab tr.ours td,.al-mini tr.ours th,.al-mini tr.ours td{background:var(--gold-bg)}
+.al-tab tr.ours th span{color:var(--gold-hi)}
+.al-tab .gap.up{color:var(--ok)}
+.al-tab .gap.down{color:var(--no-text)}
+.al-tab .dt{color:var(--muted);white-space:nowrap}
+:is(.al-tab,.al-mini) tfoot th,:is(.al-tab,.al-mini) tfoot td{padding:12px 8px;border-top:2px solid var(--gold-line);border-bottom:0;font-weight:700;color:var(--cream);text-align:left}
+:is(.al-tab,.al-mini) tfoot td{text-align:right}
+.al-tab tr.al-hist>td{background:var(--sunk);padding:6px 12px 10px}
+.al-htab td{padding:7px 8px;font-size:14px}
+.al-addf{display:flex;gap:10px;flex-wrap:wrap}
+.al-addf input{flex:1 1 220px;max-width:380px}
+.al-add .hint{margin-bottom:0}
+.st-acard .al-mini td.num{font-variant-numeric:tabular-nums}
+
+/* ---------- feuilles : relevé, fiche joueur ---------- */
+.pts-form .field:first-of-type{margin-top:0}
+.pts-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pts-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
+.st-fiche>p{margin:0 0 12px}
+.st-fk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.st-fk>div{background:var(--sunk);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;display:grid;gap:3px}
+.st-fk span{font-size:12px;color:var(--muted)}
+.st-fk b{font:700 24px var(--font-title);color:var(--gold)}
+.st-fk small{font-size:12px;color:var(--muted)}
+.st-fiche h3{margin:0 0 6px;font:700 15px var(--font-title);color:var(--gold)}
+.st-ft td{font-size:14px;padding:7px 6px}
+
+@media(max-width:759px){
+  .st8{gap:14px}
+  .st8 .opt{display:none}
+  .st-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .st-kpis .kpi{padding:12px 14px}
+  .st-kpis .kpi .kv{font-size:24px;margin-top:6px}
+  .st-duo{grid-template-columns:minmax(0,1fr);gap:14px}
+  .wchart{margin-top:14px}
+  .wplot{height:80px;margin:0}
+  .wplot .gl{display:none}
+  .wplot .gl:last-of-type{display:block}
+  .wplot .gl em{display:none}
+  .wbars{padding:0 4px}
+  .wcol i{max-width:24px}
+  .wcol .wnone{bottom:2px;font-size:12px}
+  .wx{margin:0;padding:6px 4px 0}
+  .wx b{font-size:10px}
+  .st-pb th{width:36%}
+  .st-player .st-ch input[type=search]{min-width:0;width:100%}
+  .st-rk .trkh{width:40%}
+  .al-name{width:100%}
+  .al-name input{flex:1;width:auto;min-width:0}
+  .al-tab{font-size:14px}
+  .al-tab td,.al-tab tbody th,.al-tab thead th,:is(.al-tab,.al-mini) tfoot :is(th,td){padding:10px 4px}
+  .al-tab thead th{font-size:11px;letter-spacing:.04em}
+  .al-tab tbody th .bdg{margin:4px 0 0;display:table}
+  .al-tab .act .btn{padding:2px 8px;min-height:32px}
+  .al-mini td,.al-mini tbody th{padding:9px 4px}
+  .pts-two{grid-template-columns:minmax(0,1fr)}
+  /* classement par joueur : pseudo entier sur une ligne, colonnes serrées */
+  .st-rk tbody th{overflow-wrap:normal;white-space:nowrap}
+  .st-rk td,.st-rk tbody th,.st-rk thead th{padding:10px 4px}
+  .st-rk thead th{font-size:11px;letter-spacing:.04em}
+  .st-rk .c{width:24px}
+  .st-rk .trkh{width:auto}
+  .st-rk td.trk .st-track{width:calc(100% - 52px);min-width:36px}
+  .st-rk td.trk b{width:46px}
+  /* fiche joueur : le tableau tient dans la largeur de l'écran */
+  .st-ft td,.st-ft thead th{padding:7px 3px;font-size:13px}
+  .st-ft thead th{font-size:11px;letter-spacing:.04em}
+  .st-ft .bdg{padding:1px 6px;letter-spacing:.02em}
+  .stats{gap:14px}
+  .stats .kpis{gap:10px}
+  .stats .duo{gap:14px}
+}
+/* Détail sur téléphone : tuiles et anneaux compacts, filtres alignés sur toute la largeur */
+@media(max-width:560px){
+  .stats .kpis .tile{padding:10px 12px;gap:4px}
+  .stats .kpis .tile .tl{font-size:11px;letter-spacing:.04em}
+  .stats .kpis .tile .td{font-size:12.5px}
+  .stats .kpis .tile strong{font-size:26px}
+  .stats .donut{gap:10px 18px}
+  .stats .donut svg{width:132px;height:132px}
+  .stats .keys{min-width:0}
+  .stats .filters{justify-content:stretch;gap:8px}
+  .stats .filters .pills{flex:1 1 100%;flex-wrap:nowrap}
+  .stats .filters .pill{flex:1 1 0;min-width:0}
+  .stats .filters .pill span{min-width:0;width:100%}
+  .stats .filters select{flex:1 1 100%;width:100%}
+}
+
+/* Classement des présences : un compte (principal + rerolls) */
+.rank tr.acc td{border-bottom-color:transparent}
+.rank tr.rr td{padding-top:2px;padding-bottom:2px;font-size:.92em;color:var(--muted)}
+.rank tr.rr .rr-n{padding-left:14px;color:var(--text)}
+.rank tr.rr .total b{font-weight:500}
+
+/* Alliance : commentaires (alliance, clans, relevés) */
+.al-anote{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin:4px 0 14px}
+.al-anote .field{flex:1 1 320px;margin:0}
+.al-anote textarea{width:100%;min-height:52px}
+.al-tab .cn .al-note{display:block;margin-top:2px;color:var(--muted);font-size:12px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px}
+.al-htab .al-c{color:var(--muted);font-size:13px;max-width:280px;overflow-wrap:anywhere}
+
+/* Cartes vers lesquelles la page saute : sous l'en-tête collant (--head-h, officiers.js) */
+.gdo-team,.vs-activity{scroll-margin-top:calc(var(--head-h,0px) + 12px)}
+
+/* Pseudo qui ouvre la fiche de présence : même aspect que le texte, souligné au survol ; zone de clic agrandie */
+.st-lnk{background:none;border:0;padding:8px 0;margin:-8px 0;font:inherit;color:inherit;letter-spacing:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.st-lnk:hover,.st-lnk:focus-visible{text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- GdO par équipe (#/stats/gdo) : résumé, filtre, une ligne repliée par équipe ---------- */
+.gdo .gdo-help{max-width:62ch;margin:0}
+.gdo-sumbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 20px;margin:0 0 14px}
+.gdo-kpis{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.gdo-kpis li{display:flex;flex-direction:column;gap:2px;min-width:118px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--sunk)}
+.gdo-kpis b{font-size:22px;line-height:1.1;color:var(--cream);font-variant-numeric:tabular-nums}
+.gdo-kpis span{font-size:12.5px;color:var(--muted)}
+.gdo-kpis li.warn{border-color:var(--warn);background:var(--warn-bg)}
+.gdo-kpis li.ok b{color:var(--ok-text)}
+.gdo-filt{display:flex;flex-wrap:wrap;gap:6px}
+.gdo-filt button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 14px;border:1px solid var(--ctl);border-radius:999px;background:var(--sunk);color:var(--text);font:inherit;font-size:14px;cursor:pointer}
+.gdo-filt button.on{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok-text);font-weight:600}
+.gdo-filt .gdo-n{font-variant-numeric:tabular-nums;opacity:.8}
+.gdo .gdo-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+/* une ligne par groupe (8.1 8.2 8.3) ; l'équipe ouverte s'affiche en pleine largeur sous sa ligne */
+.gdo-grp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row dense;gap:8px}
+.gdo .gdo-team{display:contents}
+.gdo .gdo-team[hidden],.gdo-grp[hidden]{display:none}
+.gdo-tile{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0;margin:0;padding:9px 12px;border:1px solid var(--line);border-left:3px solid var(--line);border-radius:var(--radius);background:var(--sunk);color:inherit;font:inherit;text-align:left;cursor:pointer;scroll-margin-top:calc(var(--head-h,0px) + 12px)}
+.gdo-s-part>.gdo-tile{border-left-color:var(--warn)}
+.gdo-s-none>.gdo-tile{border-left-color:var(--no)}
+.gdo-s-done>.gdo-tile{border-left-color:var(--ok-line)}
+@media(hover:hover){.gdo-tile:hover{border-color:var(--gold-line)}}
+.gdo-tile:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.gdo-team.open>.gdo-tile{border-color:var(--gold);background:var(--gold-bg)}
+.gdo-t1{display:flex;align-items:baseline;gap:8px;min-width:0}
+.gdo-code{font:700 17px var(--font-title);color:var(--gold);line-height:1.2}
+.gdo-tn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--cream);font-size:13.5px}
+.gdo-chev{margin-left:auto;align-self:center}
+.gdo-chev::before{content:"";display:block;width:7px;height:7px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(45deg);transition:transform .15s}
+.gdo-team.open .gdo-chev::before{transform:rotate(-135deg)}
+.gdo-t2{display:flex;flex-wrap:wrap;gap:4px}
+.gdo-t2 .bdg{font-size:11.5px}
+.gdo-t3{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;min-width:0}
+.gdo-chef{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gdo-nc{white-space:nowrap}
+.gdo .gdo-body{grid-column:1/-1;margin:0;padding:12px 16px 14px}
+.gdo-bh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.gdo-bh .ct{margin:0;font-size:17px}
+.gdo-bh>.muted{font-size:13px}
+.gdo-close{margin-left:auto}
+.gdo .gdo-body>.gdo-tabs{margin-top:10px}
+/* tableau ouvert plus serré */
+.gdo-body .gdo-tabs button{min-height:32px;padding:3px 12px;font-size:13.5px}
+.gdo-body .gtbl.gdo-tbl td,.gdo-body .gtbl.gdo-tbl th{padding-top:3px;padding-bottom:3px}
+html[data-theme=nouveau] .gdo-body .gtbl.gdo-tbl td{height:38px}
+.gdo-body .toggle-pa{gap:4px}
+.gdo-body .toggle-pa button{min-width:64px;min-height:30px;padding:3px 10px;font-size:13px}
+.gdo-body .gdo-save{margin:10px 0 6px}
+@media(min-width:1000px){
+  /* deux colonnes de joueurs : le tableau prend deux fois moins de hauteur */
+  .gdo-body .gdo-tbl thead{display:none}
+  .gdo-body .gdo-tbl tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+  .gdo-body .gdo-tbl tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 10px;border-bottom:1px solid var(--sep)}
+  .gdo-body .gdo-tbl tr:has(.gdo-fix){grid-column:1/-1}
+  .gdo-body .gdo-tbl td{border:0}
+}
+@media(max-width:759px){
+  .gdo-grp{gap:6px}
+  .gdo-tile{padding:7px 8px;gap:4px}
+  .gdo-code{font-size:15px}
+  .gdo-tn{display:none}
+  .gdo-t3{font-size:11.5px}
+  .gdo-nc{display:none}
+  .gdo .gdo-body{padding:10px 10px 12px}
+}
+.gdo-other{margin-top:18px}
+.gdo-other .hint{margin:0 0 10px}
+.gdo-other ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px}
+.gdo-other button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:9px 12px;border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:var(--radius);background:var(--sunk);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.gdo-other button .muted{font-size:13px}
+@media(hover:hover){.gdo-other button:hover{border-color:var(--gold-line);border-left-color:var(--warn)}}
+p.gdo-other{margin-top:18px}
+@media(max-width:759px){
+  .gdo-sumbar{align-items:stretch}
+  .gdo-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+  .gdo-kpis li{min-width:0;padding:6px 8px}
+  .gdo-kpis b{font-size:17px}
+  .gdo-kpis span{font-size:11px;line-height:1.25}
+  .gdo-filt{width:100%}.gdo-filt button{flex:1 1 auto;justify-content:center;padding:4px 10px}
+}
+/* téléphone : lignes du tableau ouvert plus basses (boutons de 36 px, encore faciles à toucher) */
+@media(max-width:759px){html[data-theme=nouveau] .gdo-body .gtbl.gdo-tbl td{padding-top:2px;padding-bottom:2px;height:auto}html[data-theme=nouveau] .gdo-body .gtbl.gdo-tbl tr{padding-top:4px;padding-bottom:4px}html[data-theme=nouveau] .gdo-body .toggle-pa button{min-height:36px;padding:2px 10px}}

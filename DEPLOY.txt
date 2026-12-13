@@ -1,0 +1,265 @@
+ETERNAL REAPERS V2.5 (« maquette ») : DÉPLOIEMENT SUR OVH
+=========================================================
+Version du cache : ?v=7.7. Données : v1 → v2 (migration automatique, additive, sauvegardée).
+Ce fichier est refusé au public par eternalreapers-v2/.htaccess. Ne l'envoie pas sur le serveur.
+La V1 (dossiers eternalreapers/ et eternalreapersadmin/) n'est PAS concernée : n'y touche pas.
+
+
+0. AVANT DE COMMENCER
+---------------------
+- Faire une copie complète du dossier eternalreapers-v2/ de production (FTP → disque local), données comprises.
+  C'est la sauvegarde de retour arrière.
+- PHP 8.1 ou plus récent, avec les extensions gd (WebP si possible), curl et fileinfo.
+
+
+1. RÉPÉTITION DE LA MIGRATION (en local, sur une copie)
+-------------------------------------------------------
+  php "<banc de test>/fixtures/migrate-dry.php" "<copie locale de data/db.php de production>"
+  (banc de test de la recette : ...\scratchpad\v3test\fixtures\migrate-dry.php)
+Le script travaille dans un dossier temporaire et ne modifie jamais la copie fournie.
+Il doit afficher « Répétition réussie ». Sinon : NE PAS déployer.
+Il vérifie : aucune clé ni valeur perdue, idempotence, sauvegarde pre-v2, chaque code « Pseudo-1234 » reconnu.
+(Recette du 28/11/2026 sur la base locale : 103 membres, 103 codes valides, aucune perte.)
+
+
+2. FICHIERS À ENVOYER PAR FTP, DANS CET ORDRE
+---------------------------------------------
+Tous les chemins sont relatifs à eternalreapers-v2/. Mode binaire pour logo.png, texte ou auto pour le reste.
+
+  2.1  Bibliothèques PHP
+       lib.php
+       lib_api.php
+       lib_events.php
+       lib_captures.php
+       lib_mcp.php
+       lib_notify.php
+       lib_subs.php
+       lib_badges.php
+       lib_v1sync.php                 (reprise des données de la V1 : Paramètres › Reprise des données de la V1)
+       lib_workbook.php               (import / export Excel du classeur : Paramètres › Import / export Excel)
+
+  2.2  Dossier actions/ (créer le dossier s'il n'existe pas), AVEC son .htaccess
+       actions/.htaccess
+       actions/core.php
+       actions/public.php
+       actions/member.php
+       actions/group.php
+       actions/events.php
+       actions/placement.php
+       actions/members.php
+       actions/stats.php
+       actions/captures.php
+       actions/notify.php
+       actions/settings.php
+       actions/archive.php
+       actions/allies.php
+       actions/draft.php
+       actions/workbook.php
+       actions/reports.php
+       actions/subs.php
+       actions/badges.php
+
+  2.3  Points d'entrée PHP
+       api.php
+       upload.php
+       capture.php
+       mcp.php
+       cron.php
+
+  2.4  Protection des fichiers de travail et dossier des captures
+       .htaccess                      (refuse DEPLOY.txt et les exemples de configuration)
+       data/captures/.htaccess        (créer le dossier data/captures/ ; contenu : Require all denied)
+       data/.gitignore                (facultatif)
+
+  2.5  Feuilles de style
+       tokens.css
+       app.css
+       ui.css
+       theme-nouveau.css
+       css/public.css
+       css/member.css
+       css/group.css
+       css/capread.css
+       css/events.css
+       css/placement.css
+       css/members.css
+       css/stats.css
+       css/health.css
+       css/captures.css
+       css/notify.css
+       css/settings.css
+       css/classicons.css
+       css/subs.css
+       css/badges.css
+       css/pwa.css
+       css/polish.css
+       css/mobile.css
+       css/spaces.css
+       css/activity.css
+       css/archive.css
+       css/allies.css
+       css/draft.css
+       css/workbook.css
+
+  2.6  Scripts
+       app.js
+       ui.js
+       classicons.js
+       subs.js
+       badges.js
+       pwa.js
+       polish.js
+       invite.js
+       alliance.js
+       public.js
+       member.js
+       war.js
+       captures.js
+       capread.js                     (« Remplir avec une capture » : lecture OCR sur l'appareil du chef : chef.html et carte chef de #/evenements)
+       relance.js                     (page chef : « Relancer mon équipe », messages à copier et tags Discord / Battle.net)
+       group.js
+       stats.js
+       health.js
+       recap.js
+       publication.js
+       off-events.js
+       placement.js
+       off-members.js
+       off-roles.js
+       set-mcp.js
+       set-notify.js
+       off-settings.js
+       off-archive.js
+       off-allies.js
+       off-draft.js
+       off-workbook.js
+       off-xlsx-import.js
+       off-xlsx-export.js
+       connexion.html                 (page de connexion unique : route vers membre / chef / officiers)
+       connexion.js
+       off-activity.js
+       myanswer.js                    (chef de guerre : mes présences)
+       lib_activity.php               (journal d'activité : Paramètres › Activité)
+       actions/activity.php
+       spaces.js                      (raccourcis Membre / Chef de guerre / Officier)
+       vendor/xlsx-lite.js
+       gdo.js                         (officiers : Statistiques › GdO par équipe, tableaux et captures)
+       officiers.js
+
+  2.6b Appli installable (PWA), à la racine de eternalreapers-v2/ (jamais dans la V1)
+       icons/icon-192.png             (créer le dossier icons/ ; mode binaire pour les PNG)
+       icons/icon-512.png
+       icons/icon-maskable-512.png
+       icons/apple-touch-icon-180.png
+       icons/app-192.png  icons/app-512.png  icons/app-maskable-512.png      (icônes de l'appli, 7.7)
+       icons/shortcut-membre-96.png  icons/shortcut-chef-96.png  icons/shortcut-officier-96.png
+       icons/shortcut-membre-192.png  icons/shortcut-chef-192.png  icons/shortcut-officier-192.png
+       icons/emblem-400.png           (page hors ligne)
+       icons/grain-128.png  icons/reaper-96.webp  icons/reaper-560.webp      (habillage 7.7, à envoyer AVANT theme-nouveau.css)
+       Envoyer tous les PNG AVANT les manifestes, offline.html et sw.js.
+       manifest-membre.webmanifest
+       manifest-chef.webmanifest
+       manifest-officiers.webmanifest
+       offline.html                   (page « Pas de connexion » du service worker)
+       sw.js                          (service worker : à la racine du dossier, il ne couvre que eternalreapers-v2/)
+     Après l'envoi : sw.js n'est jamais mis en cache par le navigateur (updateViaCache none) ; les pages, scripts et
+     l'API passent toujours par le réseau. Seuls les icônes, la police et la page hors ligne sont gardés.
+     Si tu changes une icône ou offline.html, change aussi VERSION en tête de sw.js (actuellement er2-pwa-4).
+
+  2.6c Wiki « Installer l'appli » (page statique, aucune donnée)
+       wiki/installer-appli.html      (créer le dossier wiki/)
+       wiki/img/membre-1.png  wiki/img/membre-2.png  wiki/img/membre-3.png      (mode binaire pour les PNG)
+       wiki/img/chef-1.png    wiki/img/chef-2.png    wiki/img/chef-3.png
+       wiki/img/officiers-1.png  wiki/img/officiers-2.png  wiki/img/officiers-3.png
+       wiki/img/notif-installee.png
+     Lien à donner aux membres : https://<domaine>/eternalreapers-v2/wiki/installer-appli.html
+
+  2.7  Les trois pages, EN DERNIER (elles chargent les nouveaux fichiers en ?v=7.7)
+       index.html
+       chef.html
+       officiers.html
+
+Thème unique depuis la 7.7 : theme-sanctuaire.css, theme.js et fonts/Avqest.ttf ne servent plus. S'ils sont déjà sur le serveur, les y laisser
+(sans effet). Les thèmes Classique et Sanctuaire sont en réserve dans docs/eternalreapers-themes/ : ne pas envoyer ce dossier.
+
+Inchangés, inutile de les renvoyer : logo.png, config.php, data/.htaccess.
+
+
+3. NE JAMAIS ENVOYER NI ÉCRASER
+-------------------------------
+  data/db.php, data/auth.php                     base et sessions de production
+  data/secrets.php, data/media.php               webhooks, jetons MCP, index des captures
+  data/outbox.php, data/log.php, data/rate.php   file d'envoi, journal, compteurs
+  data/backup/  et  data/captures/<événement>/   sauvegardes et images
+  data/.test                                     active le point d'entrée de test : JAMAIS en production
+  data/*.lock, data/*.tmp                        fichiers techniques
+  config.php                                     mot de passe officiers (hash) : ne le remplacer que pour changer le mot de passe
+  discord_config.php                             s'il existe en production
+  DEPLOY.txt                                     ce fichier
+En résumé : n'envoie RIEN du dossier data/ local, sauf data/captures/.htaccess.
+
+
+4. PREMIÈRE OUVERTURE (migration)
+---------------------------------
+- Ouvrir https://<site>/eternalreapers-v2/officiers.html et se connecter.
+  La première requête migre la base (v1 → v2) et crée la sauvegarde data/backup/db-<date>-pre-v2.php.
+- Vérifier par FTP que data/backup/db-*-pre-v2.php existe.
+- Vérifier qu'un membre se connecte avec son code habituel (aucun code ne change).
+- Les toutes premières ouvertures après l'envoi peuvent encore montrer l'ancienne version (gardée par le navigateur) ; les suivantes sont à jour.
+- Si l'ancien affichage apparaît : vider le cache du navigateur (les pages chargent ?v=7.7).
+
+
+5. RÉGLAGES DANS L'APPLICATION (Paramètres)
+--------------------------------------------
+- Clan et page publique : nom du clan, nom de l'alliance, lien d'invitation Discord pour « Contacter un officier ».
+- Notifications Discord : coller les webhooks (salon des absences, salon des rappels), cliquer « Tester les absences »
+  et « Tester les rappels ».
+  Les rappels restent désactivés tant que le webhook et le cron ne sont pas en place.
+- Notifications Discord > Tâche planifiée : « Créer une clé d'appel » SEULEMENT si le cron passe par une URL (voir 6, option B).
+- Diagnostic : vérifier PHP, gd (avec WebP), curl, fileinfo, upload_max_filesize, et le dernier passage du cron.
+
+
+6. TÂCHE PLANIFIÉE OVH (rappels Discord, purge des captures, sauvegarde quotidienne)
+-------------------------------------------------------------------------------------
+Option A (recommandée) : Espace client OVH > Hébergements > ton hébergement > onglet « Tâches planifiées - Cron »
+  > Ajouter une planification :
+    Commande à exécuter : www/eternalreapers-v2/cron.php   (adapter si le site n'est pas dans www/)
+    Langage : PHP 8.x (la même version que le site)
+    Fréquence : toutes les heures (mode expert : 0 * * * *)
+    Activer l'envoi des erreurs par e-mail si tu le souhaites.
+  En ligne de commande, aucune clé n'est nécessaire.
+Option B (URL) : un service externe appelle toutes les heures
+    https://<site>/eternalreapers-v2/cron.php  avec l'en-tête  X-ER2-Cron: <clé>
+  (ou ?k=<clé> si l'en-tête est impossible). La clé est créée dans Paramètres > Notifications Discord (« Créer une clé d'appel »),
+  qui affiche une seule fois l'adresse complète.
+  Mauvaise clé : réponse 404 vide, puis 429 après 5 essais.
+Contrôle : Paramètres > Diagnostic affiche « dernier passage du cron » après la première heure.
+
+
+7. LIMITES D'ENVOI DES CAPTURES (upload_max_filesize)
+------------------------------------------------------
+Le navigateur réduit les images avant l'envoi (WebP, 1920 px). Le serveur refuse au-delà de 3 Mo par image.
+Il faut donc upload_max_filesize ≥ 4M et post_max_size ≥ 8M (Paramètres > Diagnostic les affiche).
+Si les valeurs OVH sont plus basses, et seulement si ton offre le permet, déposer dans eternalreapers-v2/
+un fichier .user.ini :
+    upload_max_filesize = 8M
+    post_max_size = 16M
+    memory_limit = 256M
+(Selon l'offre OVH, ces valeurs se règlent aussi via .ovhconfig ou ne sont pas modifiables : à vérifier dans le Diagnostic après dépôt.)
+
+
+8. IA CONNECTÉE (MCP), facultatif
+---------------------------------
+Paramètres > IA connectée (MCP) : créer un jeton (affiché une seule fois), puis dans Claude Code :
+    claude mcp add --transport http er-clan https://<site>/eternalreapers-v2/mcp.php --header "Authorization: Bearer <jeton>"
+L'IA lit les captures et propose ; un officier valide toujours sur l'écran Captures.
+
+
+9. RETOUR ARRIÈRE
+-----------------
+1. Remettre par FTP les anciens fichiers PHP, JS, CSS et HTML (copie de l'étape 0).
+2. Restaurer la base : copier data/backup/db-<date>-pre-v2.php en data/db.php.
+   (Le nouveau code refuse une base plus récente que lui, et l'ancien code ignore les clés v2 ;
+   restaurer la sauvegarde pre-v2 évite tout mélange.)
+3. Les réponses, absences, points et captures saisis après la migration sont alors perdus :
+   garder une copie de data/db.php v2 avant de restaurer.

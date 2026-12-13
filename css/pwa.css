@@ -1,0 +1,56 @@
+/* Appli installable (pwa.js) : bouton « Installer l'appli » de la barre du haut, entrée du menu Profil, aide iPhone. Couleurs : jetons seulement. */
+[data-x=install][hidden],[data-x=installMenu][hidden]{display:none!important}
+.tinstall{display:inline-flex;align-items:center;gap:6px;flex:none;background:transparent;border:1px solid var(--gold-line);border-radius:999px;color:var(--gold);font:inherit;font-size:13px;font-weight:600;padding:5px 12px 5px 9px;cursor:pointer;white-space:nowrap;line-height:1.2}
+.tinstall svg{width:16px;height:16px;flex:none}
+.tinstall:hover,.tinstall:focus-visible{color:var(--gold-hi);border-color:var(--gold);background:var(--gold-bg)}
+.umenu button.mi[data-x=installMenu] svg{width:18px;height:18px;flex:none;color:var(--gold)}
+
+/* Mobile : icône compacte (le libellé reste lu grâce à aria-label), le nom du clan garde sa place */
+@media(max-width:759px){
+  .tinstall{padding:0;width:32px;height:32px;justify-content:center}
+  .tinstall .tinstall-l{display:none}
+  .tinstall svg{width:17px;height:17px}
+  /* Avec le bouton, c'est le pseudo qui cède (points de suspension), jamais un mot du nom du clan */
+  .topbar:has(.tinstall:not([hidden])) .brand{flex:none}
+  .topbar:has(.tinstall:not([hidden])) .brand b{width:min-content}
+  .topbar:has(.tinstall:not([hidden])) .tright{flex:0 1 auto;min-width:0}
+  .topbar:has(.tinstall:not([hidden])) .tright .tname{flex:0 1 auto;min-width:0}
+}
+/* Desktop, barre chargée (pwa.js ajoute .compact si le nom du clan serait coupé) : icône seule */
+.tinstall.compact{padding:0;width:32px;height:32px;justify-content:center}
+.tinstall.compact .tinstall-l{display:none}
+/* Desktop : avec le bouton, c'est la barre d'onglets qui cède la place (passage à la ligne), jamais le nom du clan */
+@media(min-width:760px){.topbar:has(.tinstall:not([hidden])) .brand{flex-shrink:0}}
+
+/* Aide iPhone / iPad */
+.pwa-steps{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:12px}
+.pwa-steps li{display:flex;align-items:flex-start;gap:12px;line-height:1.45}
+.pwa-n{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--gold-line);background:var(--gold-bg);color:var(--gold);font-weight:700;font-size:14px}
+.pwa-ico{display:inline-flex;vertical-align:middle;color:var(--gold)}
+.pwa-ico svg{width:20px;height:20px}
+.pwa-note{margin:0;padding:10px 12px;border-radius:var(--radius-btn);background:var(--sunk);border:1px solid var(--line);color:var(--muted);font-size:14px}
+
+/* Barre trop serrée avec le bouton d'installation (pwa.js, fit) : le badge de rôle puis les onglets cèdent la place */
+@media(min-width:760px){
+  .topbar.tight .tbadge{display:none}
+  .topbar.tighter .ttab{padding:7px 8px;font-size:14px}
+}
+
+/* Mobile : bandeau « Installer l'appli » sous le titre de la page (pwa.js, banner) */
+.pwa-banner{display:flex;align-items:stretch;gap:8px;margin:0 0 14px}
+.pwa-banner .pwa-go{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--gold);border-radius:var(--radius);background:var(--gold);color:var(--on-gold);font:inherit;text-align:left;cursor:pointer}
+.pwa-banner .pwa-go svg{width:26px;height:26px;flex:none}
+.pwa-banner .pwa-go span{min-width:0}
+.pwa-banner .pwa-go b{display:block;font-size:16px;line-height:1.2}
+.pwa-banner .pwa-go small{display:block;font-size:12.5px;line-height:1.3;opacity:.85}
+.pwa-banner .pwa-go:hover,.pwa-banner .pwa-go:focus-visible{background:var(--gold-hi);border-color:var(--gold-hi)}
+.pwa-banner .pwa-later{flex:none;padding:0 12px;border:1px solid var(--line);border-radius:var(--radius);background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer}
+.pwa-banner .pwa-later:hover{color:var(--cream);border-color:var(--gold-line)}
+@media(min-width:760px){.pwa-banner{display:none}}
+
+/* Aides d'installation : intertitres, conseils, infos techniques repliées */
+.pwa-h{margin:16px 0 8px;font-weight:700;color:var(--cream)}
+.pwa-tips{margin:0 0 6px;padding-left:18px;display:grid;gap:8px;line-height:1.45}
+.pwa-diag{margin-top:14px;font-size:12.5px;color:var(--muted)}
+.pwa-diag summary{cursor:pointer}
+.pwa-diag p{margin:6px 0;padding:8px 10px;border-radius:var(--radius-btn);background:var(--sunk);border:1px solid var(--line);overflow-wrap:anywhere;font-family:ui-monospace,monospace}

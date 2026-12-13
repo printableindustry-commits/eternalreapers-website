@@ -1,0 +1,245 @@
+/* Composants de la maquette (socle L0) : barre du haut, barre basse, badges, segments, feuilles, cartes… Couleurs : jetons seulement. */
+body{padding-bottom:0}
+.app-loading{min-height:60vh}
+
+/* ---------- barre du haut ---------- */
+/* Encoche et barre de gestes (appli installée, portrait et paysage) : env() vaut 0 partout ailleurs */
+#top{position:sticky;top:0;z-index:40;background:var(--frame);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.topbar{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:0 24px;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--cream);text-decoration:none;flex:0 1 auto;min-width:0}
+.brand .bmark{flex:none;width:30px;height:30px;overflow:hidden;border-radius:4px;display:block}
+.brand img{height:100%;width:auto;display:block;max-width:none}
+/* Pastille : l'image contient l'icône ET le texte ; on recadre pour centrer l'icône (x 21-77, y 10-77 sur 421×78) */
+html[data-theme=nouveau] .brand .bmark img{height:105%;margin-left:-13%;margin-top:-6%}
+.brand b{font:700 20px var(--font-title);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tnav{display:flex;align-items:center;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none;flex:1 1 auto}
+.tnav::-webkit-scrollbar{display:none}
+.ttab{display:inline-flex;align-items:center;white-space:nowrap;color:var(--text);text-decoration:none;padding:8px 12px;border:1px solid transparent;border-radius:var(--radius-btn);font-size:15px;font-weight:500}
+.ttab:hover{color:var(--cream);background:var(--hover)}
+.ttab.on{border-color:var(--ok-line);background:var(--ok-bg);color:var(--ok-text)}
+.ttab.link{color:var(--gold)}
+.tright{display:flex;align-items:center;gap:10px;margin-left:auto;flex:none;min-width:0}
+.tright .tname{background:none;border:0;color:var(--cream);font-weight:600;font-size:16px;cursor:pointer;padding:6px 2px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tright .tname:hover{color:var(--gold-hi)}
+/* Chevron dessiné (le ▾ en petite taille se lisait comme un tiret dans les polices des thèmes) */
+.tright .tname::after{content:"";display:inline-block;width:6px;height:6px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 2px 3px 8px;vertical-align:middle}
+.tright .tname:hover::after{border-color:var(--gold-hi)}
+.tright .ttxt{color:var(--muted);font-size:14px;white-space:nowrap}
+.tback{color:var(--gold);text-decoration:none;font-size:14px;white-space:nowrap}
+.tchev{display:none;color:var(--gold);text-decoration:none;font-size:22px;line-height:1;padding:0 4px}
+
+/* ---------- contenu ---------- */
+#view{display:block;max-width:1068px;margin:0 auto;padding:28px max(24px,env(safe-area-inset-right)) 72px max(24px,env(safe-area-inset-left));min-width:0}
+#view.wide{max-width:1480px}
+.vbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;margin-bottom:18px}
+.vbar .vtitle{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+.vt{margin:0;font:700 32px var(--font-title);color:var(--cream);letter-spacing:.02em;overflow-wrap:anywhere}
+.eyebrow{font-size:12px;color:var(--muted);text-transform:var(--label-case);letter-spacing:var(--label-spacing);margin:0 0 4px}
+.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:start}
+
+/* ---------- segments ---------- */
+:is(nav,div).seg{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);max-width:100%;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg>a,.seg>button{flex:none;display:inline-flex;align-items:center;justify-content:center;background:none;border:1px solid transparent;color:var(--text);padding:7px 14px;border-radius:var(--radius-btn);text-decoration:none;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.seg>a:hover,.seg>button:hover{color:var(--cream);background:var(--hover)}
+.seg>.on{border-color:var(--gold-line);background:var(--gold-bg);color:var(--cream)}
+.seg.full{display:flex}
+.seg.full>a,.seg.full>button{flex:1}
+
+/* ---------- badges ---------- */
+.bdg{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--gold-line);color:var(--gold);background:transparent;border-radius:var(--pill);padding:2px 10px;font-size:11px;font-weight:600;line-height:1.5;letter-spacing:var(--label-spacing);text-transform:var(--label-case);white-space:nowrap;vertical-align:middle}
+.bdg-gold{border-color:var(--gold-line);color:var(--gold)}
+.bdg-neutral{border-color:var(--neutral-line);color:var(--neutral-text)}
+.bdg-ok{border-color:var(--ok-line);background:var(--ok-bg);color:var(--ok-text)}
+.bdg-no{border-color:var(--no-line);background:var(--no-bg);color:var(--no-text)}
+.bdg-ombre{border-color:var(--ombre);color:var(--ombre)}
+.bdg-line{border-color:var(--neutral-line);color:var(--muted);background:transparent}
+
+/* ---------- cartes ---------- */
+.card.hi{border-color:var(--gold-line);background:var(--card-hi)}
+.card>.ct{margin:0 0 12px;font:700 18px var(--font-title);color:var(--gold)}
+.card .cfoot{margin-top:12px;padding-top:10px;border-top:1px solid var(--sep);color:var(--muted);font-size:13px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;min-width:0}
+.kpi .kl{display:block;font-size:13px;color:var(--muted)}
+.kpi .kv{display:block;margin-top:6px;font:700 32px var(--font-title);color:var(--gold);line-height:1.1}
+.kpi.ombre .kv{color:var(--ombre)}.kpi.cream .kv{color:var(--cream)}.kpi.ok .kv{color:var(--ok)}
+
+/* ---------- lignes d'événement, étapes ---------- */
+.evline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--sep);min-width:0}
+.evline:first-child{border-top:0}
+.evline .el{min-width:0}
+.evline .t{display:block;color:var(--cream);font-weight:600;overflow-wrap:anywhere}
+.evline .s{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.evline.private .t{color:var(--muted)}
+.evline.cancelled .t{text-decoration:line-through;color:var(--muted)}
+.evline .eb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none}
+.roman{font:700 22px var(--font-title);color:var(--roman);letter-spacing:.04em}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.steps .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.steps .step b{display:block;color:var(--cream);margin:10px 0 6px}
+.steps .step p{margin:0;color:var(--muted);font-size:14px}
+
+/* ---------- présence (Présent / Absent) ---------- */
+.toggle-pa{display:inline-flex;gap:6px}
+.toggle-pa button{min-width:76px;padding:8px 12px;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:var(--radius-btn);cursor:pointer}
+.toggle-pa button:hover{color:var(--cream)}
+.toggle-pa button.on[data-v=oui]{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok-text);font-weight:600}
+.toggle-pa button.on[data-v=non]{background:var(--no-bg);border-color:var(--no-line);color:var(--no-text);font-weight:600}
+
+/* ---------- dépôt de fichiers ---------- */
+.dropzone{display:block;border:1px dashed var(--gold-line);border-radius:var(--radius);padding:22px 14px;text-align:center;color:var(--text);cursor:pointer;background:var(--sunk)}
+.dropzone small{display:block;color:var(--muted);margin-top:4px}
+.dropzone.over{border-style:solid;background:var(--gold-bg)}
+.dropzone input{position:absolute;width:1px;height:1px;opacity:0}
+
+/* ---------- squelette, libellés longs / courts ---------- */
+.skeleton{border-radius:var(--radius);background:linear-gradient(90deg,var(--card) 0,var(--card-hi) 50%,var(--card) 100%);background-size:200% 100%;animation:er2sk 1.3s linear infinite;min-height:18px}
+@keyframes er2sk{from{background-position:100% 0}to{background-position:-100% 0}}
+.skel-page{display:grid;gap:14px}
+.skel-page .skeleton:first-child{height:38px;width:40%}
+.skel-page .skeleton{height:120px}
+.l-short{display:none}
+
+/* ---------- feuilles, menu Moi, toast ---------- */
+dialog.sheet{padding:0;width:min(520px,calc(100vw - 24px));border-color:var(--line);overflow:hidden;display:flex;flex-direction:column}
+dialog.sheet:not([open]){display:none}
+.sheet .shead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--sep)}
+.sheet .shead h2{margin:0;font:700 18px var(--font-title);color:var(--gold)}
+.sheet .sx{background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer;padding:2px 6px}
+.sheet .sbody{padding:14px 18px;overflow-y:auto}
+.sheet .sacts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--sep)}
+.umenu-bg{position:fixed;inset:0;z-index:70;background:transparent}
+.umenu{position:fixed;z-index:71;top:calc(64px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));width:290px;max-width:calc(100vw - 24px);max-height:calc(100vh - 80px - env(safe-area-inset-top));overflow-y:auto;background:var(--card);border:1px solid var(--gold-line);border-radius:var(--radius);box-shadow:0 10px 30px var(--shadow);padding:8px 0}
+.umenu .uhead{padding:10px 16px 12px;border-bottom:1px solid var(--sep);display:grid;gap:6px}
+.umenu .uhead b{color:var(--cream);font-size:16px}
+.umenu .uhead small{color:var(--muted)}
+.umenu a,.umenu button.mi{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:11px 16px;background:none;border:0;color:var(--text);text-decoration:none;text-align:left;cursor:pointer;font-size:15px}
+.umenu a:hover,.umenu button.mi:hover{background:var(--hover);color:var(--cream)}
+.umenu .mi.danger{color:var(--danger-text)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;z-index:90;background:var(--ok-bg);border:1px solid var(--ok-line);color:var(--ok-text);border-radius:var(--radius);padding:10px 18px;box-shadow:0 8px 24px var(--shadow);max-width:calc(100vw - 24px);font-weight:600}
+.toast.err{background:var(--no-bg);border-color:var(--no-line);color:var(--no-text)}
+.toast.info{background:var(--card);border-color:var(--line);color:var(--text)}
+#status{right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
+/* Messages dans la couche supérieure (ui.js, raise) : même place et même aspect que sans popover */
+.toast[popover]{top:auto;right:auto;margin:0;overflow:visible}
+#status[popover]{top:auto;left:auto;margin:0;overflow:visible}
+/* Message répété pour le lecteur d'écran dans la fenêtre ouverte */
+.say{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- vues « Bientôt », page Plus, paramètres ---------- */
+.soon{text-align:center;padding:42px 18px;border:1px dashed var(--line);border-radius:var(--radius);background:var(--card)}
+.soon h2{margin:0 0 8px;font:700 22px var(--font-title);color:var(--gold)}
+.soon p{margin:0 auto;color:var(--muted);max-width:460px}
+.soon .bdg{margin-bottom:12px}
+.plist{list-style:none;margin:0 0 14px;padding:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.plist li+li{border-top:1px solid var(--sep)}
+.plist>li>a,.plist>li>button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:14px 16px;background:none;border:0;color:var(--text);text-decoration:none;font-size:15px;text-align:left;cursor:pointer}
+.plist a::after,.plist button.chev::after{content:"›";color:var(--muted);font-size:20px;line-height:1}
+.plist a:hover,.plist button:hover{background:var(--hover)}
+.plist .danger{color:var(--danger-text)}
+.plist .pitem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.sgrid .sset{margin:0}
+.sgrid .sset.wide{grid-column:1/-1}
+.sset .card{box-shadow:none;background:var(--sunk)}
+.sset .ranks{max-width:none}
+.sset .settings{max-width:none;background:transparent;border:0;box-shadow:none;padding:0;margin:0}
+.sfoot{display:flex;justify-content:flex-end;margin-top:18px}
+.sfoot[hidden]{display:none}
+
+/* ---------- barre basse (mobile) ---------- */
+#bottom{display:none}
+.bottomnav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.bottomnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 2px 7px;color:var(--muted);text-decoration:none;font-size:11px;min-width:0;text-align:center}
+.bottomnav a svg{width:20px;height:20px}
+.bottomnav a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bottomnav a.on{color:var(--gold)}
+.bottomnav a{position:relative}
+/* Pastilles de nombre (ex. remontées des chefs non lues) */
+.tcount,.bottomnav a .bcount{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:var(--pill);background:var(--primary);color:var(--on-primary);font-size:11px;font-weight:700;line-height:1;font-family:var(--font-body)}
+.tcount{margin-left:6px}
+.bottomnav a .bcount{position:absolute;top:3px;left:calc(50% + 4px);max-width:none;overflow:visible}
+
+@media(max-width:759px){
+  .topbar{padding:0 16px;gap:10px;min-height:54px}
+  .brand .bmark{width:26px;height:26px}
+  .brand b{font-size:17px}
+  .tnav,.tback,.tright .ttxt,.tright .tbadge-d{display:none}
+  .tchev{display:inline-block}
+  .tright{gap:8px}
+  .tright .tname{font-size:15px;max-width:120px}
+  .tright .tname::after{content:"";display:none}
+  /* Barre invitée : le nom du clan tient en entier à 375 px (bouton « J'ai un code » compact) */
+  .brand{gap:8px}
+  /* Le nom du clan passe sur deux lignes plutôt que d'être coupé (nom + bouton à droite) */
+  .brand b{font-size:16px;white-space:normal;line-height:1.1;overflow-wrap:normal}
+  .tright .btn.small[data-x=haveCode]{padding:4px 9px;font-size:13px;white-space:nowrap}
+  .tname-p{display:none}
+  .tright .tbadge .bdg{font-size:10px;padding:2px 7px;letter-spacing:.03em}
+  .topbar{gap:8px}
+  #view{padding:18px max(16px,env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  .vt{font-size:26px}
+  .cols,.sgrid,.steps{grid-template-columns:minmax(0,1fr)}
+  .sgrid .sset.wide{grid-column:auto}
+  .l-long{display:none}
+  .l-short{display:inline}
+  body.has-bottom #bottom{display:block;position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--frame);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  .umenu{top:auto;bottom:0;right:0;left:0;width:auto;max-width:none;border-radius:var(--radius) var(--radius) 0 0;padding:8px env(safe-area-inset-right) calc(8px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+  .umenu-bg{background:var(--overlay)}
+  dialog.sheet{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);margin:auto 0 0;width:100vw;max-width:100vw;max-height:88vh;border-radius:var(--radius) var(--radius) 0 0;border-left:0;border-right:0;border-bottom:0}
+  .sfoot .btn{width:100%}
+  .toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+  #status{bottom:calc(72px + env(safe-area-inset-bottom))}
+  body.officer .tright .tname{display:none}
+  /* Titre et sous-onglets compacts (24 px : passe devant les tailles des thèmes) */
+  .vbar{margin-bottom:12px;gap:8px 12px}
+  .vbar>.vtitle>.vt{font-size:24px}
+  .vbar>.seg>:is(a,button){padding:6px 10px;font-size:13px}
+}
+/* Sous-onglets qui débordent (app.js ajoute .seg-more tant que la fin n'est pas visible) : fondu à droite */
+.vbar>.seg.seg-more{-webkit-mask-image:linear-gradient(90deg,var(--text) calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,var(--text) calc(100% - 28px),transparent)}
+/* Desktop (760 px et plus), thème nouveau : aucun onglet masqué. Les onglets passent à la ligne au lieu de défiler sans indice ;
+   côté officiers, sur écran moyen, la barre d'onglets prend une rangée entière sous la marque et le nom n'est plus tronqué ;
+   à partir de 1200 px, elle tient sur une ligne comme celle des membres. */
+@media(min-width:760px){[data-theme=nouveau] .tnav{flex-wrap:wrap;overflow:visible}}
+@media(min-width:760px) and (max-width:1199px){
+  [data-theme=nouveau] body.officer .topbar{flex-wrap:wrap;row-gap:6px;padding-top:10px}
+  [data-theme=nouveau] body.officer .brand{flex:none}
+  [data-theme=nouveau] body.officer .tnav{order:3;flex:1 1 100%;padding:0 0 8px}
+}
+/* Espaces membre et chef : onglets sur la même ligne, juste après le logo ; sur écran moyen, la droite se fait plus compacte */
+@media(min-width:760px){
+  [data-theme=nouveau] body:not(.officer) .brand{flex:none}
+  [data-theme=nouveau] body:not(.officer) .tnav{flex-wrap:nowrap;overflow-x:auto}
+  [data-theme=nouveau] body:not(.officer) .tname-p{display:none}
+}
+@media(min-width:760px) and (max-width:1199px){
+  [data-theme=nouveau] body:not(.officer) .topbar{gap:12px;padding:0 16px}
+  [data-theme=nouveau] body:not(.officer) .ttab{padding:8px 9px;font-size:14px}
+  [data-theme=nouveau] body:not(.officer) .tright .tbadge-d{display:none}
+}
+@media(min-width:760px) and (max-width:1199px){
+  /* 6 onglets ou plus (page chef) : le logo seul, sans le nom du clan */
+  [data-theme=nouveau] body:not(.officer) .topbar:has(.tnav .ttab:nth-child(6)) .brand b{display:none}
+}
+@media(min-width:760px) and (max-width:939px){[data-theme=nouveau] body:not(.officer) .brand b{display:none}}
+@media(min-width:760px) and (max-width:999px){
+  [data-theme=nouveau] body:not(.officer) .ttab{padding:7px 7px;font-size:13.5px}
+  [data-theme=nouveau] body:not(.officer) .tright .tname{max-width:110px}
+}
+@media(min-width:760px){.only-mobile{display:none!important}}
+@media(max-width:759px){.only-desktop{display:none!important}}
+
+/* Action en attente (remontées non lues…) : pastilles des onglets qui clignotent ; le sous-onglet reçoit un point animé
+   à côté de son compteur, sans cadre ni halo (il ne doit pas ressembler au sous-onglet actif) */
+@keyframes navAlert{0%,100%{opacity:0}50%{opacity:1}}
+@keyframes navDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+.seg .nav-alert:not(.on)::after{content:"";flex:none;width:7px;height:7px;margin-left:6px;border-radius:50%;background:var(--primary);animation:navDot 1.4s ease-in-out infinite}
+/* halo animé en opacité seulement : une ombre animée redessine la page à chaque image et ralentit le défilement du téléphone */
+.tcount{position:relative}
+.tcount,.bcount{border-radius:999px}
+.tcount::after,.bcount::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 2px var(--gold),0 0 14px var(--gold-line);animation:navAlert 1.4s ease-in-out infinite;will-change:opacity;pointer-events:none}
+@media(prefers-reduced-motion:reduce){
+  .seg .nav-alert:not(.on)::after{animation:none}
+  .tcount::after,.bcount::after{animation:none;box-shadow:0 0 0 2px var(--gold)}
+}
