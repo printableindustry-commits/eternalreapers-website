@@ -6,7 +6,7 @@ defined('ER2') || exit;
 const ER2_ABS_MAX_DAYS = 120;   // durée maximale d'une absence (to ≤ from + 120 j)
 const ER2_ABS_MAX_AHEAD = 365;  // début au plus tard dans un an
 const ER2_ABS_MAX_OPEN = 20;    // absences à venir (non terminées) au maximum
-const ER2_ABS_KEEP_DAYS = 30;   // absences terminées depuis plus de 30 j : purgées
+const ER2_ABS_KEEP_DAYS = 120;  // absences terminées depuis plus de 120 j : purgées (le bilan des officiers compare deux périodes de 8 semaines)
 
 /** Absences du membre, triées, sans horodatage (forme de me.absences). */
 function er2_member_abs_out(array $d, string $uid): array {
@@ -159,7 +159,7 @@ return [
         if (er2_range_has_locked_event($d, $from, $to)) er2_fail(403, ER2_MSG_ANSWERS_LOCKED);
         if ($to > date('Y-m-d', strtotime("$from +" . ER2_ABS_MAX_DAYS . ' days'))) er2_fail(400, 'Une absence dure ' . ER2_ABS_MAX_DAYS . ' jours au plus.');
 
-        // Purge des absences terminées depuis plus de 30 jours
+        // Purge des absences terminées depuis plus de ER2_ABS_KEEP_DAYS jours
         $keep = date('Y-m-d', strtotime("$today -" . ER2_ABS_KEEP_DAYS . ' days'));
         $list = array_values(array_filter(er2_map($d['absences'][$uid] ?? null), fn($a) => is_array($a) && (string)($a['to'] ?? '') >= $keep));
         $open = 0;

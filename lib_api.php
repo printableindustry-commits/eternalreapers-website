@@ -30,6 +30,22 @@ function er2_drop_leader(array &$d, string $id, ?string $only = null): void {
     }
 }
 
+/** Un chef de guerre peut-il redonner un accès à ce joueur ? Son équipe seulement, jamais lui-même, un gradé ni un autre chef. */
+function er2_chief_can_reset(array $db, array $u, string $id): bool {
+    $m = $db['members'][$id] ?? null;
+    return $m && !empty($m['a']) && $id !== ($u['id'] ?? null) && in_array($m['team'], (array)($u['scope'] ?? []), true)
+        && er2_rank_level($m['rank'] ?? '') === 0 && !er2_leads($db, $id);
+}
+
+/** Événements annulés (g-DATE, r-DATE, eN) : ils ne comptent dans aucune statistique de présence. */
+function er2_cancelled_keys(array $d): array {
+    $out = [];
+    foreach (er2_map($d['events']['over'] ?? null) as $k => $o) if (is_array($o) && !empty($o['cancelled']) && strpos((string)$k, 'g-') === 0) $out[] = (string)$k;
+    foreach ((array)(er2_settings($d['settings'] ?? [])['noRite'] ?? []) as $date) if (is_string($date)) $out[] = "r-$date";
+    foreach (er2_map($d['events']['list'] ?? null) as $k => $e) if (is_array($e) && !empty($e['cancelled'])) $out[] = (string)$k;
+    return $out;
+}
+
 /** Vue complète des officiers (garde les PIN et login ; jamais d'URL de webhook, de hash ni de jeton).
  *  Mot de passe personnel : jamais son empreinte (lid), seulement lidOn = 1 et sa date (lidTs). */
 function er2_admin_view(array $d, ?array $u = null): array {
@@ -64,6 +80,7 @@ function er2_admin_view(array $d, ?array $u = null): array {
         'allianceClans' => array_values(er2_map($d['allianceClans'] ?? null)), 'campLog' => array_values(er2_map($d['campLog'] ?? null)),
         'identity' => er2_officer_identity($d), 'layouts' => $layouts,
         'hooks' => ['abs' => $hook('abs'), 'rem' => $hook('rem')], 'mcp' => ['active' => $active, 'lastUse' => $last],
+        'cancelled' => er2_cancelled_keys($d), 'recov' => er2_recov_list($d),
         // Remontées des chefs non lues (badge de l'onglet Événements)
         'reportsUnread' => count(array_filter(er2_map($d['reports'] ?? null), fn($r) => is_array($r) && empty($r['read'])))];
 }

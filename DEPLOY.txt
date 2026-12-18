@@ -88,6 +88,7 @@ Tous les chemins sont relatifs à eternalreapers-v2/. Mode binaire pour logo.png
        css/members.css
        css/stats.css
        css/health.css
+       css/bilan.css
        css/captures.css
        css/notify.css
        css/settings.css
@@ -121,8 +122,10 @@ Tous les chemins sont relatifs à eternalreapers-v2/. Mode binaire pour logo.png
        capread.js                     (« Remplir avec une capture » : lecture OCR sur l'appareil du chef : chef.html et carte chef de #/evenements)
        relance.js                     (page chef : « Relancer mon équipe », messages à copier et tags Discord / Battle.net)
        group.js
+       presence.js                    (règle de calcul de la présence, commune à toutes les statistiques : à charger avant stats.js)
        stats.js
        health.js
+       bilan.js                       (officiers : Statistiques › Bilan)
        recap.js
        publication.js
        off-events.js

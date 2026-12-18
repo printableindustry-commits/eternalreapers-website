@@ -114,6 +114,17 @@ function offAccessMenu(ctx,m,btn){
   $('button',menu).focus({preventScroll:true});
 }
 
+/* ---------- « Mot de passe oublié » : demandes faites sur la page de connexion ---------- */
+function offRecov(ctx){
+  const list=(ctx.data.recov||[]).map(r=>({m:ctx.get(r.id),ts:r.ts})).filter(x=>x.m&&x.m.a);
+  if(!list.length)return '';
+  const when=ts=>{const d=new Date(ts*1000),p=x=>String(x).padStart(2,'0');return `${p(d.getDate())}/${p(d.getMonth()+1)} à ${p(d.getHours())}:${p(d.getMinutes())}`};
+  return `<section class="card rcv" data-x="recov"><h2 class="ct">Accès à redonner <small class="muted">(${list.length})</small></h2>
+    <p class="hint">Ces joueurs ont oublié leur mot de passe. Envoie le nouveau code au compte Discord que tu connais, ou en jeu : jamais à quelqu'un qui t'écrit pour le réclamer.</p>
+    <ul class="rcv-list">${list.map(({m,ts})=>`<li data-id="${esc(m.id)}"><span class="rcv-who"><b>${esc(m.n)}</b><small>${esc([m.team?offTeamName(ctx,m.team):'Sans équipe',m.discord?'Discord : '+m.discord:'pas de Discord noté','demandé le '+when(ts)].join(' · '))}</small></span>
+      <span class="rcv-act"><button type="button" class="btn small main" data-r="new">Donner un nouveau code</button><button type="button" class="btn small" data-r="no" title="Le joueur a retrouvé son mot de passe, ou ce n'était pas lui. Son accès ne change pas.">Écarter</button></span></li>`).join('')}</ul></section>`;
+}
+
 /* ---------- tableau des membres ---------- */
 function drawMembers(v,ctx){
   const filters=offMembersFilters, {get,active,leads}=ctx, data=ctx.data;
@@ -125,7 +136,7 @@ function drawMembers(v,ctx){
       $('[data-a=add]',t).onclick=()=>openAdd(ctx);
     }
   }
-  v.innerHTML=`<div class="mgrid">
+  v.innerHTML=`${offRecov(ctx)}<div class="mgrid">
     <section class="card mcard">
       <div class="toolbar mtools">
         <input type="search" placeholder="Rechercher un pseudo" value="${esc(filters.q)}" aria-label="Rechercher un pseudo, un Discord ou un BattleTag">
@@ -141,6 +152,22 @@ function drawMembers(v,ctx){
     <aside class="mside" data-x="groups"></aside>
   </div>`;
   $('select',v).value=filters.f;
+  const rcv=$('[data-x=recov]',v);
+  if(rcv)rcv.addEventListener('click',async e=>{
+    const b=e.target.closest('[data-r]');if(!b)return;
+    const m=get(b.closest('[data-id]').dataset.id);if(!m)return;
+    const gen=b.dataset.r==='new';
+    if(gen&&!(await offConfirmNewCode(m)))return;
+    const j=await save(gen?'newCode':'recovDismiss',{id:m.id});
+    if(!j)return;
+    ctx.data=j;ctx.render();ER2.drawChrome();
+    const n=get(m.id), code=n&&ctx.codeOf(n);if(!gen||!code)return;
+    // Le message d'invitation du clan, avec le nouveau code : prêt à copier
+    const msg=inviteFor(ctx.data,n,code);
+    if(await ui.sheet({title:'Nouveau code de '+n.n,
+      html:`<p class="hint">Envoie-lui ce message en privé${n.discord?` (Discord : <b>${esc(n.discord)}</b>)`:''}. Il choisira ensuite un nouveau mot de passe.</p><pre class="t-resetmsg">${esc(msg)}</pre>`,
+      actions:[{label:'Fermer',value:false},{label:'Copier le message',value:true,kind:'main'}]}).done===true)copyText(msg,'Message copié, envoie-le en message privé');
+  });
   const row=m=>{
     const sub=offSubline(ctx,m), cls=CLASSES[m.c]||'', since=m.since?'depuis '+offDate(m.since):'';
     const desk=[...sub,m.tdg?'TDG '+m.tdg:'',since].filter(Boolean);

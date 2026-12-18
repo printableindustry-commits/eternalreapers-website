@@ -98,10 +98,10 @@
 
     // ---- 3. Liste joueur + reso ----
     const gdoEvs=evs.filter(e=>e.type==='g');
-    const rate=m=>{                                    // présences GdO constatées / GdO passées depuis l'entrée
+    const rate=m=>{                                    // présents / (présents + absents), comme partout (presence.js) ; non noté = hors calcul
       const list=gdoEvs.filter(e=>!isDay(m.since)||e.date>=m.since);
-      if(!list.length)return null;
-      return Math.round(list.filter(e=>presOf(m,e)==='oui').length/list.length*1000)/1000;
+      const oui=list.filter(e=>presOf(m,e)==='oui').length, tot=oui+list.filter(e=>presOf(m,e)==='non').length;
+      return tot?Math.round(oui/tot*1000)/1000:null;
     };
     const rnum=m=>{const n=Number(str(m.r).replace(',','.'));return str(m.r)&&isFinite(n)?n:-1};
     const lj=[['Liste joueur + reso'],['N°','Joueur','Résonance','Reroll','Statut','Début','Fin prévue','Discord',null,'Taux présence guerre']];

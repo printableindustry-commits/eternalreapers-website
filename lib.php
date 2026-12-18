@@ -175,6 +175,27 @@ function er2_set_code(&$db, $id) {
     $db['members'][$id]['pin'] = $pin;
     $db['members'][$id]['login'] = $m['n'];
     unset($db['members'][$id]['lid'], $db['members'][$id]['lidTs']);
+    er2_recov_clear($db, (string)$id);            // la demande « mot de passe oublié » est servie
+}
+
+/* ---------- « Mot de passe oublié » : demandes d'un nouvel accès (db.recov : identifiant => heure de la demande) ----------
+ * Une demande ne change rien au compte et ne donne rien à la personne qui la fait : elle prévient les officiers (et le chef de
+ * guerre de l'équipe), qui envoient un nouveau code au joueur qu'ils connaissent déjà. Elle s'efface quand le joueur se reconnecte,
+ * quand un nouveau code est créé, quand un officier l'écarte, ou au bout de ER2_RECOV_DAYS jours. */
+const ER2_RECOV_DAYS = 14;
+/** Demandes en attente, la plus ancienne d'abord : [{id, ts}] (membres actifs seulement). */
+function er2_recov_list(array $db): array {
+    $out = [];
+    foreach (er2_map($db['recov'] ?? null) as $id => $ts) {
+        if (empty($db['members'][$id]['a']) || (int)$ts < time() - ER2_RECOV_DAYS * 86400) continue;
+        $out[] = ['id' => (string)$id, 'ts' => (int)$ts];
+    }
+    usort($out, fn($a, $b) => $a['ts'] <=> $b['ts']);
+    return $out;
+}
+function er2_recov_clear(array &$db, string $id): void {
+    unset($db['recov'][$id]);
+    if (isset($db['recov']) && !$db['recov']) unset($db['recov']);
 }
 
 /* ---------- mot de passe personnel (champ « lid » : seulement son empreinte ; l'ancien ID de connexion en tient lieu) ---------- */
@@ -560,6 +581,8 @@ function er2_login($code, $pseudo = '') {
         return null;
     }, 'Trop d\'essais ratés. Réessaie dans 15 minutes ou demande un nouveau code à un officier.', $msg);
     if ($via === 'id') er2_lid_harden(3, (string)$id);
+    // Le mot de passe est revenu : la demande d'un nouvel accès n'a plus lieu d'être
+    if (isset($db['recov'][$id])) er2_update('db', function (&$d) use ($id) { er2_recov_clear($d, (string)$id); });
     return ['id' => $id, 'via' => $via];
 }
 

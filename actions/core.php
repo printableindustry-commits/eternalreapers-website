@@ -153,6 +153,7 @@ return [
             $d['members'][$uid]['lid'] = $s;
             $d['members'][$uid]['lidTs'] = date('Y-m-d');
             $d['members'][$uid]['pin'] = '';                  // le code d'activation ne marche plus
+            er2_recov_clear($d, (string)$uid);
         }, 'er2_build_from_v1');
         $ctx->db = er2_read('db');
         $ctx->after[] = function () use ($uid, $keep) { er2_revoke($uid, $keep); };
@@ -220,6 +221,8 @@ return [
         $out['profile'] = ['n' => $m['n'], 'c' => $m['c'], 'r' => $m['r'], 'team' => $t, 'discord' => $m['discord'], 'btag' => $m['btag'],
             'leader' => $t !== '' ? er2_leader_name($db, $t) : '', 'leads' => $u['scope'], 'rank' => $m['rank'] ?? ''];
         // Mot de passe personnel : seulement « posé ou non » et sa date (jamais l'empreinte)
+        // Chef de guerre : joueurs de son équipe qui ont oublié leur mot de passe et à qui il peut redonner un accès
+        if ($u['role'] === 'chef') $out['asks'] = count(array_filter(er2_recov_list($db), fn($r) => er2_chief_can_reset($db, $u, $r['id'])));
         $out['loginId'] = ['set' => !empty($m['lid']), 'since' => !empty($m['lid']) ? (string)($m['lidTs'] ?? '') : ''];
         $out['dates'] = er2_open_dates($db['settings']);
         $out['avail'] = (object)er2_map($db['avail'][$u['id']] ?? null);
@@ -508,12 +511,13 @@ return [
         $cols = array_values($cols);
         foreach ($open as $o) if ($o['r']) { $cols[] = ['date' => $o['date'], 'k' => 'r', 'label' => (string)(er2_event($db, 'r-' . $o['date'])['label'] ?? '')]; break; }
         $rows = [];
+        $ask = array_column(er2_recov_list($db), 'ts', 'id');         // « mot de passe oublié » : le chef peut redonner un accès
         foreach ($db['members'] as $id => $m) {
             if (empty($m['a']) || !in_array($m['team'], $u['scope'], true)) continue;
             // Annonce effective : une absence déclarée donne « non » (marqueur abs, sans les dates)
             $ann = array_map(fn($c) => er2_announced($db, $id, $c['date'], $c['k']), $cols);
             $rows[] = ['id' => $id, 'n' => $m['n'], 'c' => $m['c'], 'r' => $m['r'], 'team' => $m['team'],
-                'lead' => ($db['teams'][$m['team']]['leader'] ?? null) === $id, 'ranked' => er2_rank_level($m['rank'] ?? '') > 0,
+                'lead' => ($db['teams'][$m['team']]['leader'] ?? null) === $id, 'ranked' => er2_rank_level($m['rank'] ?? '') > 0, 'ask' => (int)($ask[$id] ?? 0),
                 'avail' => array_map(fn($x) => $x['v'], $ann), 'abs' => array_map(fn($x) => $x['abs'], $ann)];
         }
         return ['cols' => $cols, 'teams' => $u['scope'], 'rows' => $rows];

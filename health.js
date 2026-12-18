@@ -1,6 +1,6 @@
 'use strict';
 // Statistiques › Santé du clan (espace officiers) : lecture seule, calculée dans le navigateur à partir de la vue admin.
-// Présence du mois et tendance, équipes à compléter ou sans chef, joueurs silencieux, nouveaux membres,
+// Présence sur 4 semaines et tendance, équipes à compléter ou sans chef, joueurs silencieux, nouveaux membres,
 // absences déclarées, remontées des chefs non lues. Aucune écriture, aucun classement public.
 // Affichage compact : équipes en cases (un groupe par ligne), joueurs silencieux en pastilles rangées par équipe.
 (()=>{
@@ -10,21 +10,7 @@
   const addDays=(s,n)=>{const d=toDate(s);d.setDate(d.getDate()+n);return iso(d)};
   const isDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s);
   const tsDay=t=>(+t>0)?iso(new Date(+t*1000)):null;
-  const pct=(a,b)=>b?Math.round(a/b*100):null;
   const daysBetween=(a,b)=>Math.round((toDate(b)-toDate(a))/86400000);
-
-  /** Présences constatées (p, v, eN = oui / non) entre from et to inclus. */
-  function presenceRate(data,from,to){
-    let oui=0,tot=0;
-    for(const dates of Object.values(data.presence||{}))for(const [dt,cell] of Object.entries(dates||{})){
-      if(!isDate(dt)||dt<from||dt>to)continue;
-      for(const [k,v] of Object.entries(ER2.slots(cell))){
-        if(k==='g'||k==='r'||(v!=='oui'&&v!=='non'))continue;
-        tot++;if(v==='oui')oui++;
-      }
-    }
-    return {oui,tot,rate:pct(oui,tot)};
-  }
 
   /**
    * Activité d'un joueur jusqu'à aujourd'hui : réponse donnée (date de la réponse si connue, sinon date de l'événement passé),
@@ -54,11 +40,10 @@
    */
   function calc(data,today,joined){
     joined=joined||{};
-    const [y,mo]=parts(today);
-    const monthFrom=ymd(y,mo-1,1), prevEnd=addDays(monthFrom,-1), prevFrom=prevEnd.slice(0,8)+'01';
-    const cur=presenceRate(data,monthFrom,today), prev=presenceRate(data,prevFrom,prevEnd);
-    const delta=cur.rate!==null&&prev.rate!==null?cur.rate-prev.rate:null;
-    const month={cur,prev,delta,label:MOIS[mo-1],prevLabel:MOIS[parts(prevFrom)[1]-1]};
+    // 4 semaines glissantes comparées aux 4 d'avant : toujours autant de GdO des deux côtés (un mois à peine commencé ne se compare pas)
+    const span=n=>ER2.pres.tally(data,{from:addDays(today,-28*(n+1)+1),to:addDays(today,-28*n)});
+    const cur=span(0), prev=span(1);
+    const trend4={cur,prev,delta:cur.rate!==null&&prev.rate!==null?cur.rate-prev.rate:null};
 
     const active=(data.members||[]).filter(m=>m.a);
     const byId=Object.fromEntries((data.members||[]).map(m=>[m.id,m]));
@@ -96,7 +81,7 @@
     }
     absences.sort((a,b)=>(b.now-a.now)||a.from.localeCompare(b.from)||byName(a.m,b.m));
 
-    return {month,teams,small:teams.filter(t=>t.issue==='small'),big:teams.filter(t=>t.issue==='big'),incomplete:teams.filter(t=>t.issue),noLeader:teams.filter(t=>t.noLeader),silent,silentFrom,
+    return {trend:trend4,teams,small:teams.filter(t=>t.issue==='small'),big:teams.filter(t=>t.issue==='big'),incomplete:teams.filter(t=>t.issue),noLeader:teams.filter(t=>t.noLeader),silent,silentFrom,
       newcomers,absences,unread:+data.reportsUnread||0,activity:act};
   }
   ER2.healthCalc=calc;
@@ -145,21 +130,21 @@
   const chip=(x,today)=>`<button type="button" class="hl-chip${x.last?'':' never'}" data-fiche="${esc(x.m.id)}" title="${esc(x.last?'Dernière activité le '+day(x.last)+' ('+ago(x.last,today)+')':'Aucune activité enregistrée')} · voir ses présences">${esc(x.m.n)}${x.last?`<small>${esc(x.last.slice(8)+'/'+x.last.slice(5,7))}</small>`:''}</button>`;
 
   function trend(mo){
-    if(mo.delta===null)return `<span class="hl-trend flat">${mo.prev.rate===null?`Aucune présence notée en ${esc(mo.prevLabel)}`:'Pas encore de présence notée ce mois-ci'}</span>`;
+    if(mo.delta===null)return `<span class="hl-trend flat">${mo.cur.rate===null?'Aucune présence notée':'Pas encore de période à comparer'}</span>`;
     const cls=mo.delta>0?'up':mo.delta<0?'down':'flat', arrow=mo.delta>0?'▲':mo.delta<0?'▼':'=';
     const pts=Math.abs(mo.delta);
-    return `<span class="hl-trend ${cls}" data-x="trend"><b aria-hidden="true">${arrow}</b> ${mo.delta>0?'+':mo.delta<0?'−':''}${pts} point${pts>1?'s':''} <span class="muted">par rapport à ${esc(mo.prevLabel)} (${mo.prev.rate}&nbsp;%)</span></span>`;
+    return `<span class="hl-trend ${cls}" data-x="trend"><b aria-hidden="true">${arrow}</b> ${mo.delta>0?'+':mo.delta<0?'−':''}${pts} point${pts>1?'s':''} <span class="muted">par rapport aux 4 semaines d'avant (${mo.prev.rate}&nbsp;%)</span></span>`;
   }
   const ago=(d,today)=>{const n=daysBetween(d,today);return n<=0?'aujourd\'hui':n===1?'hier':`il y a ${n} jours`};
 
   function healthView(root,ctx){
     const data=ctx.data, today=ctx.me.today;
     const draw=joined=>{
-      const c=calc(data,today,joined), mo=c.month;
+      const c=calc(data,today,joined), mo=c.trend;
       const teamRows=c.teams.filter(t=>t.issue||t.noLeader);
       root.innerHTML=`<div class="st8 hl" data-x="health">
         <div class="hl-kpis">
-          <div class="kpi" data-x="kMonth"><span class="kl">Présence de ${esc(mo.label)}</span><span class="kv">${mo.cur.rate===null?'—':mo.cur.rate+' %'}</span>${trend(mo)}</div>
+          <div class="kpi" data-x="kMonth"><span class="kl">Présence, 4 dernières semaines</span><span class="kv">${mo.cur.rate===null?'—':mo.cur.rate+' %'}</span>${trend(mo)}</div>
           <a class="kpi hl-k${c.incomplete.length+c.noLeader.length?' warn':''}" href="#/members/groups" data-x="kTeams"><span class="kl">Équipes à revoir</span><span class="kv">${teamRows.length}</span><span class="hl-ks">${teamSum(c)}</span></a>
           <a class="kpi hl-k${c.silent.length?' warn':''}" href="#hl-silent" data-x="kSilent"><span class="kl">Joueurs silencieux</span><span class="kv">${c.silent.length}</span><span class="hl-ks">rien depuis ${SILENT_DAYS / 7} semaines</span></a>
           <a class="kpi hl-k${c.unread?' warn':''}" href="#/stats/reports" data-x="kReports"><span class="kl">Remontées non lues</span><span class="kv">${c.unread}</span><span class="hl-ks">${c.unread?'à lire dans Remontées des chefs':'tout est lu'}</span></a>
@@ -188,7 +173,7 @@
           ${c.silent.length?`<div class="hl-sil">${silentByTeam(c.silent,c.teams).map(g=>`<div class="hl-srow"><span class="hl-st">${esc(g.label)} <small class="muted">${g.list.length}</small></span><span class="hl-chips">${g.list.map(x=>chip(x,today)).join('')}</span></div>`).join('')}</div>`
             :'<p class="muted hl-empty">Tout le monde a donné signe de vie ces 3 dernières semaines.</p>'}
         </section>
-        <p class="st-note">Écran réservé aux officiers. Présence = présences constatées sur présences notées (GdO, Rite, événements). Petite date près d'un pseudo : sa dernière activité ; pastille en pointillés : aucune activité enregistrée.</p>
+        <p class="st-note">Écran réservé aux officiers. Présence = présents sur présences notées (GdO, Rite, événements). Petite date près d'un pseudo : sa dernière activité ; pastille en pointillés : aucune activité enregistrée.</p>
       </div>`;
     };
     let joined={};

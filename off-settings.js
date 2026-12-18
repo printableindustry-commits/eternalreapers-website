@@ -244,7 +244,7 @@ function drawClan(v,ctx){
 }
 
 /* ---------- Journal ---------- */
-const STG_LOG={'member.add':'Membre ajouté','member.code':'Nouveau code d\'activation','member.loginid':'Mot de passe choisi','member.aka':'Pseudos en jeu modifiés','member.remove':'Départ d\'un membre','rank.set':'Titre changé',
+const STG_LOG={'member.add':'Membre ajouté','member.code':'Nouveau code d\'activation','access.ask':'Mot de passe oublié','member.loginid':'Mot de passe choisi','member.aka':'Pseudos en jeu modifiés','member.remove':'Départ d\'un membre','rank.set':'Titre changé',
   'camp.set':'Camp changé','camp.force':'Camp forcé','event.create':'Événement créé','event.cancel':'Événement annulé',
   'notify.set':'Notifications réglées','hook.fail':'Échec d\'envoi Discord','cron.run':'Tâche planifiée','mcp.create':'Jeton IA créé',
   'mcp.revoke':'Jeton IA révoqué','mcp.call':'Appel de l\'IA','capture.add':'Capture ajoutée','capture.del':'Capture supprimée',

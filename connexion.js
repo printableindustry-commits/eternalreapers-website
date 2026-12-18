@@ -68,10 +68,12 @@
         ${secret('code','name="code" aria-describedby="cxHelp" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"')}
         <div class="err" id="loginErr" role="alert">${esc(message||'')}</div>
         <button class="btn main" type="submit">Entrer</button>
+        <p class="cx-forgot"><button type="button" class="cx-link" data-x="forgot">Pseudo ou mot de passe oublié ?</button></p>
       </form>
       <p class="hint" id="cxHelp">Première fois ? Entre ton pseudo et le code donné par un officier (Pseudo-1234). Ensuite tu choisiras ton mot de passe. Tu avais un ID de connexion ? C'est maintenant ton mot de passe.${TO==='officiers'?' Officiers : le mot de passe commun de l\'espace marche aussi.':''}</p>
       ${logged?'<div class="cx-go" data-x="go"></div>':''}`);
     const f=$('#login'),input=$('#code'),who=$('#pseudo'),err=$('#loginErr'),btn=$('button[type=submit]',f);
+    $('[data-x=forgot]',f).addEventListener('click',()=>showForgot(who.value.trim(),logged));
     let busy=false;
     f.addEventListener('submit',async e=>{
       e.preventDefault();if(busy)return;
@@ -87,6 +89,39 @@
       $('[data-x=go]').innerHTML=links.map(([l,h])=>`<a class="btn small" href="${esc(h)}">${esc(l)}</a>`).join('');
     }
     if(matchMedia('(min-width:760px)').matches)(who.value?input:who).focus({preventScroll:true});
+  }
+
+  /* ---------- pseudo ou mot de passe oublié : demande d'un nouvel accès ---------- */
+  // Le code n'est jamais donné ici : un officier ou le chef de guerre l'envoie au joueur qu'il connaît. Même réponse que le pseudo existe ou non.
+  function showForgot(n,logged){
+    card(`<p class="eyebrow">Connexion</p><h1 class="cx-h">Accès oublié</h1>
+      <ul class="cx-ways">
+        <li><b>Encore connecté sur un autre appareil ?</b> Ouvre le site dessus, touche ton pseudo en haut de la page, puis « Changer mon mot de passe ». L'ancien ne t'est pas demandé.</li>
+        <li><b>Pseudo oublié ?</b> C'est ton pseudo en jeu. Tu en as changé ? L'ancien ou le nouveau peut marcher.</li>
+      </ul>
+      <form id="forgot" novalidate>
+        <label for="fp">Sinon, demande un nouveau code avec ton pseudo</label>
+        <input id="fp" name="username" maxlength="40" value="${esc(n||last.get())}" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+        <div class="err" id="fErr" role="alert"></div>
+        <div class="cx-acts"><button class="btn main" type="submit">Demander un nouveau code</button><button class="btn" type="button" data-x="back">Retour</button></div>
+      </form>
+      <p class="hint">Ton chef de guerre ou un officier t'enverra un nouveau code en message privé. Ton mot de passe actuel reste valable en attendant.</p>`);
+    const f=$('#forgot'),i=$('#fp'),err=$('#fErr'),btn=$('button[type=submit]',f),back=()=>showForm('',logged);
+    $('[data-x=back]',f).addEventListener('click',back);
+    f.addEventListener('submit',async e=>{
+      e.preventDefault();if(btn.disabled)return;
+      const v=i.value.trim();err.textContent='';
+      if(!v){err.textContent='Entre ton pseudo.';i.focus();return}
+      btn.disabled=true;btn.textContent='Envoi…';
+      try{await api('forgot',{n:v})}
+      catch(x){err.textContent=x.message;btn.disabled=false;btn.textContent='Demander un nouveau code';return}
+      card(`<p class="eyebrow">Accès oublié</p><h1 class="cx-h">Demande envoyée</h1>
+        <p class="lid-sub" role="status" tabindex="-1" data-x="sent">Si <b>${esc(v)}</b> est bien un pseudo du clan, les officiers et ton chef de guerre voient ta demande. Tu recevras un code en message privé, sur Discord ou en jeu.</p>
+        <p class="hint">Entre ensuite ce code à la place du mot de passe : tu en choisiras un nouveau. Rien reçu ? Écris directement à un officier sur Discord.</p>
+        <div class="cx-acts"><button class="btn main" type="button" data-x="back">Retour à la connexion</button></div>`);
+      $('[data-x=back]').addEventListener('click',back);$('[data-x=sent]').focus();
+    });
+    i.focus({preventScroll:true});
   }
 
   /**

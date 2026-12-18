@@ -6,24 +6,20 @@ const statsState={day:'all',date:'all',team:'p',sort:{k:'tot',dir:-1},q:'',full:
 /** Dates ayant au moins une saisie (key : 'p' = GDO, 'v' = Veillée/Rite). */
 function recordedDates(data,key){
   // Seulement les GdO / Rites déjà passés depuis la mise en ligne (26/11) : jamais une date future (saisie anticipée)
-  const me=ER2.me||{}, from=me.warStart||'', to=me.today||'9999-12-31';
   const s=new Set();
-  Object.values(data.presence).forEach(r=>Object.entries(r).forEach(([dt,e])=>{if(e[key]&&dt>=from&&dt<=to)s.add(dt)}));
+  ER2.pres.each(data,{k:key},x=>s.add(x.date));
   return [...s];
 }
-/** Présent / absent / non renseigné ; un ancien ou un joueur sans équipe ne compte que s'il a une saisie. */
+/**
+ * Présences de ces dates (règle : presence.js). total = présences notées (présent + absent) : c'est la base du taux.
+ * clan.vide = joueurs d'une équipe dont la case n'est pas remplie, comptés à part.
+ */
 function presenceTally(data,dates,key){
-  const clan={oui:0,non:0,vide:0}, teams={};
-  data.teams.forEach(t=>teams[t.t]={oui:0,total:0});
-  dates.forEach(d=>data.members.forEach(m=>{
-    const e=(data.presence[m.id]||{})[d]||{};
-    if(!(m.a&&m.team)&&!e[key])return;
-    const v=e[key]==='oui'?'oui':e[key]==='non'?'non':'vide';
-    clan[v]++;
-    const t=teams[e.t||m.team||m.lt];
-    if(t){t.total++;if(v==='oui')t.oui++}
-  }));
-  return {clan,teams,total:clan.oui+clan.non+clan.vide,dates:dates.length};
+  const P=ER2.pres, c=P.tally(data,{dates,k:key}), by=P.group(data,{dates,k:key},'t'), teams={};
+  data.teams.forEach(t=>{const s=by[t.t];teams[t.t]={oui:s?s.oui:0,total:s?s.tot:0}});
+  let vide=0;
+  dates.forEach(d=>data.members.forEach(m=>{if(m.a&&m.team&&!['oui','non'].includes(((data.presence[m.id]||{})[d]||{})[key]))vide++}));
+  return {clan:Object.assign(c,{vide}),teams,total:c.tot,dates:dates.length};
 }
 /** Prochaine date de GDO ouverte (aujourd'hui compris), hors semaines masquées. */
 function nextGdoDate(data,me){
@@ -64,7 +60,7 @@ function statsView(root,data,me){
 
   function donut(t,label){
     if(!t.total)return '<p class="nodata">Aucune présence saisie pour ce filtre.</p>';
-    const parts_=[['Présent','✓',t.clan.oui,'yes'],['Absent','✗',t.clan.non,'no'],['Non renseigné','–',t.clan.vide,'none']];
+    const parts_=[['Présent','✓',t.clan.oui,'yes'],['Absent, prévenu','✗',t.clan.prev,'warn'],['Absent sans prévenir','✗',t.clan.np,'no']];
     const R=70, C=2*Math.PI*R, GAP=3;
     let at=0;
     const arcs=parts_.filter(p=>p[2]).map(([l,,v,c])=>{
@@ -74,7 +70,7 @@ function statsView(root,data,me){
     }).join('');
     return `<div class="donut"><svg viewBox="0 0 180 180" role="img" aria-label="${label} : ${pct(t.clan.oui,t.total)} % de présence">
       <g transform="rotate(-90 90 90)">${arcs}</g><text x="90" y="92" class="big">${pct(t.clan.oui,t.total)} %</text><text x="90" y="114" class="sub">de présence</text></svg>
-      <ul class="keys">${parts_.map(([l,i,v,c])=>`<li><i class="${c}">${i}</i><span>${l}</span><b>${v}</b><small>${pct(v,t.total)} %</small></li>`).join('')}</ul></div>`;
+      <ul class="keys">${parts_.map(([l,i,v,c])=>`<li><i class="${c}">${i}</i><span>${l}</span><b>${v}</b><small>${pct(v,t.total)} %</small></li>`).join('')}${t.clan.vide?`<li class="k-vide"><i class="none">–</i><span>Non noté (hors calcul)</span><b>${t.clan.vide}</b><small></small></li>`:''}</ul></div>`;
   }
 
   function tile(label,value,detail,meter){
@@ -83,14 +79,13 @@ function statsView(root,data,me){
 
   function update(){
     const gdo=tally(gdoAll.filter(inScope),'p'), rite=tally(riteAll.filter(inScope),'v');
-    let won=0,lost=0;
-    resAll.filter(inScope).forEach(d=>Object.values(data.results[d]).forEach(r=>{if(r.r==='gagne')won++;else if(r.r==='perdu')lost++}));
+    const V=ER2.pres.wins(data,resAll.filter(inScope));
     const next=nextGdoDate(data,me), squad=ms.filter(m=>m.a&&m.team);
     const said=v=>squad.filter(m=>(((data.avail[m.id]||{})[next]||{}).g||'')===v).length;
     x('kpis').innerHTML=
-      tile('Présence GDO',gdo.total?pct(gdo.clan.oui,gdo.total)+' %':'—',gdo.total?`${plural(gdo.clan.oui,'présence')} sur ${gdo.total} · ${plural(gdo.dates,'date')}`:'Aucune saisie',gdo.total?pct(gdo.clan.oui,gdo.total):0)+
-      tile('Présence Veillée / Rite',rite.total?pct(rite.clan.oui,rite.total)+' %':'—',rite.total?`${plural(rite.clan.oui,'présence')} sur ${rite.total} · ${plural(rite.dates,'date')}`:'Aucune saisie',rite.total?pct(rite.clan.oui,rite.total):0)+
-      tile('Victoires',won+lost?pct(won,won+lost)+' %':'—',won+lost?`${plural(won,'victoire')} · ${plural(lost,'défaite')}`:'Aucun résultat noté',pct(won,won+lost))+
+      tile('Présence GDO',gdo.total?pct(gdo.clan.oui,gdo.total)+' %':'—',gdo.total?`${plural(gdo.clan.oui,'présence')} sur ${plural(gdo.total,'notée')} · ${plural(gdo.dates,'date')}`:'Aucune saisie',gdo.total?pct(gdo.clan.oui,gdo.total):0)+
+      tile('Présence Veillée / Rite',rite.total?pct(rite.clan.oui,rite.total)+' %':'—',rite.total?`${plural(rite.clan.oui,'présence')} sur ${plural(rite.total,'notée')} · ${plural(rite.dates,'date')}`:'Aucune saisie',rite.total?pct(rite.clan.oui,rite.total):0)+
+      tile('Victoires',V.days?V.rate+' %':'—',V.days?`moyenne de ${V.days} GdO · ${plural(V.won,'victoire')}, ${plural(V.lost,'défaite')}`:'Aucun résultat noté',V.rate||0)+
       (next?tile('Prochaine GDO',`${said('oui')} <em>/ ${squad.length}</em>`,`annoncés présents ${fmt(next)} · ${said('')} sans réponse`,pct(said('oui'),squad.length)):tile('Prochaine GDO','—','Aucune date ouverte'));
     x('pg').innerHTML=donut(gdo,'Guerre des ombres');
     x('pr').innerHTML=donut(rite,'Veillée ou Rite');
@@ -106,21 +101,28 @@ function statsView(root,data,me){
   function ranking(){
     const gd=gdoAll.filter(inScope), rd=riteAll.filter(inScope);
     const nThu=gd.filter(d=>dayOf(d)===4).length, nSat=gd.filter(d=>dayOf(d)===6).length, nR=rd.length, max=nThu+nSat+nR;
-    const rows0=ms.map(m=>{
-      let thu=0,sat=0;gd.forEach(d=>{if(entry(m.id,d).p==='oui')dayOf(d)===4?thu++:sat++});
-      const r=rd.filter(d=>entry(m.id,d).v==='oui').length;
-      return {m,n:m.n,t:m.team,thu,sat,rite:r,tot:thu+sat+r};
-    }).filter(r=>r.m.a||r.tot);   // un ancien membre sans présence sur ce filtre n'a rien à faire dans le classement
-    // Un compte = personnage principal + rerolls (champ « main ») : une ligne par compte (totaux additionnés), rerolls en dessous
+    const noted=v=>v==='oui'||v==='non';
+    const count=ids=>{
+      const c={thu:0,sat:0,rite:0,nthu:0,nsat:0,nrite:0};
+      const put=(k,d,key)=>{const v=ids.map(id=>entry(id,d)[key]).filter(noted);if(!v.length)return;c['n'+k]++;if(v.includes('oui'))c[k]++};
+      gd.forEach(d=>put(dayOf(d)===4?'thu':'sat',d,'p'));
+      rd.forEach(d=>put('rite',d,'v'));
+      return Object.assign(c,{tot:c.thu+c.sat+c.rite,ntot:c.nthu+c.nsat+c.nrite});
+    };
+    const rows0=ms.map(m=>Object.assign(count([m.id]),{m,n:m.n,t:m.team})).filter(r=>r.m.a||r.tot);   // un ancien membre sans présence sur ce filtre n'a rien à faire dans le classement
+    // Un compte = personnage principal + rerolls (champ « main ») : une ligne par compte, rerolls en dessous
     const byId=Object.fromEntries(rows0.map(r=>[r.m.id,r]));
     const kids={};
     rows0.forEach(r=>{const mm=r.m.main;if(mm&&byId[mm]&&!byId[mm].m.main)(kids[mm]=kids[mm]||[]).push(r)});
     const rows=rows0.filter(r=>!(r.m.main&&byId[r.m.main]&&!byId[r.m.main].m.main)).map(r=>{
       const ch=(kids[r.m.id]||[]).sort((a,b)=>b.tot-a.tot||byName(a,b));
       if(!ch.length)return r;
-      const s=k=>r[k]+ch.reduce((x,c)=>x+c[k],0);
-      return Object.assign({},r,{own:r,ch,thu:s('thu'),sat:s('sat'),rite:s('rite'),tot:s('tot')});
+      // Une présence par soirée pour tout le compte : présent si l'un de ses personnages l'est
+      const c=count([r].concat(ch).map(x=>x.m.id));
+      return Object.assign({},r,{own:r,ch},c);
     });
+    // Taux = présences sur présences notées ; trop peu de notes (moins de 3) : affiché, mais trié après les autres
+    rows.concat(...rows.map(r=>r.ch?[r.own].concat(r.ch):[])).forEach(r=>{r.pc=r.ntot?pct(r.tot,r.ntot):null;r.rate=r.ntot>=ER2.pres.MIN?r.pc:r.pc===null?-2:-1});
     // Le rang suit le total (ex æquo au même rang), quel que soit le tri affiché
     const totals=rows.map(r=>r.tot).sort((a,b)=>b-a);
     rows.forEach(r=>r.rank=totals.indexOf(r.tot)+1);
@@ -129,18 +131,18 @@ function statsView(root,data,me){
       return d*f.sort.dir||b.tot-a.tot||byName(a,b);
     });
     const q=norm(f.q), found=rows.filter(r=>!q||norm(r.n).includes(q)||(r.ch||[]).some(c=>norm(c.n).includes(q))), shown=f.full||q?found:found.slice(0,15);
-    x('hint').textContent=`Sur ce filtre : ${nThu} GDO du jeudi, ${nSat} du samedi, ${nR} Veillée/Rite. Total = présences GDO + Veillée/Rite.`;
+    x('hint').textContent=`Sur ce filtre : ${nThu} GDO du jeudi, ${nSat} du samedi, ${nR} Veillée/Rite. Total = nombre de présences ; taux = présences sur présences notées (en gris : moins de ${ER2.pres.MIN} notes).`;
     // Rang et Total trient sur la même valeur : seul Total porte la flèche
     const th=(k,l,c)=>{const on=f.sort.k===k&&l!=='Rang';return `<th class="${c||''}" aria-sort="${on?(f.sort.dir>0?'ascending':'descending'):'none'}"><button type="button" data-s="${k}">${l}<i>${on?(f.sort.dir>0?'▲':'▼'):''}</i></button></th>`};
-    // Ligne d'un compte (principal + rerolls additionnés) : le total seul, « / N » n'a de sens que pour un personnage
-    const cell=(v,n,acc)=>`<td class="c num opt">${v?`<b>${v}</b>`:'<span class="muted">0</span>'}${acc?'':`<span class="muted"> / ${n}</span>`}</td>`;
+    const cell=(v,n)=>`<td class="c num opt">${v?`<b>${v}</b>`:'<span class="muted">0</span>'}<span class="muted"> / ${n}</span></td>`;
+    const rateCell=r=>`<td class="c num rk-rate${r.rate<0?' muted':''}"${r.pc===null?'':` title="${r.tot} présence${r.tot>1?'s':''} sur ${r.ntot} notée${r.ntot>1?'s':''}"`}>${r.pc===null?'–':r.pc+' %'}</td>`;
     const who=r=>`<button type="button" class="st-lnk" data-fiche="${esc(r.m.id)}" title="Voir ses présences">${esc(r.n)}</button>`;
     const medal=r=>r.tot&&r.rank<=3?['🥇','🥈','🥉'][r.rank-1]:r.tot?r.rank:'–';
-    x('rank').innerHTML=`<thead><tr>${th('tot','Rang','c')}${th('n','Joueur')}${th('t','Équipe','c opt')}${th('thu','Jeudi','c opt')}${th('sat','Samedi','c opt')}${th('rite','Rite','c opt')}${th('tot','Total')}</tr></thead>
+    x('rank').innerHTML=`<thead><tr>${th('tot','Rang','c')}${th('n','Joueur')}${th('t','Équipe','c opt')}${th('thu','Jeudi','c opt')}${th('sat','Samedi','c opt')}${th('rite','Rite','c opt')}${th('rate','Taux','c')}${th('tot','Total')}</tr></thead>
       <tbody>${shown.map(r=>`<tr class="${r.m.a?'':'ex'}${r.ch?' acc':''}"><td class="c medal">${medal(r)}</td><td class="pl">${who(r)}${r.m.a?'':' <i>(ancien)</i>'}<small>${CLASSES[r.m.c]||''}${r.ch?` · ${r.ch.length} reroll${r.ch.length>1?'s':''}`:''}</small></td><td class="c opt">${esc(r.t||'—')}</td>
-        ${cell(r.thu,nThu,r.ch)}${cell(r.sat,nSat,r.ch)}${cell(r.rite,nR,r.ch)}
+        ${cell(r.thu,r.nthu)}${cell(r.sat,r.nsat)}${cell(r.rite,r.nrite)}${rateCell(r)}
         <td class="total"><span class="track" aria-hidden="true"><i style="width:${Math.min(100,pct(r.tot,max))}%"></i></span><b>${r.tot}</b></td></tr>${(r.ch?[r.own].concat(r.ch):[]).map((c,i)=>`<tr class="rr${c.m.a?'':' ex'}"><td></td><td class="pl"><span class="rr-n">${i?'↳ ':'• '}${who(c)}</span><small>${i?'reroll · ':'principal · '}${CLASSES[c.m.c]||''}</small></td><td class="c opt">${esc(c.t||'—')}</td>
-        ${cell(c.thu,nThu)}${cell(c.sat,nSat)}${cell(c.rite,nR)}<td class="total"><b>${c.tot}</b></td></tr>`).join('')}`).join('')||'<tr><td colspan="7" class="nodata">Aucun joueur trouvé.</td></tr>'}</tbody>`;
+        ${cell(c.thu,c.nthu)}${cell(c.sat,c.nsat)}${cell(c.rite,c.nrite)}${rateCell(c)}<td class="total"><b>${c.tot}</b></td></tr>`).join('')}`).join('')||'<tr><td colspan="8" class="nodata">Aucun joueur trouvé.</td></tr>'}</tbody>`;
     x('more').innerHTML=!q&&found.length>15?`<button type="button" class="btn" data-x="all">${f.full?'Réduire au top 15':`Afficher les ${found.length} joueurs`}</button>`:'';
   }
 
@@ -171,16 +173,11 @@ function statsView(root,data,me){
 
 /* =====================================================================
    Écran 8 (lot L7) : Clan, Par joueur, Par compte. Le détail existant (statsView) reste dans la sous-vue « Détail ».
-   Présence sur 8 semaines : toutes les clés de présence (p, v, eN), lues via ER2.slots ;
-   taux = présents / présences saisies (présent + absent). Une semaine sans saisie vaut null (affichée « — »).
+   Présence sur 8 semaines : toutes les présences notées (GdO, Rite, événements), règle de presence.js.
+   Une semaine sans saisie vaut null (affichée « — »).
    ===================================================================== */
 (()=>{
-  const WEEKS=8, DAY=86400000;
-  const toDate=s=>{const [y,m,d]=parts(s);return new Date(y,m-1,d)};
-  const iso=d=>ymd(d.getFullYear(),d.getMonth(),d.getDate());
-  const mondayOf=s=>{const d=toDate(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)};
-  const addDays=(s,n)=>{const d=toDate(s);d.setDate(d.getDate()+n);return iso(d)};
-  const pct=(a,b)=>b?Math.round(a/b*100):null;
+  const WEEKS=8, {DAY,toDate,addDays,pct,announced}=ER2.pres, mondayOf=ER2.pres.monday;
   const presKeys=cell=>Object.entries(ER2.slots(cell)).filter(([k])=>k!=='g'&&k!=='r'); // présence : p, v, eN
 
   /**
@@ -190,33 +187,18 @@ function statsView(root,data,me){
   function calc(data,today){
     const cur=mondayOf(today), from=addDays(cur,-7*(WEEKS-1)), to=addDays(cur,6);
     const weeks=[...Array(WEEKS)].map((_,i)=>{const f=addDays(from,7*i);return {n:'S'+(i+1),from:f,to:addDays(f,6),oui:0,tot:0,rate:null,cur:i===WEEKS-1}});
-    const per={};
-    for(const [id,dates] of Object.entries(data.presence||{})){
-      for(const [dt,cell] of Object.entries(dates||{})){
-        if(dt<from||dt>to||!/^\d{4}-\d{2}-\d{2}$/.test(dt))continue;
-        const w=weeks[Math.floor(Math.round((toDate(dt)-toDate(from))/DAY)/7)];
-        if(!w)continue;
-        for(const [,v] of presKeys(cell)){
-          if(v!=='oui'&&v!=='non')continue;
-          const p=per[id]=per[id]||{oui:0,tot:0};
-          w.tot++;p.tot++;if(v==='oui'){w.oui++;p.oui++}
-        }
-      }
-    }
+    const range={from,to}, per=ER2.pres.group(data,range,'id'), none={oui:0,non:0,prev:0,np:0,tot:0,rate:null,fiab:null};
+    ER2.pres.each(data,range,x=>{const w=weeks[Math.floor(Math.round((toDate(x.date)-toDate(from))/DAY)/7)];if(w){w.tot++;if(x.v==='oui')w.oui++}});
     weeks.forEach(w=>w.rate=pct(w.oui,w.tot));
-    const avg=weeks.reduce((a,w)=>{a.oui+=w.oui;a.tot+=w.tot;return a},{oui:0,tot:0});
-    avg.rate=pct(avg.oui,avg.tot);
-    const order=(a,b)=>(b.rate??-1)-(a.rate??-1)||b.oui-a.oui||byName(a.m,b.m);
+    const avg=ER2.pres.tally(data,range), order=ER2.pres.order;
     const active=(data.members||[]).filter(m=>m.a);
-    const players=active.map(m=>{const p=per[m.id]||{oui:0,tot:0};return {m,oui:p.oui,tot:p.tot,rate:pct(p.oui,p.tot)}}).sort(order);
-    // Comptes : un joueur principal et ses rerolls (champ main), regroupés
+    const players=active.map(m=>Object.assign({},per[m.id]||none,{m})).sort(order);
+    // Comptes : un joueur principal et ses rerolls (champ main), une présence par événement pour tout le compte
     const ids=new Set(active.map(m=>m.id)), groups={};
     for(const m of active){const k=m.main&&ids.has(m.main)&&m.main!==m.id?m.main:m.id;(groups[k]=groups[k]||[]).push(m)}
     const accounts=Object.entries(groups).map(([k,chars])=>{
-      const main=active.find(m=>m.id===k);
       chars.sort((a,b)=>(a.id===k?-1:b.id===k?1:byName(a,b)));
-      const oui=chars.reduce((s,c)=>s+((per[c.id]||{}).oui||0),0), tot=chars.reduce((s,c)=>s+((per[c.id]||{}).tot||0),0);
-      return {m:main,chars,oui,tot,rate:pct(oui,tot)};
+      return Object.assign(ER2.pres.account(data,range,chars.map(c=>c.id)),{m:active.find(m=>m.id===k),chars});
     }).sort(order);
     return {weeks,avg,from,to,players,accounts,per};
   }
@@ -229,21 +211,13 @@ function statsView(root,data,me){
     return infoP;
   };
 
-  /** Annonce effective (même règle que le serveur, §4.5) : {v, abs} */
-  function announced(data,id,date,slot){
-    const cell=((data.avail||{})[id]||{})[date]||{}, a=cell[slot]||'', tk=cell.tk||{}, ts=tk[slot]!==undefined?(+tk[slot]||0):(+cell.ts||0);
-    let abs=null;
-    for(const x of ((data.absences||{})[id]||[]))if(x&&x.from<=date&&date<=x.to&&(!abs||(+x.ts||0)>(+abs.ts||0)))abs=x;
-    if(abs&&(a===''||ts<(+abs.ts||0)))return {v:'non',abs:true};
-    return {v:a,abs:!!abs};
-  }
   const ANN={oui:['Présent','ok'],non:['Absent','no'],pas_sur:['Pas sûr','neutral'],'':['Sans réponse','line']};
 
   /** Fiche d'un joueur : compteur, taux sur 8 semaines, dernières dates (annonce et présence réelle). */
   let opening=false;   // double clic : une seule fiche
   async function fiche(ctx,id){
     const data=ctx.data, m=ctx.get(id);if(!m||opening)return;
-    const c=calc(data,ctx.me.today), p=c.per[id]||{oui:0,tot:0};
+    const c=calc(data,ctx.me.today), p=c.per[id]||{oui:0,tot:0,np:0,prev:0,rate:null,fiab:null};
     const count={gdo:0,rite:0,other:0};
     for(const cell of Object.values((data.presence||{})[id]||{}))for(const [k,v] of presKeys(cell))if(v==='oui'){if(k==='p')count.gdo++;else if(k==='v')count.rite++;else count.other++}
     opening=true;
@@ -264,13 +238,14 @@ function statsView(root,data,me){
     ui.sheet({title:m.n,html:`<div class="st-fiche" data-x="fiche">
       <p class="muted"><span class="ci-gap">${ER2.classIcon(m.c,{deco:1})}</span>${esc(CLASSES[m.c]||'')} · ${esc(team)}</p>
       <div class="st-fk">
-        <div><span>Présence, 8 semaines</span><b>${p.tot?pct(p.oui,p.tot)+' %':'—'}</b><small>${p.oui} / ${p.tot} saisies</small></div>
-        <div><span>Présences constatées</span><b data-x="fcount">${count.gdo+count.rite+count.other}</b><small>GdO ${count.gdo} · Rite ${count.rite}${count.other?' · Autres '+count.other:''}</small></div>
+        <div><span>Présence, 8 semaines</span><b>${rateTxt(p.rate)}</b><small>${p.oui} sur ${p.tot} notée${p.tot>1?'s':''}</small></div>
+        <div><span>Fiabilité</span><b data-x="ffiab">${rateTxt(p.fiab)}</b><small>${p.np?`${p.np} absence${p.np>1?'s':''} sans prévenir`:p.prev?`${p.prev} absence${p.prev>1?'s':''}, toujours prévenu`:'aucune absence'}</small></div>
+        <div><span>Présences en tout</span><b data-x="fcount">${count.gdo+count.rite+count.other}</b><small>GdO ${count.gdo} · Rite ${count.rite}${count.other?' · Autres '+count.other:''}</small></div>
       </div>
       <h3>Dernières dates</h3>
       ${rows.length?`<table class="st-ft"><thead><tr><th>Date</th><th>Événement</th><th>Annoncé</th><th>Réel</th></tr></thead><tbody>${rows.map(r=>{
         const a=ANN[r.ann.v]||ANN[''];
-        return `<tr><td>${esc(ui.fmtDay(r.d))}</td><td>${esc(lab(r.s))}</td><td>${ui.badge(a[0]+(r.ann.abs&&r.ann.v==='non'?' (déclaré)':''),a[1])}</td><td>${r.real==='oui'?ui.badge('Présent','ok'):r.real==='non'?ui.badge('Absent','no'):'<span class="muted">—</span>'}</td></tr>`}).join('')}</tbody></table>`
+        return `<tr><td>${esc(ui.fmtDay(r.d))}</td><td>${esc(lab(r.s))}</td><td>${ui.badge(a[0]+(r.ann.abs&&r.ann.v==='non'?' (déclaré)':''),a[1])}</td><td>${r.real==='oui'?ui.badge('Présent','ok'):r.real==='non'?ui.badge(r.ann.v==='non'?'Absent, prévenu':'Absent',r.ann.v==='non'?'neutral':'no'):'<span class="muted">—</span>'}</td></tr>`}).join('')}</tbody></table>`
         :'<p class="muted">Aucune réponse ni présence enregistrée.</p>'}
     </div>`});
   }
@@ -355,7 +330,7 @@ function statsView(root,data,me){
     const teamName=t=>t?((data.teams.find(x=>x.t===t)||{}).name||t):'—';
     root.innerHTML=`<div class="st8 st-player"><section class="card">
       <div class="st-ch"><h2 class="ct">Classement sur 8 semaines</h2><input type="search" data-x="pq" placeholder="Rechercher un joueur…" aria-label="Rechercher un joueur" value="${esc(pq)}"></div>
-      <p class="hint">Du ${esc(ui.fmtDay(c.from))} au ${esc(ui.fmtDay(c.to))} · taux = présences constatées sur présences saisies. Touche un joueur pour voir sa fiche.</p>
+      <p class="hint">Du ${esc(ui.fmtDay(c.from))} au ${esc(ui.fmtDay(c.to))} · taux = présences sur présences notées ; moins de ${ER2.pres.MIN} notes : pas de rang. Touche un joueur pour voir sa fiche.</p>
       <div class="tblwrap"><table class="st-rk" data-x="players"><thead><tr><th class="c">#</th><th>Joueur</th><th class="opt">Classe</th><th class="opt">Groupe</th><th class="num">Présent</th><th class="num opt">Saisies</th><th class="trkh">Taux</th></tr></thead><tbody></tbody></table></div>
     </section></div>`;
     const body=$('[data-x=players] tbody',root);
@@ -363,7 +338,7 @@ function statsView(root,data,me){
       const q=norm(pq), list=c.players.filter(x=>!q||norm(x.m.n).includes(q));
       let rank=0,prev=null;
       body.innerHTML=list.map((x,i)=>{const key=x.rate+'|'+x.oui;if(key!==prev){rank=i+1;prev=key}
-        return `<tr data-id="${esc(x.m.id)}" tabindex="0"><td class="c muted">${x.tot?rank:'–'}</td><th scope="row"><span class="ci-nm">${ER2.classIcon(x.m.c)}<span class="pn">${esc(x.m.n)}</span></span></th><td class="opt muted">${esc(CLASSES[x.m.c]||'')}</td><td class="opt muted">${esc(teamName(x.m.team))}</td><td class="num">${x.oui}</td><td class="num opt muted">${x.tot}</td><td class="trk"><span class="st-track"><i style="width:${x.rate||0}%"></i></span><b>${rateTxt(x.rate)}</b></td></tr>`}).join('')
+        return `<tr data-id="${esc(x.m.id)}" tabindex="0"><td class="c muted">${x.tot>=ER2.pres.MIN?rank:'–'}</td><th scope="row"><span class="ci-nm">${ER2.classIcon(x.m.c)}<span class="pn">${esc(x.m.n)}</span></span></th><td class="opt muted">${esc(CLASSES[x.m.c]||'')}</td><td class="opt muted">${esc(teamName(x.m.team))}</td><td class="num">${x.oui}</td><td class="num opt muted">${x.tot}</td><td class="trk"><span class="st-track"><i style="width:${x.rate||0}%"></i></span><b>${rateTxt(x.rate)}</b></td></tr>`}).join('')
         ||'<tr><td colspan="7" class="nodata">Aucun joueur trouvé.</td></tr>';
     };
     draw();
@@ -379,7 +354,7 @@ function statsView(root,data,me){
     const sub=a=>a.chars.length>1?`<small class="st-rr">+ ${a.chars.length-1} reroll : ${a.chars.slice(1).map(x=>esc(x.n)).join(', ')}</small>`:'';
     root.innerHTML=`<div class="st8 st-account"><section class="card">
       <h2 class="ct">Présence par compte</h2>
-      <p class="hint">Un joueur et ses rerolls sont regroupés (champ « Reroll de » de la fiche membre). ${multi?`${multi} compte${multi>1?'s':''} avec des rerolls.`:'Aucun reroll déclaré pour l\'instant.'}</p>
+      <p class="hint">Un joueur et ses rerolls comptent une fois par événement : présent si l'un de ses personnages l'est (champ « Reroll de » de la fiche membre). ${multi?`${multi} compte${multi>1?'s':''} avec des rerolls.`:'Aucun reroll déclaré pour l\'instant.'}</p>
       ${list.length?`<table class="st-pb st-acc" data-x="accounts"><tbody>${barRows(list,{sub})}</tbody></table>`:'<p class="nodata">Aucun membre n’a de reroll déclaré.</p>'}
     </section></div>`;
     onRow(root,ctx);

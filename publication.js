@@ -73,7 +73,7 @@ function publicationView(root,data,me,apply){
   function values(){
     const {dates,label}=period(), inP=list=>list.filter(d=>dates.includes(d));
     const g=presenceTally(data,inP(gdo),'p'), r=presenceTally(data,inP(rite),'v');
-    const rate=t=>t.total?`${Math.round(t.clan.oui/t.total*100)} % (${t.clan.oui}/${t.total})`:'—';
+    const rate=t=>t.total?`${Math.round(t.clan.oui/t.total*100)} % (${t.clan.oui}/${t.total})`:'—';   // sur les présences notées (presence.js)
     const byTeam=t=>data.teams.map(({t:id})=>[id,t.teams[id]]).filter(([,s])=>s.total).map(([id,s])=>`Équipe ${id} : ${Math.round(s.oui/s.total*100)} % (${s.oui}/${s.total})`).join('\n')||'—';
     const resDates=inP(results);
     let won=0,lost=0;

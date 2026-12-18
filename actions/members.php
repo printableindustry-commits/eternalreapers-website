@@ -130,6 +130,13 @@ return [
         return ['ok' => true, 'id' => $m['id'], 'n' => $m['n'], 'code' => ($d['members'][$m['id']]['login'] ?? $m['n']) . '-' . $d['members'][$m['id']]['pin']];
     }],
 
+    // Officier : écarte une demande « mot de passe oublié » (le joueur a retrouvé son mot de passe, ou ce n'était pas lui). Son accès ne change pas.
+    'recovDismiss' => ['role' => 'officer', 'write' => true, 'fn' => function (&$d, ER2Ctx $ctx) {
+        $m = $ctx->member('id');
+        er2_recov_clear($d, (string)$m['id']);
+        return er2_admin_view($d, $ctx->u);
+    }],
+
     // Pseudos en jeu des joueurs actifs des équipes du chef (page Équipe de chef.html) : {id: [alias…]}.
     'teamAka' => ['role' => 'chief', 'fn' => function ($db, ER2Ctx $ctx) {
         $out = [];

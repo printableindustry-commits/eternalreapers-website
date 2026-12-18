@@ -4,7 +4,7 @@ defined('ER2') || exit;
 require_once __DIR__ . '/../lib_v1sync.php';
 
 const ER2_STG_CAMP_DELAY = 7 * 86400;
-const ER2_STG_LOG_TYPES = ['member.add', 'member.code', 'member.loginid', 'member.aka', 'member.remove', 'rank.set', 'camp.set', 'camp.force', 'event.create', 'event.cancel',
+const ER2_STG_LOG_TYPES = ['member.add', 'member.code', 'access.ask', 'member.loginid', 'member.aka', 'member.remove', 'rank.set', 'camp.set', 'camp.force', 'event.create', 'event.cancel',
     'notify.set', 'hook.fail', 'cron.run', 'mcp.create', 'mcp.revoke', 'mcp.call', 'capture.add', 'capture.del', 'detect.validate', 'points.add', 'migrate',
     'report.send', 'report.read', 'report.reply', 'import.history', 'draft.apply', 'ally.save', 'ally.delete', 'archive.edit', 'archive.delete',
     'import.workbook', 'root.login', 'root.password', 'retention.set'];

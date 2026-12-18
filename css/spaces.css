@@ -49,3 +49,24 @@ html[data-theme=nouveau] body:not(.officer) .cx-head .brand b{display:block}
 [data-theme=nouveau] .cx-card #login .btn.main{margin-top:6px}
 [data-theme=nouveau] .cx-card .cx-acts .btn.main{margin-top:0}
 @media(max-width:759px){[data-theme=nouveau] .cx-head{min-height:calc(54px + env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}}
+/* ---------- « Mot de passe oublié » : panneau de la page de connexion ---------- */
+.cx-forgot{margin:12px 0 0;text-align:center}
+#cx .cx-link{width:auto;min-height:40px;margin:0;padding:4px 10px;border:0;background:none;color:var(--gold);font:inherit;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cx-ways{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.cx-ways li{padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--sunk);font-size:14px;line-height:1.45}
+.cx-ways b{color:var(--cream)}
+/* accès à redonner : espace officiers (Membres) et page Équipe du chef de guerre */
+.rcv{margin:0 0 14px;padding:12px 16px;border-color:var(--gold-line)}
+.rcv .ct{margin:0 0 4px}
+.rcv>.hint{margin:0 0 6px}
+.rcv-list{list-style:none;margin:0;padding:0}
+.rcv-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:7px 0;border-top:1px solid var(--sep)}
+.rcv-who{min-width:0;display:flex;flex-direction:column;gap:1px}
+.rcv-who b{color:var(--cream)}
+.rcv-who small{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.rcv-act{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:759px){
+  .rcv{padding:10px 12px}
+  .rcv-act{flex:1 1 100%}
+  .rcv-act .btn{flex:1 1 auto}
+}

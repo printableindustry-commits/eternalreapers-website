@@ -280,7 +280,9 @@
   /** Nombre de non lues : vue admin (badge des onglets), mis à jour après chaque action. */
   const setUnread=n=>{const c=ER2.ctx;if(c&&c.data)c.data.reportsUnread=n;ER2.drawChrome()};
   // Pastille des non lues : onglet Statistiques et sous-onglet « Remontées » (Événements quand il est affiché)
-  ER2.navCount=id=>(id==='stats'||id==='stats/reports'||(id==='events'&&!ER2.hidden.has('view:events')))&&ER2.ctx&&ER2.ctx.data?(+ER2.ctx.data.reportsUnread||0):0;
+  // Membres : joueurs qui ont oublié leur mot de passe (accès à redonner)
+  ER2.navCount=id=>(id==='members'||id==='members/list')?((ER2.ctx&&ER2.ctx.data&&ER2.ctx.data.recov)||[]).length
+    :(id==='stats'||id==='stats/reports'||(id==='events'&&!ER2.hidden.has('view:events')))&&ER2.ctx&&ER2.ctx.data?(+ER2.ctx.data.reportsUnread||0):0;
 
   function repItem(r){
     const team=`Équipe ${r.t}${r.teamName?' · '+r.teamName:''}`;

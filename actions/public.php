@@ -40,4 +40,32 @@ return [
             'events' => $page ? er2_public_events($db) : [],
         ];
     }],
+
+    // « Mot de passe oublié » : demande d'un nouvel accès. Même réponse que le pseudo existe ou non ; rien n'est donné à la personne
+    // qui demande et le compte visé ne change pas : un officier ou le chef de guerre enverra un nouveau code au joueur qu'il connaît.
+    'forgot' => ['role' => 'public', 'nodb' => true, 'fn' => function ($db, ER2Ctx $ctx) {
+        $n = $ctx->str('n', 60);
+        if (er2_norm($n) === '') er2_fail(400, 'Entre ton pseudo.');
+        if (!er2_rate('forgot:' . hash('sha256', er2_ip()), 5, 3600) || !er2_rate('forgot', 60, 3600)) er2_fail(429, 'Trop de demandes. Réessaie dans une heure, ou écris à un officier.');
+        er2_db();                                             // base à jour (migration) avant l'écriture
+        $new = er2_update('db', function (&$d) use ($n) {
+            $id = er2_login_target($d, $n);
+            if ($id === null) return null;
+            $from = time() - ER2_RECOV_DAYS * 86400;
+            $list = array_filter(er2_map($d['recov'] ?? null), fn($ts) => (int)$ts >= $from);
+            if (isset($list[$id])) return null;               // déjà demandé : une seule alerte
+            $list[$id] = time();
+            $d['recov'] = $list;
+            return ['id' => $id, 'n' => (string)$d['members'][$id]['n'], 's' => er2_settings($d['settings'] ?? [])];
+        });
+        if ($new) {
+            er2_log('access.ask', ['id' => $new['id'], 'n' => $new['n']]);
+            $hook = er2_hook_state(er2_secrets_read(), 'abs');   // salon Discord des officiers, s'il est réglé (comme les remontées)
+            if (!empty($new['s']['notify']['absOn']) && $hook['set'] && !$hook['broken'] && function_exists('er2_md_escape')) {
+                try { er2_notify('abs', '🔑 **' . er2_md_escape($new['n']) . '** a oublié son mot de passe. Officiers : Membres › « Accès à redonner ».', 'recov:' . $new['id'] . ':' . date('Ymd')); }
+                catch (Throwable $e) { /* jamais bloquant */ }
+            }
+        }
+        return ['ok' => true];
+    }],
 ];

@@ -333,7 +333,11 @@ function chefTeamView(root,opts){
       const [t,a]=await Promise.all([api('teamAvail'),opts.aka?api('teamAka').catch(e=>{console.warn(e);return null}):null]);
       team=t;aka=(a&&a.aka)||{};
     }catch(e){return setStatus('⚠ '+e.message,'err')}
-    box.innerHTML=`<div class="nextbar" data-x="bar"></div><div class="dtables">${team.teams.map(t=>{
+    // « Mot de passe oublié » : joueurs de l'équipe à qui le chef peut redonner un accès (gradés et chefs : un officier)
+    const asks=opts.aka?team.rows.filter(r=>r.ask&&!r.lead&&!r.ranked):[];
+    box.innerHTML=`${asks.length?`<section class="card rcv" data-x="recov"><h2 class="ct">Accès à redonner <small class="muted">(${asks.length})</small></h2>
+      <p class="hint">Mot de passe oublié. Envoie le nouveau code au compte Discord que tu connais, ou en jeu : jamais à quelqu'un qui t'écrit pour le réclamer.</p>
+      <ul class="rcv-list">${asks.map(r=>`<li data-id="${esc(r.id)}"><span class="rcv-who"><b>${esc(r.n)}</b></span><span class="rcv-act"><button type="button" class="btn small main" data-reset>Donner un nouveau code</button></span></li>`).join('')}</ul></section>`:''}<div class="nextbar" data-x="bar"></div><div class="dtables">${team.teams.map(t=>{
       const ms=team.rows.filter(r=>r.team===t).sort((a,b)=>!!a.sub-!!b.sub||b.lead-a.lead||byName(a,b));
       return `<section class="dteam${one?' d-one':''}" data-team="${esc(t)}" style="--n:${team.cols.length||1}"><h2>${esc(one?one.title:'Équipe '+t)}<small></small></h2><table>
         <thead><tr><th>Joueur</th><th>Réso (k)</th>${team.cols.map(c=>`<th>${chefColName(c)}<span>${chefCourt(c.date)}</span></th>`).join('')}</tr></thead>
@@ -357,11 +361,17 @@ function chefTeamView(root,opts){
   // Réinitialiser l'accès d'un joueur de son équipe : nouveau code d'activation à lui transmettre (son mot de passe est effacé)
   if(opts.aka)box.addEventListener('click',async e=>{
     const rb=e.target.closest('[data-reset]');if(!rb)return;
-    const tr=rb.closest('tr[data-id]'), row=tr&&team.rows.find(r=>r.id===tr.dataset.id);if(!row)return;
+    const tr=rb.closest('[data-id]'), row=tr&&team.rows.find(r=>r.id===tr.dataset.id);if(!row)return;
     if(!(await ui.confirm(`Réinitialiser l'accès de ${row.n} ?\nSon mot de passe est effacé et ses appareils sont déconnectés. Tu lui transmets un nouveau code d'activation, avec lequel il en choisira un nouveau.`,{ok:'Réinitialiser'})))return;
     rb.disabled=true;
     try{
       const j=await api('resetMemberCode',{id:row.id});
+      if(row.ask){
+        // Demande servie : la carte et la pastille de l'onglet s'effacent
+        row.ask=0;if(ER2.me&&ER2.me.asks)ER2.me.asks--;ER2.drawChrome();
+        const c=$('[data-x=recov]',box), li=c&&c.querySelector(`li[data-id="${CSS.escape(row.id)}"]`);
+        if(li)li.remove();if(c&&!c.querySelector('li'))c.remove();else if(c)$('.ct small',c).textContent=`(${c.querySelectorAll('li').length})`;
+      }
       const page=new URL('./',location.href).href;
       const msg=`Salut ${j.n} ! Voici ton nouvel accès Eternal Reapers\nClique : ${page}index.html#c=${encodeURIComponent(j.code)}\nOu connecte-toi sur ${page}connexion.html avec le code d'activation : ${j.code}\nÀ ta connexion, choisis ton mot de passe : tu te connecteras ensuite avec ton pseudo et lui. Ce code est personnel, ne le partage pas.`;
       const v=await ui.sheet({title:'Nouveau code de '+j.n,
@@ -451,6 +461,8 @@ function chefSquadView(root){
   return drawSquad();
 }
 
+// Pastille de l'onglet Équipe : accès à redonner
+if(ER2.page==='chef')ER2.navCount=id=>id==='equipe'&&ER2.me?(+ER2.me.asks||0):0;
 const chefHead=(root,title)=>root.insertAdjacentHTML('afterbegin',`<div class="vbar"><div class="vtitle"><h1 class="vt">${esc(title)}</h1></div></div>`);
 ER2.views.register('equipe',{page:'chef',label:'Équipe',short:'Équipe',icon:'grid',order:20,mobileTab:true,roles:['chief'],wide:true,
   render:async root=>{const b=document.createElement('div');root.appendChild(b);chefHead(root,'Mon équipe');await chefTeamView(b,{aka:true})}});

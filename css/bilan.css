@@ -1,0 +1,32 @@
+/* Statistiques › Bilan (bilan.js). Jetons var(--…) uniquement. */
+.bl{gap:0}
+.bl-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:6px}
+.bl-top .chips{display:flex;flex-wrap:wrap;gap:6px}
+/* période : même aspect que les filtres des autres écrans ; état actif en vert */
+.bl-top .chip{min-height:32px;padding:3px 13px;border-color:var(--ctl);background:var(--sunk);font:inherit;font-size:13.5px}
+.bl-top .chip.on{border-color:var(--ok-line);background:var(--ok-bg);color:var(--ok-text);font-weight:600}
+.bl .bl-lead{margin:0 0 10px}
+.bl .kpi .kv em{font-style:normal;font-size:.62em;color:var(--muted)}
+.bl-todo{list-style:none;margin:0;padding:0}
+.bl-todo li{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;padding:7px 0;border-bottom:1px solid var(--sep);font-size:14px}
+.bl-todo li:last-child{border-bottom:0;padding-bottom:0}
+.bl-todo li>span{min-width:0;overflow-wrap:anywhere}
+.bl-todo .btn{flex:none}
+.bl-tab{width:100%;border-collapse:collapse;font-size:14px}
+.bl-tab :is(th,td){padding:5px 8px;border-bottom:1px solid var(--sep);text-align:left;font-weight:400}
+.bl-tab thead th{color:var(--muted);font-size:12.5px;font-weight:500}
+.bl-tab tbody tr:last-child>*{border-bottom:0}
+.bl-tab .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bl-tab tbody th b{color:var(--gold);font:700 15px var(--font-title)}
+.bl-tab tbody th small{color:var(--cream);font-size:12.5px}
+.bl-tab .l-short{display:none}
+.bl-no{color:var(--no-text)}
+.bl-more{border-style:dashed}
+@media(max-width:759px){
+  .bl-top .btn{flex:1 1 100%}
+  .bl-tab{font-size:13px}
+  .bl-tab .opt{display:none}
+  .bl-tab :is(th,td){padding:5px 4px}
+  .bl-tab .l-long{display:none}
+  .bl-tab .l-short{display:inline}
+}
