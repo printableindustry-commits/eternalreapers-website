@@ -88,6 +88,9 @@ try {
     }, 'er2_outbox_default');
 } catch (Throwable $e) { $out['errors'][] = 'purge'; }
 
+/* 4b. Mots de passe personnels encore à l'ancien format : passés au format lent, avant la sauvegarde du jour (sans effet ensuite) */
+try { if ($n = er2_lid_harden(60)) $out['passwords'] = $n; } catch (Throwable $e) { $out['errors'][] = 'mots de passe'; }
+
 /* 5. Sauvegarde quotidienne de db.php (une par jour, 7 gardées ; pre-v2 toujours gardée) */
 try {
     if (!glob(ER2_DIR . '/backup/db-' . date('Ymd', $now) . '-*-daily.php')) { if (er2_backup('daily')) $out['backup'] = true; }

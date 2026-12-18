@@ -9,3 +9,4 @@ data/*
 *.lock
 .DS_Store
 .ovhconfig
+__pycache__/

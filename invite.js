@@ -4,8 +4,8 @@ const DEFAULT_INVITE='Salut {pseudo} ! Voici ton accès Eternal Reapers 🗡️\
 // Message d'un chef de guerre : même code, avec le lien direct vers son espace chef (présences, captures, dispos de l'équipe)
 const DEFAULT_INVITE_CHEF='Salut {pseudo} ! Tu es chef de guerre de l\'équipe {equipe} ⚔️\nTon espace chef : {lienchef}\nTon espace membre : {lien}\nOu connecte-toi sur {page} avec le code d\'activation : {code}\nÀ ta première connexion, choisis ton mot de passe : tu te connecteras ensuite avec ton pseudo et lui. Ce code est personnel, ne le partage pas.';
 // Message d'un officier (membre avec un rang) : lien direct vers l'espace officiers ; le code ouvre d'abord son compte
-// membre sur l'appareil, puis le mot de passe des officiers est demandé
-const DEFAULT_INVITE_OFF='Salut {pseudo} ! Voici ton accès officier Eternal Reapers 🛡️\nTon espace officiers : {lienoff}\nTon espace membre : {lien}\nOu connecte-toi sur {page} avec le code d\'activation : {code}, puis ouvre {pageoff} avec le mot de passe des officiers.\nÀ ta première connexion, choisis ton mot de passe : tu te connecteras ensuite avec ton pseudo et lui. Ce code est personnel, ne le partage pas.';
+// membre sur l'appareil, puis le mot de passe personnel choisi ouvre l'espace officiers
+const DEFAULT_INVITE_OFF='Salut {pseudo} ! Voici ton accès officier Eternal Reapers 🛡️\nTon espace officiers : {lienoff}\nTon espace membre : {lien}\nOu connecte-toi sur {page} avec le code d\'activation : {code}\nÀ ta première connexion, choisis ton mot de passe : avec ton pseudo, il t\'ouvrira ensuite ton espace membre et l\'espace officiers ({pageoff}). Ce code est personnel, ne le partage pas.';
 const CUSTOM_EMOJI=/^<(a?):([A-Za-z0-9_]{2,32}):(\d{15,22})>$/;
 const EMOJIS={
   'Guerre':'⚔️ 🗡️ 🛡️ 🏹 🔥 💀 ☠️ 👑 🏆 🥇 🎯 💪 🩸 ⚡ 🌩️ 🌑 🕯️ 🐉 👹 😈',

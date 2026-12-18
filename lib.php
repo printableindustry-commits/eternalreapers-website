@@ -193,6 +193,35 @@ function er2_lid_secret(bool $create = false): string {
 }
 /** Empreinte d'un mot de passe personnel déjà normalisé (er2_norm). */
 function er2_lid_hash(string $norm, string $key): string { return hash_hmac('sha256', $norm, $key); }
+/** Ce qui est enregistré dans lid : bcrypt de l'empreinte, lent à calculer. Un vol des fichiers ne permet plus d'essayer des millions de mots de passe. */
+function er2_lid_store(string $h): string { return password_hash($h, PASSWORD_BCRYPT, ['cost' => 10]); }
+function er2_lid_slow($lid): bool { return is_string($lid) && strpos($lid, '$2y$') === 0; }
+/** $h (er2_lid_hash de la saisie) est-il le mot de passe enregistré ? Ancien format (jusqu'à la 7.9) : l'empreinte elle-même.
+ *  Même durée sans compte ou sans mot de passe enregistré (empreinte factice) : le temps de réponse ne dit pas si un pseudo existe. */
+function er2_lid_ok($lid, string $h): bool {
+    $slow = er2_lid_slow($lid);
+    $ok = password_verify($h, $slow ? $lid : ER2_ROOT_DUMMY);
+    return $slow ? $ok && $h !== '' : $h !== '' && is_string($lid) && $lid !== '' && hash_equals($lid, $h);
+}
+/**
+ * Passe au format lent les mots de passe encore à l'ancien format : $first d'abord, puis d'autres comptes, $max au plus.
+ * L'empreinte déjà enregistrée suffit : personne n'a rien à refaire. Appelée après une connexion et par la tâche planifiée.
+ * Le calcul se fait hors verrou ; un mot de passe changé entre-temps n'est pas touché. Renvoie le nombre de comptes passés.
+ */
+function er2_lid_harden(int $max, string $first = ''): int {
+    $old = [];
+    foreach (er2_map(er2_db()['members'] ?? null) as $id => $m)
+        if (is_string($m['lid'] ?? null) && $m['lid'] !== '' && !er2_lid_slow($m['lid'])) $old[(string)$id] = $m['lid'];
+    if (!$old) return 0;
+    if (isset($old[$first])) $old = [$first => $old[$first]] + $old;
+    $new = [];
+    foreach (array_slice($old, 0, $max, true) as $id => $h) $new[$id] = [$h, er2_lid_store($h)];
+    return er2_update('db', function (&$d) use ($new) {
+        $n = 0;
+        foreach ($new as $id => [$h, $s]) if (($d['members'][$id]['lid'] ?? null) === $h) { $d['members'][$id]['lid'] = $s; $n++; }
+        return $n;
+    });
+}
 
 /** Mots trop courants : refusés seuls ou entourés de chiffres (« diablo2026 », « 123azerty »). */
 const ER2_PW_COMMON = ['diablo', 'diabloimmortal', 'immortal', 'immortel', 'eternal', 'eternalreaper', 'eternalreapers', 'reaper', 'reapers', 'blizzard',
@@ -517,9 +546,10 @@ function er2_login($code, $pseudo = '') {
     $via = '';
     $id = er2_attempt($limits, function () use ($db, $in, $h, $code, $to, &$via) {
         // D'abord le compte du pseudo : son mot de passe, ou les chiffres de son code
+        $ok = er2_lid_ok($to !== null ? ($db['members'][$to]['lid'] ?? '') : '', $h);
         if ($to !== null) {
+            if ($ok) { $via = 'id'; return $to; }
             $m = $db['members'][$to];
-            if ($h !== '' && is_string($m['lid'] ?? null) && $m['lid'] !== '' && hash_equals($m['lid'], $h)) { $via = 'id'; return $to; }
             if (($m['pin'] ?? '') !== '' && hash_equals((string)$m['pin'], $in)) { $via = 'code'; return $to; }
         }
         foreach ($db['members'] as $m) {
@@ -529,6 +559,7 @@ function er2_login($code, $pseudo = '') {
         if ($sys !== null) { $via = 'sys'; return $sys; }
         return null;
     }, 'Trop d\'essais ratés. Réessaie dans 15 minutes ou demande un nouveau code à un officier.', $msg);
+    if ($via === 'id') er2_lid_harden(3, (string)$id);
     return ['id' => $id, 'via' => $via];
 }
 
@@ -543,8 +574,8 @@ function er2_officer_member($password, $pseudo = ''): ?string {
     $db = er2_db();
     $id = is_string($pseudo) && trim($pseudo) !== '' ? er2_login_target($db, $pseudo) : er2_session_uid('membre', false);
     $m = $id !== null ? ($db['members'][$id] ?? null) : null;
-    return $m && !empty($m['a']) && er2_rank_level($m['rank'] ?? '') > 0 && ($m['lid'] ?? '') !== ''
-        && hash_equals((string)$m['lid'], er2_lid_hash($n, $key)) ? (string)$m['id'] : null;
+    return $m && !empty($m['a']) && er2_rank_level($m['rank'] ?? '') > 0
+        && er2_lid_ok($m['lid'] ?? '', er2_lid_hash($n, $key)) ? (string)$m['id'] : null;
 }
 
 /**
@@ -562,24 +593,26 @@ function er2_login_password($password, bool $gate = true, $pseudo = ''): bool {
     $root = false; $mark = '';
     // Un officier entre aussi avec son pseudo et son propre mot de passe : sa session membre est ouverte sur l'appareil (c'est elle que la porte
     // vérifie à chaque requête : retirer son rang ou régénérer son code coupe l'accès), puis l'espace officiers
-    $who = er2_officer_member($password, $pseudo);
+    $who = null;                                  // calculé dans les essais limités : rien à calculer si l'adresse est bloquée
     // Compte visé : mêmes essais limités que sur la page de connexion, quelle que soit l'adresse
     $aim = er2_login_target(er2_db(), $pseudo) ?? er2_session_uid('membre', false);
     $more = is_string($aim) && !er2_is_sys($aim) ? ["o:$aim" => [20, 60]] : [];
-    $create = function ($uid) use (&$root, &$mark, $who) {
+    $create = function ($uid) use (&$root, &$mark, &$who) {
         if ($who !== null && !$root) er2_session_create($who);
         er2_session_create($uid, $root, $mark);
     };
     $blocked = 'Trop d\'essais ratés. Réessaie dans 15 minutes.';
     if ($gate) {
-        er2_attempt(["pwip:$ip" => [5, 20], 'pw' => [0, 200]] + $more, function () use ($password, &$root, &$mark, $who) {
+        er2_attempt(["pwip:$ip" => [5, 20], 'pw' => [0, 200]] + $more, function () use ($password, $pseudo, &$root, &$mark, &$who) {
             if (er2_root_verify($password, $mark)) { $root = true; return 'admin'; }
+            $who = er2_officer_member($password, $pseudo);
             if ($who !== null) return 'admin';
             return password_verify($password, er2_config()['password_hash']) ? 'admin' : null;
         }, $blocked, 'Mot de passe incorrect.', ['create' => $create]);
     } else {
-        er2_attempt(["rootip:$ip" => [5, 20]] + $more, function () use ($password, &$root, &$mark, $who) {
+        er2_attempt(["rootip:$ip" => [5, 20]] + $more, function () use ($password, $pseudo, &$root, &$mark, &$who) {
             if (er2_root_verify($password, $mark)) { $root = true; return 'admin'; }
+            $who = er2_officer_member($password, $pseudo);
             return $who !== null ? 'admin' : null;
         }, $blocked, ER2_GATE_MSG, ['create' => $create, 'badCode' => 403]);
     }

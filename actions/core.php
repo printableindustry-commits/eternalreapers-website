@@ -143,14 +143,14 @@ return [
         if (!er2_rate("lid:$uid", 10, 3600)) er2_fail(429, 'Trop d\'essais. Réessaie dans une heure.');
         $key = er2_lid_secret(true);
         $keep = er2_session_hash('membre');
-        er2_update('db', function (&$d) use ($uid, $raw, $key) {
+        $s = er2_lid_store(er2_lid_hash(er2_norm($raw), $key));  // calcul lent : avant le verrou
+        er2_update('db', function (&$d) use ($uid, $raw, $s) {
             if ((int)($d['v'] ?? 1) > ER2_DB_VERSION) er2_fail(500, 'Données plus récentes que le code : restaurer le code à jour.');
             er2_migrate($d);
             $u = er2_user($d, false);                         // droits relus sous le verrou
             if (!$u || $u['id'] !== $uid) er2_fail(401, 'non connecté');
-            $n = er2_lid_check($d, $uid, $raw);
-            $h = er2_lid_hash($n, $key);
-            $d['members'][$uid]['lid'] = $h;
+            er2_lid_check($d, $uid, $raw);
+            $d['members'][$uid]['lid'] = $s;
             $d['members'][$uid]['lidTs'] = date('Y-m-d');
             $d['members'][$uid]['pin'] = '';                  // le code d'activation ne marche plus
         }, 'er2_build_from_v1');

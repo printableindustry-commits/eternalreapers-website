@@ -1,7 +1,7 @@
 'use strict';
 // Paramètres > Rôles du clan (écran 10, lot L6) : chef de clan, chefs adjoints, officiers, chefs de groupe (lecture),
 // hiérarchie stricte (strictRanks). Accroches conservées : .ranks .chief, .ranks .officers .adder, .people li b.
-// Les titres ne donnent aucun accès : l'espace officiers reste protégé par le mot de passe commun.
+// Un titre donne accès à l'espace officiers : la personne y entre avec son pseudo et son mot de passe personnel.
 const RANK_LEVEL={officier:1,chef_adjoint:2,chef_clan:3};
 const RANK_NAME={chef_clan:'Chef',chef_adjoint:'Chef adjoint',officier:'Officier'};
 
@@ -45,7 +45,7 @@ function drawRanks(v,ctx){
         ?'Tu peux donner ou retirer les rôles inférieurs au tien.'
         :'Hiérarchie libre : chaque officier peut donner ou retirer tous les titres. Chaque changement est inscrit au journal.'}</p>
       <label class="rstrict"><input type="checkbox" data-x="strict"${strict?' checked':''}> <span>Hiérarchie stricte des rôles</span></label>
-      <p class="hint">Tu es reconnu comme <b>${esc(id.name)}</b> (${esc(RANK_NAME[id.rank]||'Officier')}). Ces titres s'affichent à côté des pseudos ; l'accès à cet espace reste le mot de passe des officiers.</p>
+      <p class="hint">Tu es reconnu comme <b>${esc(id.name)}</b> (${esc(RANK_NAME[id.rank]||'Officier')}). Ces titres s'affichent à côté des pseudos et donnent accès à cet espace, avec le pseudo et le mot de passe personnel.</p>
     </div>
     <datalist id="allMembers">${active().filter(m=>canTouch(m)).sort(byName).map(m=>`<option value="${esc(m.n)}">`).join('')}</datalist>`;
   const apply=async(mid,rank)=>{const j=await save('setRank',{id:mid,rank});if(j){ctx.data=j;ctx.render()}else ctx.render()};

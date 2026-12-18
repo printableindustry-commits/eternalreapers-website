@@ -21,6 +21,9 @@ Il doit afficher « Répétition réussie ». Sinon : NE PAS déployer.
 Il vérifie : aucune clé ni valeur perdue, idempotence, sauvegarde pre-v2, chaque code « Pseudo-1234 » reconnu.
 (Recette du 28/11/2026 sur la base locale : 103 membres, 103 codes valides, aucune perte.)
 
+Tests automatiques (clan fictif, aucun accès au serveur) : python tests/run.py
+Ils doivent afficher « TOUT EST BON ». Sinon : NE PAS déployer. Le dossier tests/ ne s'envoie pas sur le serveur.
+
 
 2. FICHIERS À ENVOYER PAR FTP, DANS CET ORDRE
 ---------------------------------------------
@@ -261,5 +264,7 @@ L'IA lit les captures et propose ; un officier valide toujours sur l'écran Capt
 2. Restaurer la base : copier data/backup/db-<date>-pre-v2.php en data/db.php.
    (Le nouveau code refuse une base plus récente que lui, et l'ancien code ignore les clés v2 ;
    restaurer la sauvegarde pre-v2 évite tout mélange.)
+   Mots de passe : depuis la 7.9.1 ils sont enregistrés dans un format que les versions d'avant ne lisent pas. Sans restaurer la base,
+   un retour à une version plus ancienne oblige à redonner un code aux membres qui ont choisi un mot de passe.
 3. Les réponses, absences, points et captures saisis après la migration sont alors perdus :
    garder une copie de data/db.php v2 avant de restaurer.
