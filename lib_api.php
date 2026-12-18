@@ -31,7 +31,7 @@ function er2_drop_leader(array &$d, string $id, ?string $only = null): void {
 }
 
 /** Vue complète des officiers (garde les PIN et login ; jamais d'URL de webhook, de hash ni de jeton).
- *  ID de connexion choisi : jamais son empreinte (lid), seulement lidOn = 1 et sa date (lidTs). */
+ *  Mot de passe personnel : jamais son empreinte (lid), seulement lidOn = 1 et sa date (lidTs). */
 function er2_admin_view(array $d, ?array $u = null): array {
     $members = [];
     foreach ($d['members'] as $m) {

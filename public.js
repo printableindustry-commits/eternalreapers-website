@@ -7,7 +7,7 @@
   const PEND='er2.e', WELCOME='er2.welcome';
   const TOK=/^[A-Za-z0-9_-]{22}$/;
   const FORMAT=/^.+-\d{4,6}$/;
-  const GENERIC='Code incorrect. Code d\'activation : Pseudo-1234, ou ton ID de connexion.';
+  const GENERIC='Pseudo ou mot de passe incorrect. Première fois : entre le code Pseudo-1234 donné par un officier.';
   const ss={
     get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},
     set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},

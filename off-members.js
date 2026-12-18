@@ -70,15 +70,15 @@ function offInvite(ctx,m){
     (chief?inviteDraftChef:inviteDraft)===null?(chief?'Message de chef de guerre copié, envoie-le en message privé':'Invitation copiée, envoie-la en message privé'):'Invitation copiée (version enregistrée, tes changements ne le sont pas)');
 }
 
-/* ---------- accès : code d'activation (pin) puis ID de connexion choisi par la personne (lidOn, jamais montré) ---------- */
-/** Confirmation avant de régénérer un code d'activation (l'ID choisi est effacé, toutes les sessions coupées). */
+/* ---------- accès : code d'activation (pin) puis Mot de passe choisi par la personne (lidOn, jamais montré) ---------- */
+/** Confirmation avant de régénérer un code d'activation (le mot de passe est effacé, toutes les sessions coupées). */
 function offConfirmNewCode(m){
-  return ui.confirm(`Régénérer un code d'activation pour ${m.n} ?\n${m.lidOn?'Son ID de connexion ne marchera plus. ':''}${m.pin?'L\'ancien code ne marchera plus. ':''}Tous ses appareils seront déconnectés : la personne devra choisir un nouvel ID.`,
+  return ui.confirm(`Régénérer un code d'activation pour ${m.n} ?\n${m.lidOn?'Son mot de passe ne marchera plus. ':''}${m.pin?'L\'ancien code ne marchera plus. ':''}Tous ses appareils seront déconnectés : la personne devra choisir un nouveau mot de passe.`,
     {title:'Régénérer un code d\'activation',ok:'Régénérer le code',danger:true});
 }
-const OFF_NEWCODE_MSG='Nouveau code d\'activation créé. Envoie-le au joueur : la personne devra choisir un nouvel ID.';
+const OFF_NEWCODE_MSG='Nouveau code d\'activation créé. Envoie-le au joueur : la personne devra choisir un nouveau mot de passe.';
 
-/* ---------- menu « Code actif » / « ID choisi » : copier, inviter, régénérer, ouvrir la fiche ---------- */
+/* ---------- menu « Code actif » / « Mot de passe choisi » : copier, inviter, régénérer, ouvrir la fiche ---------- */
 let offAccClose=null;
 function offAccessMenu(ctx,m,btn){
   if(offAccClose)offAccClose();
@@ -87,7 +87,7 @@ function offAccessMenu(ctx,m,btn){
   menu.innerHTML=(m.pin?`<div class="amh"><b>${esc(m.n)}</b><code>${esc(ctx.codeOf(m))}</code></div>
     <button type="button" role="menuitem" data-m="copy">Copier le code</button>
     <button type="button" role="menuitem" data-m="invite">Copier l'invitation</button>`
-    :`<div class="amh"><b>${esc(m.n)}</b><small>ID de connexion choisi${m.lidTs?' le '+esc(offDate(m.lidTs)):''}</small></div>`)+`
+    :`<div class="amh"><b>${esc(m.n)}</b><small>Mot de passe choisi${m.lidTs?' le '+esc(offDate(m.lidTs)):''}</small></div>`)+`
     <button type="button" role="menuitem" data-m="new" class="danger">Régénérer un code d'activation</button>
     <button type="button" role="menuitem" data-m="edit">Ouvrir la fiche</button>`;
   document.body.appendChild(menu);
@@ -146,11 +146,11 @@ function drawMembers(v,ctx){
     const desk=[...sub,m.tdg?'TDG '+m.tdg:'',since].filter(Boolean);
     const badge=offRoleBadge(ctx,m,true);
     const inline=OFF_RANK_LABEL[m.rank]||leads(m.id).length?offRoleBadge(ctx,m,false):'';
-    // Accès : « Code actif » (code d'activation pas encore remplacé), « ID choisi » (la personne a choisi son ID), sinon « Générer un code »
+    // Accès : « Code actif » (code d'activation pas encore remplacé), « Mot de passe choisi » (la personne a choisi le sien), sinon « Générer un code »
     const access=m.pin
       ?`<button type="button" class="acc-on" data-a="menu" aria-haspopup="menu" aria-expanded="false">Code actif</button><button type="button" class="l6-ib acc-inv" data-a="invite" title="Copier l'invitation" aria-label="Copier l'invitation de ${esc(m.n)}">✉</button>`
       :m.lidOn
-      ?`<button type="button" class="acc-on acc-lid" data-a="menu" aria-haspopup="menu" aria-expanded="false" title="${esc('ID de connexion choisi'+(m.lidTs?' le '+offDate(m.lidTs):''))}">ID choisi</button>`
+      ?`<button type="button" class="acc-on acc-lid" data-a="menu" aria-haspopup="menu" aria-expanded="false" title="${esc('Mot de passe choisi'+(m.lidTs?' le '+offDate(m.lidTs):''))}">Mdp choisi</button>`
       :`<button type="button" class="btn small acc-gen" data-a="gen"><span class="l-long">Générer un code</span><span class="l-short">Code</span></button>`;
     return `<div class="member" role="row" data-id="${esc(m.id)}">
       <div class="mc-n" role="cell"><span class="mn">${ER2.classIcon(m.c)}<button type="button" class="mname" data-a="open">${esc(m.n)}</button><span class="mbi">${inline}</span></span>
@@ -347,10 +347,10 @@ function openEdit(ctx,id,message){
     <div class="field"><span>♛ Chef de groupe</span><label><input type="checkbox" name="chief"${leads(id).length?' checked':''}> <span data-x="chiefTxt"></span></label>
       <p class="hint" data-x="chiefHint"></p></div>
     <div class="codebox">${m.pin
-      ?`<div><div class="muted">Code d'activation</div><code>${esc(codeOf(m))}</code><div class="hint">Valable jusqu'à ce que la personne choisisse son ID de connexion.</div></div>`
+      ?`<div><div class="muted">Code d'activation</div><code>${esc(codeOf(m))}</code><div class="hint">Valable jusqu'à ce que la personne choisisse son mot de passe.</div></div>`
       :m.lidOn
-      ?`<div><div class="muted">ID de connexion</div><div class="lid-on">Choisi${m.lidTs?' le '+esc(offDate(m.lidTs)):''}</div><div class="hint">Secret : les officiers ne le voient pas.</div></div>`
-      :`<div><div class="muted">Accès</div><div class="hint">Aucun code ni ID de connexion.</div></div>`}
+      ?`<div><div class="muted">Mot de passe</div><div class="lid-on">Choisi${m.lidTs?' le '+esc(offDate(m.lidTs)):''}</div><div class="hint">Secret : les officiers ne le voient pas.</div></div>`
+      :`<div><div class="muted">Accès</div><div class="hint">Aucun code ni mot de passe.</div></div>`}
       <div>${m.pin?`<button type="button" class="btn small" data-a="copy">Copier le code</button>
       <button type="button" class="btn small" data-a="invite">Copier l'invitation</button>`:''}
       <button type="button" class="btn small" data-a="newcode">${m.pin||m.lidOn?'Régénérer un code d\'activation':'Générer un code'}</button></div></div>
@@ -378,7 +378,7 @@ function openEdit(ctx,id,message){
     else if(a==='invite')offInvite(ctx,m);
     else if(a==='newcode'){
       if(!m.pin&&!m.lidOn)run('newCode',{id},'Code d\'activation créé. Envoie-le au joueur.');
-      else if(confirm(`Régénérer un code d'activation pour ${m.n} ?\n${m.lidOn?'Son ID de connexion ne marchera plus. ':''}${m.pin?'L\'ancien code ne marchera plus. ':''}Tous ses appareils seront déconnectés : la personne devra choisir un nouvel ID.`))run('newCode',{id},OFF_NEWCODE_MSG);
+      else if(confirm(`Régénérer un code d'activation pour ${m.n} ?\n${m.lidOn?'Son mot de passe ne marchera plus. ':''}${m.pin?'L\'ancien code ne marchera plus. ':''}Tous ses appareils seront déconnectés : la personne devra choisir un nouveau mot de passe.`))run('newCode',{id},OFF_NEWCODE_MSG);
     }
     else if(a==='remove'){
       if(!confirm(`Retirer ${m.n} du clan ?\nSon accès est coupé tout de suite, son historique est conservé.`))return;

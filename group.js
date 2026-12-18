@@ -338,7 +338,7 @@ function chefTeamView(root,opts){
       return `<section class="dteam${one?' d-one':''}" data-team="${esc(t)}" style="--n:${team.cols.length||1}"><h2>${esc(one?one.title:'Équipe '+t)}<small></small></h2><table>
         <thead><tr><th>Joueur</th><th>Réso (k)</th>${team.cols.map(c=>`<th>${chefColName(c)}<span>${chefCourt(c.date)}</span></th>`).join('')}</tr></thead>
         <tbody>${ms.map(r=>`<tr class="${r.lead?'leader':''}" data-id="${esc(r.id)}">
-          <td><span class="name">${esc(r.n)}${r.lead?' ♛':''}</span><span class="clsname">${CLASSES[r.c]||''}</span>${opts.aka?`<div class="t-aka" data-aka>${chefAkaCell(r,aka[r.id])}</div>`:''}${opts.aka&&!r.lead&&!r.ranked?`<button type="button" class="t-reset" data-reset title="Nouveau code d'accès si le joueur a oublié son ID">Réinitialiser l'accès</button>`:''}${one?`<div class="d-tags" data-tags>${tags(r)}</div>`:''}</td>
+          <td><span class="name">${esc(r.n)}${r.lead?' ♛':''}</span><span class="clsname">${CLASSES[r.c]||''}</span>${opts.aka?`<div class="t-aka" data-aka>${chefAkaCell(r,aka[r.id])}</div>`:''}${opts.aka&&!r.lead&&!r.ranked?`<button type="button" class="t-reset" data-reset title="Nouveau code d'accès si le joueur a oublié son mot de passe">Réinitialiser l'accès</button>`:''}${one?`<div class="d-tags" data-tags>${tags(r)}</div>`:''}</td>
           <td>${one&&!r.mine?`<span class="muted">${esc(r.r||'—')}</span>`:`<input data-r value="${esc(r.r)}" maxlength="12" inputmode="decimal" aria-label="Résonance ${esc(r.n)}">`}</td>
           ${team.cols.map((c,i)=>r.ro?`<td>${ui.badge((GRP_ANN[r.avail[i]]||GRP_ANN[''])[0],(GRP_ANN[r.avail[i]]||GRP_ANN[''])[2])}</td>`:`<td><select data-col="${i}" class="${esc(r.avail[i])}" aria-label="${chefColName(c)} ${chefCourt(c.date)} : ${esc(r.n)}">${CHEF_CHOICES.map(([v,l])=>`<option value="${v}"${v===r.avail[i]?' selected':''}${v===''?' title="Pas de réponse"':''}>${v===''&&matchMedia('(max-width:640px)').matches?'—':l}</option>`).join('')}</select></td>`).join('')}
         </tr>`).join('')||`<tr><td colspan="${2+team.cols.length}" class="muted">Aucun joueur</td></tr>`}</tbody></table></section>`}).join('')}</div>`;
@@ -354,16 +354,16 @@ function chefTeamView(root,opts){
       const n=v=>team.rows.filter(r=>r.avail[i]===v).length;
       return `<span>${c.k!=='g'?esc(c.label||'Veillée/Rite'):'GdO'} ${chefCourt(c.date)} : <b>${n('oui')}</b> oui · ${one?`${n('non')} non · ${n('pas_sur')} pas sûr · `:''}${n('')} sans réponse</span>`}).join('');
   }
-  // Réinitialiser l'accès d'un joueur de son équipe : nouveau code d'activation à lui transmettre (son ID choisi est effacé)
+  // Réinitialiser l'accès d'un joueur de son équipe : nouveau code d'activation à lui transmettre (son mot de passe est effacé)
   if(opts.aka)box.addEventListener('click',async e=>{
     const rb=e.target.closest('[data-reset]');if(!rb)return;
     const tr=rb.closest('tr[data-id]'), row=tr&&team.rows.find(r=>r.id===tr.dataset.id);if(!row)return;
-    if(!(await ui.confirm(`Réinitialiser l'accès de ${row.n} ?\nSon ID de connexion est effacé et ses appareils sont déconnectés. Tu lui transmets un nouveau code d'activation, avec lequel il choisira un nouvel ID.`,{ok:'Réinitialiser'})))return;
+    if(!(await ui.confirm(`Réinitialiser l'accès de ${row.n} ?\nSon mot de passe est effacé et ses appareils sont déconnectés. Tu lui transmets un nouveau code d'activation, avec lequel il en choisira un nouveau.`,{ok:'Réinitialiser'})))return;
     rb.disabled=true;
     try{
       const j=await api('resetMemberCode',{id:row.id});
       const page=new URL('./',location.href).href;
-      const msg=`Salut ${j.n} ! Voici ton nouvel accès Eternal Reapers\nClique : ${page}index.html#c=${encodeURIComponent(j.code)}\nOu connecte-toi sur ${page}connexion.html avec le code d'activation : ${j.code}\nÀ ta connexion, choisis ton ID de connexion : c'est lui qui te servira ensuite. Ce code est personnel, ne le partage pas.`;
+      const msg=`Salut ${j.n} ! Voici ton nouvel accès Eternal Reapers\nClique : ${page}index.html#c=${encodeURIComponent(j.code)}\nOu connecte-toi sur ${page}connexion.html avec le code d'activation : ${j.code}\nÀ ta connexion, choisis ton mot de passe : tu te connecteras ensuite avec ton pseudo et lui. Ce code est personnel, ne le partage pas.`;
       const v=await ui.sheet({title:'Nouveau code de '+j.n,
         html:`<p class="hint">Envoie-lui ce message en privé (le code n'est affiché qu'ici, une seule fois) :</p><pre class="t-resetmsg">${esc(msg)}</pre>`,
         actions:[{label:'Fermer',value:false},{label:'Copier le message',value:true,kind:'main'}]}).done;

@@ -74,7 +74,7 @@ function showHello(el,n,then){
   el.innerHTML=`<div class="card lid-hello" role="status"><h2>Bonjour ${esc(n||'')}</h2><p class="hint">Ouverture de ton espace…</p></div>`;
   setTimeout(then||(()=>location.reload()),n?900:0);
 }
-/** Formulaire de connexion existant : code d'activation ou ID de connexion (membre, chef), ou mot de passe commun (officiers). */
+/** Formulaire de connexion existant : pseudo et mot de passe (membre, chef), ou mot de passe commun (officiers). */
 function showLogin(message){
   // Une seule page de connexion pour tout le site (connexion.html) : elle route ensuite selon les droits (membre, chef, officiers)
   try{if(message)sessionStorage.setItem('er2.cxmsg',String(message).slice(0,200))}catch(e){}
@@ -238,9 +238,9 @@ function openMeMenu(){
       else if(me.user.role==='chef'||(me.leadsEvents||[]).length)items.push(['Chef de guerre','chef.html']);
     }
     m.insertAdjacentHTML('beforeend',items.map(([l,h])=>`<a href="${esc(h)}" role="menuitem">${esc(l)}</a>`).join(''));
-    // ID de connexion : le choisir (s'il manque) ou le changer ; la carte s'ouvre en haut de la page
+    // Mot de passe personnel : le choisir (s'il manque) ou le changer ; la carte s'ouvre en haut de la page
     if(!officer&&me.loginId){
-      m.insertAdjacentHTML('beforeend',`<button type="button" class="mi" data-x="lid" role="menuitem">${me.loginId.set?'Changer mon ID de connexion':'Choisir mon ID de connexion'}</button>`);
+      m.insertAdjacentHTML('beforeend',`<button type="button" class="mi" data-x="lid" role="menuitem">${me.loginId.set?'Changer mon mot de passe':'Choisir mon mot de passe'}</button>`);
       $('[data-x=lid]',m).onclick=()=>{ui.closeMenu();lidState.force=!!me.loginId.set;lidState.later=false;mountLidCard($('#view'),true)};
     }
     m.insertAdjacentHTML('beforeend','<button type="button" class="mi danger" id="logout" role="menuitem">Déconnexion</button>');
@@ -250,12 +250,12 @@ function openMeMenu(){
 ER2.openMeMenu=openMeMenu;
 
 /* =====================================================================
-   ID de connexion : carte « Choisis ton ID de connexion » en haut des pages membre et chef.
+   Mot de passe personnel : carte « Choisis ton mot de passe » en haut des pages membre et chef.
    Jamais bloquante : « Plus tard » la referme jusqu'au prochain chargement de la page.
    ===================================================================== */
 const lidState={later:false,force:false};
 const lidNorm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
-/** Monte (ou remonte) la carte au début de #view si la personne n'a pas encore d'ID, ou si elle a demandé à le changer. */
+/** Monte (ou remonte) la carte au début de #view si la personne n'a pas encore de mot de passe, ou si elle a demandé à le changer. */
 function mountLidCard(view,focus){
   const me=ER2.me;
   if(PAGE==='officiers'||!me||me.user.role==='admin'||!me.loginId||!view)return;
@@ -265,22 +265,24 @@ function mountLidCard(view,focus){
   const pseudo=(me.profile&&me.profile.n)||me.user.n||'';
   const c=document.createElement('section');
   c.className='card lid-card';c.setAttribute('aria-labelledby','lidT');
-  c.innerHTML=`<h2 class="lid-t" id="lidT">${change?'Changer ton ID de connexion':'Choisis ton ID de connexion'}</h2>
-    <p class="lid-sub">${change?'Ton nouvel ID remplace l\'ancien. Tes autres appareils seront déconnectés.'
-      :'Tu es entré avec un code d\'activation. Choisis ton propre ID : c\'est lui qui te servira à te reconnecter, et le code ne marchera plus.'}</p>
+  c.innerHTML=`<h2 class="lid-t" id="lidT">${change?'Changer ton mot de passe':'Choisis ton mot de passe'}</h2>
+    <p class="lid-sub">${change?'Ton nouveau mot de passe remplace l\'ancien. Tes autres appareils seront déconnectés.'
+      :'Tu es entré avec un code d\'activation. Choisis ton mot de passe : tu te reconnecteras avec ton pseudo et lui, et le code ne marchera plus.'}</p>
     <ul class="lid-rules">
       <li>8 à 40 caractères, dont au moins 8 lettres ou chiffres, avec au moins une lettre et un chiffre</li>
       <li>pas d'espace au début ni à la fin</li>
       <li>différent de ton pseudo${pseudo?' ('+esc(pseudo)+')':''} et sans le contenir</li>
+      <li>pas un mot trop courant (« diablo2026 », « azerty123 »…)</li>
       <li>secret : personne ne le voit, pas même les officiers. Note-le bien</li>
     </ul>
     <form class="lid-form" novalidate>
+      <input type="text" name="username" value="${esc(pseudo)}" autocomplete="username" readonly hidden>
       <div class="lid-fields">
-        <label class="field"><span>Ton ID de connexion</span><input name="id" maxlength="40" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-        <label class="field"><span>Confirme ton ID</span><input name="id2" maxlength="40" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <label class="field"><span>Ton mot de passe</span><input type="password" name="id" maxlength="40" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <label class="field"><span>Confirme ton mot de passe</span><input type="password" name="id2" maxlength="40" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
       </div>
       <div class="err" role="alert"></div>
-      <div class="lid-act"><button class="btn main" type="submit">Enregistrer mon ID</button><button class="btn" type="button" data-a="later">${change?'Annuler':'Plus tard'}</button></div>
+      <div class="lid-act"><button class="btn main" type="submit">Enregistrer mon mot de passe</button><button class="btn" type="button" data-a="later">${change?'Annuler':'Plus tard'}</button></div>
     </form>`;
   view.prepend(c);
   const f=$('form',c), err=$('.err',c), btn=$('button[type=submit]',c);
@@ -289,11 +291,11 @@ function mountLidCard(view,focus){
   f.addEventListener('submit',async e=>{
     e.preventDefault();
     const v=f.id.value, n=lidNorm(v), p=lidNorm(pseudo), len=[...v].length;
-    const bad=v!==v.trim()?'Pas d\'espace au début ni à la fin de l\'ID.'
-      :len<8||len>40?'L\'ID doit faire de 8 à 40 caractères.'
-      :n.length<8?'L\'ID doit contenir au moins 8 lettres ou chiffres.'
-      :!/\p{L}/u.test(n)||!/\p{N}/u.test(n)?'L\'ID doit contenir au moins une lettre et un chiffre.'
-      :p&&n.includes(p)?'L\'ID ne doit pas contenir ton pseudo.'
+    const bad=v!==v.trim()?'Pas d\'espace au début ni à la fin du mot de passe.'
+      :len<8||len>40?'Le mot de passe doit faire de 8 à 40 caractères.'
+      :n.length<8?'Le mot de passe doit contenir au moins 8 lettres ou chiffres.'
+      :!/\p{L}/u.test(n)||!/\p{N}/u.test(n)?'Le mot de passe doit contenir au moins une lettre et un chiffre.'
+      :p&&n.includes(p)?'Le mot de passe ne doit pas contenir ton pseudo.'
       :v!==f.id2.value?'Les deux saisies ne sont pas identiques.':'';
     if(bad){err.textContent=bad;return}
     btn.disabled=true;
@@ -301,7 +303,7 @@ function mountLidCard(view,focus){
       const j=await api('setLoginId',{id:v});
       me.loginId=(j&&j.loginId)||{set:true,since:''};
       lidState.force=false;
-      c.innerHTML=`<h2 class="lid-t">ID de connexion enregistré</h2><p class="lid-sub">À ta prochaine connexion, entre cet ID à la place du code. Tes autres appareils ont été déconnectés.</p>
+      c.innerHTML=`<h2 class="lid-t">Mot de passe enregistré</h2><p class="lid-sub">À ta prochaine connexion, entre ton pseudo${pseudo?' (<b>'+esc(pseudo)+'</b>)':''} et ce mot de passe. Tes autres appareils ont été déconnectés.</p>
         <div class="lid-act"><button class="btn" type="button" data-a="ok">Compris</button></div>`;
       $('[data-a=ok]',c).onclick=()=>c.remove();
       c.scrollIntoView({block:'nearest'});
@@ -388,7 +390,7 @@ ER2.render=async function(opts){
     root.insertAdjacentHTML('beforeend',`<div class="card err">${esc(e.message||'Erreur d\'affichage')}</div>`);
   }
   if(seq!==renderSeq)return;
-  // Pas encore d'ID de connexion choisi : carte en haut de la page (membre et chef)
+  // Pas encore de mot de passe choisi : carte en haut de la page (membre et chef)
   try{mountLidCard(view)}catch(e){console.warn(e)}
   ER2.renders=(ER2.renders||0)+1;
   document.dispatchEvent(new CustomEvent('er2:render',{detail:r}));

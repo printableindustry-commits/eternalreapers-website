@@ -397,3 +397,5 @@ dialog h2{margin:0 0 4px;font:700 20px var(--font-title);color:var(--cream)}
 .lid-hello h2{color:var(--cream);margin:0 0 4px}
 .lid-on{color:var(--ok);font-weight:700}
 .v-members .acc-on.acc-lid{color:var(--gold)}
+/* champ « pseudo » caché des formulaires de mot de passe : seulement pour le gestionnaire de mots de passe du navigateur */
+input[hidden]{display:none!important}

@@ -2,7 +2,7 @@
 defined('ER2') || exit;
 // Eternal Reapers V2 — journal d'activité : qui fait quoi (membre, chef de guerre, officier, root) sur les grandes fonctions du site.
 // Une ligne par action réussie, dans un fichier par mois (data/activity-AAAA-MM.php : garde PHP puis une ligne JSON par action).
-// Aucun secret : jamais de code, d'ID de connexion, de mot de passe ni de contenu libre ; seulement des repères (pseudo, événement, date, valeur).
+// Aucun secret : jamais de code, de mot de passe ni de contenu libre ; seulement des repères (pseudo, événement, date, valeur).
 // Durée de conservation réglable (Paramètres › Conservation des données). Lecture réservée aux officiers (actions/activity.php).
 
 const ER2_ACT_KEEP_CHOICES = [3, 6, 12, 24, 36];   // mois de conservation proposés (réglage actKeepMonths, 12 par défaut)
@@ -17,7 +17,7 @@ const ER2_ACT_CATS = [
 ];
 /** Action => [fonctionnalité, libellé]. Les actions absentes ne sont pas journalisées. */
 const ER2_ACT_MAP = [
-    'login' => ['connexion', 's\'est connecté'], 'loginPassword' => ['connexion', 'a ouvert l\'espace officiers'], 'setLoginId' => ['connexion', 'a choisi son ID de connexion'],
+    'login' => ['connexion', 's\'est connecté'], 'loginPassword' => ['connexion', 'a ouvert l\'espace officiers'], 'setLoginId' => ['connexion', 'a choisi son mot de passe'],
     'setAvail' => ['reponses', 'a répondu à un événement'], 'setMemberAvail' => ['reponses', 'a modifié la réponse d\'un joueur'], 'setEventChar' => ['reponses', 'a choisi le personnage joué'],
     'subTake' => ['reponses', 'a pris un remplacement'], 'subDrop' => ['reponses', 'a rendu un remplacement'],
     'addAbsence' => ['absences', 'a déclaré une absence'], 'removeAbsence' => ['absences', 'a retiré une absence'],

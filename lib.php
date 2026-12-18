@@ -160,20 +160,16 @@ function er2_norm($s) {
 
 /**
  * Nouveau code d'activation « Pseudo-1234 ». Il garde le pseudo du moment : un renommage ne le casse pas.
- * L'ID de connexion choisi est effacé : la personne en choisira un nouveau après sa connexion par ce code.
+ * Le mot de passe personnel est effacé : la personne en choisira un nouveau après sa connexion par ce code.
  */
 function er2_set_code(&$db, $id) {
     $m = $db['members'][$id];
-    $key = er2_lid_secret(false);                 // lecture seule (sans verrou) : jamais de création sous le verrou de db
     do {
         $pin = str_pad((string)random_int(0, 9999), 4, '0', STR_PAD_LEFT);
         $clash = false;
         $code = er2_norm($m['n']) . $pin;
-        $h = $key !== '' ? er2_lid_hash($code, $key) : '';
         foreach ($db['members'] as $o) {
             if ($o['id'] !== $id && ($o['pin'] ?? '') !== '' && er2_code_key($o) === $code) $clash = true;
-            // Un code ne doit jamais être égal à l'ID choisi d'un autre membre
-            if ($h !== '' && $o['id'] !== $id && is_string($o['lid'] ?? null) && hash_equals($o['lid'], $h)) $clash = true;
         }
     } while ($clash);
     $db['members'][$id]['pin'] = $pin;
@@ -181,10 +177,10 @@ function er2_set_code(&$db, $id) {
     unset($db['members'][$id]['lid'], $db['members'][$id]['lidTs']);
 }
 
-/* ---------- ID de connexion choisi (stocké seulement sous forme d'empreinte) ---------- */
+/* ---------- mot de passe personnel (champ « lid » : seulement son empreinte ; l'ancien ID de connexion en tient lieu) ---------- */
 
 /**
- * Clé serveur des empreintes d'ID de connexion, gardée dans data/secrets.php (jamais dans db.php, jamais renvoyée).
+ * Clé serveur des empreintes de mots de passe personnels, gardée dans data/secrets.php (jamais dans db.php, jamais renvoyée).
  * $create = true : la crée si besoin (à n'appeler que sans autre verrou tenu). Renvoie '' si absente et non créée.
  */
 function er2_lid_secret(bool $create = false): string {
@@ -195,38 +191,38 @@ function er2_lid_secret(bool $create = false): string {
         return $s['lidKey'];
     });
 }
-/** Empreinte d'un ID de connexion déjà normalisé (er2_norm). */
+/** Empreinte d'un mot de passe personnel déjà normalisé (er2_norm). */
 function er2_lid_hash(string $norm, string $key): string { return hash_hmac('sha256', $norm, $key); }
 
+/** Mots trop courants : refusés seuls ou entourés de chiffres (« diablo2026 », « 123azerty »). */
+const ER2_PW_COMMON = ['diablo', 'diabloimmortal', 'immortal', 'immortel', 'eternal', 'eternalreaper', 'eternalreapers', 'reaper', 'reapers', 'blizzard',
+    'password', 'passw0rd', 'motdepasse', 'motdepass', 'mdp', 'azerty', 'azertyuiop', 'qwerty', 'qwertyuiop', 'admin', 'administrateur', 'officier', 'membre',
+    'bonjour', 'salut', 'soleil', 'loulou', 'doudou', 'chouchou', 'coucou', 'jetaime', 'iloveyou', 'football', 'marseille', 'france', 'test', 'welcome',
+    'barbare', 'sorcier', 'moine', 'croise', 'necromancien', 'demonhunter', 'bloodknight', 'tempete', 'druide', 'demoniste', 'abc', 'abcd', 'abcdef', 'a', 'aa', 'aaa'];
+
 /**
- * Contrôle d'un ID de connexion proposé par le membre $id. Renvoie la forme normalisée, ou échoue (400) avec un message clair.
- * Règles : 8 à 40 caractères, pas d'espace au début ni à la fin, au moins 8 lettres ou chiffres ; différent du pseudo,
- * de l'ancien pseudo du code et des alias ; ne contient pas le pseudo entier ; ne ressemble pas à un code « Pseudo-1234 ».
- * L'unicité (comparaison d'empreintes) est vérifiée à part, avec la clé.
+ * Contrôle du mot de passe personnel proposé par le membre $id. Renvoie la forme normalisée, ou échoue (400) avec un message clair.
+ * Règles : 8 à 40 caractères, pas d'espace au début ni à la fin, au moins 8 lettres ou chiffres ; différent du pseudo et des alias ;
+ * ne contient pas le pseudo entier ; pas un mot trop courant. Deux membres peuvent avoir le même : rien n'est dit à ce sujet, car
+ * un refus apprendrait à l'un le mot de passe de l'autre. La connexion se fait avec le pseudo, les comptes ne se mélangent pas.
  */
 function er2_lid_check(array $db, string $id, $raw): string {
-    if (!is_string($raw)) er2_fail(400, 'ID de connexion invalide.');
-    if (preg_match('/[\x00-\x1f\x7f]/u', $raw) || !mb_check_encoding($raw, 'UTF-8')) er2_fail(400, 'L\'ID contient un caractère non permis.');
-    if ($raw !== trim($raw)) er2_fail(400, 'Pas d\'espace au début ni à la fin de l\'ID.');
+    if (!is_string($raw)) er2_fail(400, 'Mot de passe invalide.');
+    if (preg_match('/[\x00-\x1f\x7f]/u', $raw) || !mb_check_encoding($raw, 'UTF-8')) er2_fail(400, 'Le mot de passe contient un caractère non permis.');
+    if ($raw !== trim($raw)) er2_fail(400, 'Pas d\'espace au début ni à la fin du mot de passe.');
     $len = mb_strlen($raw);
-    if ($len < 8 || $len > 40) er2_fail(400, 'L\'ID doit faire de 8 à 40 caractères.');
+    if ($len < 8 || $len > 40) er2_fail(400, 'Le mot de passe doit faire de 8 à 40 caractères.');
     $n = er2_norm($raw);
-    if (mb_strlen($n) < 8) er2_fail(400, 'L\'ID doit contenir au moins 8 lettres ou chiffres.');
-    if (!preg_match('/\p{L}/u', $n) || !preg_match('/\p{N}/u', $n)) er2_fail(400, 'L\'ID doit contenir au moins une lettre et un chiffre.');
+    if (mb_strlen($n) < 8) er2_fail(400, 'Le mot de passe doit contenir au moins 8 lettres ou chiffres.');
+    if (!preg_match('/\p{L}/u', $n) || !preg_match('/\p{N}/u', $n)) er2_fail(400, 'Le mot de passe doit contenir au moins une lettre et un chiffre.');
     $m = $db['members'][$id];
     $names = [er2_norm($m['n'] ?? ''), er2_norm($m['login'] ?? '')];
     foreach (er2_map($m['aka'] ?? null) as $a) if (is_string($a)) $names[] = er2_norm($a);
-    foreach (array_filter($names) as $x) if ($n === $x) er2_fail(400, 'L\'ID doit être différent de ton pseudo et de tes pseudos en jeu.');
+    foreach (array_filter($names) as $x) if ($n === $x) er2_fail(400, 'Le mot de passe doit être différent de ton pseudo et de tes pseudos en jeu.');
     $self = er2_norm($m['n'] ?? '');
-    if ($self !== '' && mb_strpos($n, $self) !== false) er2_fail(400, 'L\'ID ne doit pas contenir ton pseudo.');
-    // Pas de forme « pseudo + 4 ou 6 chiffres » d'un membre : elle se confondrait avec un code d'activation
-    foreach ($db['members'] as $o) {
-        foreach ([er2_norm($o['n'] ?? ''), er2_norm($o['login'] ?? '')] as $k) {
-            if ($k !== '' && strpos($n, $k) === 0 && preg_match('/^(\d{4}|\d{6})$/', substr($n, strlen($k)))) {
-                er2_fail(400, 'Cet ID ressemble à un code d\'activation : choisis-en un autre.');
-            }
-        }
-    }
+    if ($self !== '' && mb_strpos($n, $self) !== false) er2_fail(400, 'Le mot de passe ne doit pas contenir ton pseudo.');
+    $core = preg_replace('/^\p{N}+|\p{N}+$/u', '', $n);
+    if (in_array($core, ER2_PW_COMMON, true) || count(array_unique(mb_str_split($n))) < 4) er2_fail(400, 'Ce mot de passe est trop facile à deviner : choisis-en un autre.');
     return $n;
 }
 /** Forme comparable du code d'un membre. */
@@ -412,12 +408,12 @@ function er2_session_destroy() {
 
 /**
  * Déconnecte une personne de tous ses appareils (nouveau code, départ, changement de rôle).
- * $keep : empreinte d'une session à garder (celle de la requête en cours, après le choix d'un ID de connexion).
+ * $keep : empreinte d'une session à garder (celle de la requête en cours, après le choix d'un mot de passe).
  */
 function er2_revoke($uid, ?string $keep = null) {
     er2_update('auth', function (&$a) use ($uid, $keep) {
         foreach ($a['sessions'] ?? [] as $h => $s) if ($s['uid'] === $uid && $h !== $keep) unset($a['sessions'][$h]);
-        unset($a['fails']["u:$uid"]);
+        foreach (array_keys($a['fails'] ?? []) as $k) if ($k === "u:$uid" || $k === "o:$uid" || strpos((string)$k, "u:$uid@") === 0) unset($a['fails'][$k]);
     });
 }
 /** Empreinte de la session de la requête dans un espace (clé de auth.sessions), ou null. */
@@ -448,7 +444,10 @@ function er2_attempt($limits, callable $check, $blockedMsg, $badMsg, array $opt 
             if (($short && er2_recent($a, $k, 900) >= $short) || ($day && er2_recent($a, $k, 86400) >= $day)) return 'blocked';
         }
         $match = $check();
-        if ($match !== null) { unset($a['fails']["u:$match"]); return 'ok'; }
+        if ($match !== null) {
+            foreach ($limits as $k => $_) if ($k === "u:$match" || strpos($k, "u:$match@") === 0) unset($a['fails'][$k]);
+            return 'ok';
+        }
         foreach ($limits as $k => $_) $a['fails'][$k][] = $now;
         return 'bad';
     });
@@ -470,54 +469,82 @@ function er2_rev(): string {
 }
 function er2_ip() { return $_SERVER['REMOTE_ADDR'] ?? '?'; }
 
+/** Compte visé par un pseudo saisi : pseudo actuel, sinon pseudo du code (avant un renommage), sinon pseudo en jeu. null si aucun ou ambigu. */
+function er2_login_target(array $db, $pseudo): ?string {
+    $n = is_string($pseudo) && mb_strlen($pseudo) <= 60 ? er2_norm(trim($pseudo)) : '';
+    if ($n === '') return null;
+    $by = [[], [], []];
+    foreach ($db['members'] as $m) {
+        if (empty($m['a'])) continue;
+        if (er2_norm($m['n']) === $n) $by[0][] = (string)$m['id'];
+        if (er2_norm($m['login'] ?? '') === $n) $by[1][] = (string)$m['id'];
+        foreach (er2_map($m['aka'] ?? null) as $a) if (is_string($a) && er2_norm($a) === $n) { $by[2][] = (string)$m['id']; break; }
+    }
+    foreach ($by as $l) if ($l) return count($l) === 1 ? $l[0] : null;
+    return null;
+}
+
 /**
- * Membres et chefs de guerre : code d'activation « Pseudo-1234 » (tant que pin n'est pas vide) ou ID de connexion choisi
- * (empreinte égale à lid). Limites : 20 essais ratés par adresse en 15 minutes ; 5 par compte visé par un code ;
- * 5 par empreinte d'ID saisie. Renvoie ['id' => membre connecté, 'via' => 'code' | 'id'].
+ * Membres et chefs de guerre : pseudo + mot de passe personnel (empreinte égale à lid), ou code d'activation « Pseudo-1234 » tant
+ * que pin n'est pas vide (avec ou sans pseudo : il le contient). Un mot de passe seul n'ouvre jamais un compte de membre.
+ * Limites : 20 essais ratés par adresse en 15 minutes ; par compte visé, 5 (code à 4 chiffres) ou 5 par adresse et 20 en tout
+ * (mot de passe : un tiers ne peut pas bloquer facilement un joueur). Renvoie ['id' => membre connecté, 'via' => 'code' | 'id'].
  */
-function er2_login($code) {
-    $code = trim((string)$code);
-    if ($code === '' || mb_strlen($code) > 80) er2_fail(401, 'code incorrect');
+function er2_login($code, $pseudo = '') {
+    $msg = 'Pseudo ou mot de passe incorrect. Première fois : entre le code Pseudo-1234 donné par un officier.';
+    $code = is_string($code) ? trim($code) : '';
+    if ($code === '' || mb_strlen($code) > 80) er2_fail(401, $msg);
     $in = er2_norm($code);
-    if ($in === '') er2_fail(401, 'code incorrect');
+    if ($in === '') er2_fail(401, $msg);
     $db = er2_db();
-    $key = er2_lid_secret(false);                 // absente tant qu'aucun ID n'a été choisi
+    $key = er2_lid_secret(false);                 // absente tant qu'aucun mot de passe n'a été choisi
     $h = $key !== '' ? er2_lid_hash($in, $key) : '';
-    $limits = ['ip:' . er2_ip() => [20, 100]];   // 20 échecs / 15 min et 100 / jour par adresse
-    foreach ($db['members'] as $m) { // comptes visés par la saisie
+    $ip = er2_ip();
+    $limits = ["ip:$ip" => [20, 100]];            // 20 échecs / 15 min et 100 / jour par adresse
+    foreach ($db['members'] as $m) {              // comptes visés par un code complet
         if (empty($m['a']) || $m['pin'] === '') continue;
         $k = er2_norm($m['login'] ?? $m['n']);
         if ($k !== '' && strpos($in, $k) === 0 && preg_match('/^(\d{4}|\d{6})$/', substr($in, strlen($k)))) $limits["u:{$m['id']}"] = [5, 15];
     }
-    if ($h !== '') $limits['lid:' . substr($h, 0, 16)] = [5, 15];
+    $to = er2_login_target($db, $pseudo);
+    if ($to !== null) {
+        if (($db['members'][$to]['pin'] ?? '') !== '') $limits["u:$to"] = [5, 15];
+        else $limits += ["u:$to" => [20, 60], "u:$to@$ip" => [5, 20]];
+    } elseif (is_string($pseudo) && trim($pseudo) !== '') {
+        // Pseudo inconnu : même blocage, pour ne pas révéler quels pseudos existent
+        $limits['n:' . substr(hash('sha256', er2_norm(mb_substr($pseudo, 0, 60))), 0, 16) . "@$ip"] = [5, 20];
+    }
     $via = '';
-    $id = er2_attempt($limits, function () use ($db, $in, $h, $code, &$via) {
+    $id = er2_attempt($limits, function () use ($db, $in, $h, $code, $to, &$via) {
+        // D'abord le compte du pseudo : son mot de passe, ou les chiffres de son code
+        if ($to !== null) {
+            $m = $db['members'][$to];
+            if ($h !== '' && is_string($m['lid'] ?? null) && $m['lid'] !== '' && hash_equals($m['lid'], $h)) { $via = 'id'; return $to; }
+            if (($m['pin'] ?? '') !== '' && hash_equals((string)$m['pin'], $in)) { $via = 'code'; return $to; }
+        }
         foreach ($db['members'] as $m) {
             if (!empty($m['a']) && $m['pin'] !== '' && hash_equals(er2_code_key($m), $in)) { $via = 'code'; return $m['id']; }
-        }
-        if ($h !== '') foreach ($db['members'] as $m) {
-            if (!empty($m['a']) && is_string($m['lid'] ?? null) && $m['lid'] !== '' && hash_equals($m['lid'], $h)) { $via = 'id'; return $m['id']; }
         }
         $sys = er2_sys_verify($code);
         if ($sys !== null) { $via = 'sys'; return $sys; }
         return null;
-    }, 'Trop d\'essais ratés. Réessaie dans 15 minutes ou demande un nouveau code à un officier.',
-       'Code ou ID incorrect. Code d\'activation : Pseudo-1234, ou ton ID de connexion.');
+    }, 'Trop d\'essais ratés. Réessaie dans 15 minutes ou demande un nouveau code à un officier.', $msg);
     return ['id' => $id, 'via' => $via];
 }
 
-const ER2_GATE_MSG = 'Accès refusé. Entre ton ID de connexion personnel (ton compte doit avoir un rang d\'officier).';
+const ER2_GATE_MSG = 'Accès refusé. Entre ton pseudo et ton mot de passe personnel (ton compte doit avoir un rang d\'officier).';
 
-/** Membre actif qui a un rang et dont l'ID de connexion choisi est la saisie, sinon null (jamais le code à 4 chiffres). */
-function er2_officer_member($password): ?string {
+/** Membre actif qui a un rang, désigné par son pseudo (ou déjà connecté sur cet appareil), dont c'est le mot de passe personnel ; sinon null.
+ *  Jamais le code à 4 chiffres. */
+function er2_officer_member($password, $pseudo = ''): ?string {
     $key = er2_lid_secret(false);
     $n = is_string($password) ? er2_norm(trim($password)) : '';
     if ($key === '' || $n === '') return null;
-    $h = er2_lid_hash($n, $key);
-    foreach (er2_db()['members'] as $m) {
-        if (!empty($m['a']) && er2_rank_level($m['rank'] ?? '') > 0 && ($m['lid'] ?? '') !== '' && hash_equals((string)$m['lid'], $h)) return (string)$m['id'];
-    }
-    return null;
+    $db = er2_db();
+    $id = is_string($pseudo) && trim($pseudo) !== '' ? er2_login_target($db, $pseudo) : er2_session_uid('membre', false);
+    $m = $id !== null ? ($db['members'][$id] ?? null) : null;
+    return $m && !empty($m['a']) && er2_rank_level($m['rank'] ?? '') > 0 && ($m['lid'] ?? '') !== ''
+        && hash_equals((string)$m['lid'], er2_lid_hash($n, $key)) ? (string)$m['id'] : null;
 }
 
 /**
@@ -527,28 +554,31 @@ function er2_officer_member($password): ?string {
  * sans plafond global, qu'un inconnu pourrait épuiser) ; un échec répond comme la porte fermée (403). Que le mot de passe root existe ou non, les réponses
  * et le nombre de vérifications bcrypt sont les mêmes. Renvoie true si la session ouverte est root.
  */
-function er2_login_password($password, bool $gate = true): bool {
+function er2_login_password($password, bool $gate = true, $pseudo = ''): bool {
     if (!is_string($password) || $password === '' || strlen($password) > 200) {
         $gate ? er2_fail(401, 'Mot de passe incorrect.') : er2_fail(403, ER2_GATE_MSG);
     }
     $ip = er2_ip();
     $root = false; $mark = '';
-    // Un officier entre aussi avec son propre ID : sa session membre est ouverte sur l'appareil (c'est elle que la porte
+    // Un officier entre aussi avec son pseudo et son propre mot de passe : sa session membre est ouverte sur l'appareil (c'est elle que la porte
     // vérifie à chaque requête : retirer son rang ou régénérer son code coupe l'accès), puis l'espace officiers
-    $who = er2_officer_member($password);
+    $who = er2_officer_member($password, $pseudo);
+    // Compte visé : mêmes essais limités que sur la page de connexion, quelle que soit l'adresse
+    $aim = er2_login_target(er2_db(), $pseudo) ?? er2_session_uid('membre', false);
+    $more = is_string($aim) && !er2_is_sys($aim) ? ["o:$aim" => [20, 60]] : [];
     $create = function ($uid) use (&$root, &$mark, $who) {
         if ($who !== null && !$root) er2_session_create($who);
         er2_session_create($uid, $root, $mark);
     };
     $blocked = 'Trop d\'essais ratés. Réessaie dans 15 minutes.';
     if ($gate) {
-        er2_attempt(["pwip:$ip" => [5, 20], 'pw' => [0, 200]], function () use ($password, &$root, &$mark, $who) {
+        er2_attempt(["pwip:$ip" => [5, 20], 'pw' => [0, 200]] + $more, function () use ($password, &$root, &$mark, $who) {
             if (er2_root_verify($password, $mark)) { $root = true; return 'admin'; }
             if ($who !== null) return 'admin';
             return password_verify($password, er2_config()['password_hash']) ? 'admin' : null;
         }, $blocked, 'Mot de passe incorrect.', ['create' => $create]);
     } else {
-        er2_attempt(["rootip:$ip" => [5, 20]], function () use ($password, &$root, &$mark, $who) {
+        er2_attempt(["rootip:$ip" => [5, 20]] + $more, function () use ($password, &$root, &$mark, $who) {
             if (er2_root_verify($password, $mark)) { $root = true; return 'admin'; }
             return $who !== null ? 'admin' : null;
         }, $blocked, ER2_GATE_MSG, ['create' => $create, 'badCode' => 403]);
@@ -630,7 +660,7 @@ function er2_sys_user(array $db, string $uid): array {
 
 /**
  * Porte de l'espace officiers : en plus du mot de passe commun, seule une personne qui a un RANG (officier, chef adjoint,
- * chef de clan) et qui est connectée avec son propre code ou ID dans le même navigateur peut entrer et rester connectée.
+ * chef de clan) et qui est connectée avec son propre code ou mot de passe dans le même navigateur peut entrer et rester connectée.
  * Démarrage : tant qu'aucun membre actif n'a de rang, le mot de passe seul suffit (pour pouvoir attribuer les rangs).
  * Banc de test (er2_test_mode) : porte ouverte, sauf en-tête X-ER2-Gate-Test: 1 (tests de la porte).
  */

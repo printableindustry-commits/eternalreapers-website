@@ -114,10 +114,10 @@ return [
         return ['ok' => true, 'id' => $m['id'], 'aka' => $aka];
     }],
 
-    // Le chef de guerre réinitialise l'accès d'un joueur de SON équipe (ID oublié, compte à refaire) : nouveau code d'activation
-    // (Pseudo-1234), ID choisi effacé, appareils déconnectés ; le joueur choisira un nouvel ID. Le code n'est renvoyé qu'au chef,
+    // Le chef de guerre réinitialise l'accès d'un joueur de SON équipe (mot de passe oublié, compte à refaire) : nouveau code d'activation
+    // (Pseudo-1234), mot de passe effacé, appareils déconnectés ; le joueur en choisira un nouveau. Le code n'est renvoyé qu'au chef,
     // une seule fois. Refusé pour un membre qui a un rang, pour un autre chef de guerre et pour soi-même : sinon un chef pourrait
-    // prendre la place d'un officier (le code ouvre le compte membre, qui ouvre ensuite l'espace officiers avec son ID).
+    // prendre la place d'un officier (le code ouvre le compte membre, qui ouvre ensuite l'espace officiers avec son mot de passe).
     'resetMemberCode' => ['role' => 'chief', 'write' => true, 'fn' => function (&$d, ER2Ctx $ctx) {
         if (er2_is_officer($ctx->u)) er2_fail(403, 'Les officiers génèrent les codes depuis Membres et groupes.');
         $m = $ctx->inScope($ctx->in['id'] ?? null);

@@ -20,11 +20,14 @@
     return j;
   }
   const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
+  /** Dernier pseudo connecté sur cet appareil, proposé à la connexion suivante (jamais le mot de passe). */
+  const last={get:()=>{try{return localStorage.getItem('er2.pseudo')||''}catch(e){return ''}},set:v=>{try{localStorage.setItem('er2.pseudo',v)}catch(e){}}};
   const go=(page,hash)=>{location.replace(page+(hash||''))};
 
   /** Droits d'un compte membre connecté : { n, officer (rang), chief (chef de guerre), officerSession }. */
   const rights=me=>({
     n:(me.profile&&me.profile.n)||(me.user&&me.user.n)||'',
+    id:me.sys?'':(me.user&&me.user.id)||'',
     officer:!!(me.profile&&me.profile.rank),
     chief:!!(me.user&&me.user.role==='chef')||!!(me.leadsEvents&&me.leadsEvents.length),
     officerSession:!!me.officerSession,
@@ -57,67 +60,73 @@
   function showForm(message,logged){
     card(`<p class="eyebrow">${(location.hostname.startsWith('dev.')?'DEV · ':'')+(TO==='officiers'?'Espace officiers':TO==='chef'?'Espace chef de guerre':'Eternal Reapers')}</p>
       <h1 class="cx-h">Connexion</h1>
-      ${logged?`<p class="hint cx-logged" data-x="logged">Tu es connecté en tant que <b>${esc(logged.n)}</b>. ${TO!=='officiers'?'':logged.officer?'Pour ouvrir l\'espace officiers, entre ton mot de passe personnel ci-dessous.':'Ton compte n\'a pas de rang d\'officier : l\'espace officiers ne lui est pas ouvert.'}</p>`:''}
+      ${logged?`<p class="hint cx-logged" data-x="logged">Tu es connecté en tant que <b>${esc(logged.n)}</b>. ${TO!=='officiers'?'':logged.officer?'Pour ouvrir l\'espace officiers, entre ton mot de passe ci-dessous.':'Ton compte n\'a pas de rang d\'officier : l\'espace officiers ne lui est pas ouvert.'}</p>`:''}
       <form id="login" novalidate>
-        <label for="code">Ton mot de passe personnel pour accéder à la page</label>
+        <label for="pseudo">Ton pseudo</label>
+        <input id="pseudo" name="username" maxlength="40" value="${esc((logged&&logged.id&&logged.n)||last.get())}" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next">
+        <label for="code">Ton mot de passe</label>
         ${secret('code','name="code" aria-describedby="cxHelp" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"')}
         <div class="err" id="loginErr" role="alert">${esc(message||'')}</div>
         <button class="btn main" type="submit">Entrer</button>
       </form>
-      <p class="hint" id="cxHelp">Première fois ? Entre le code donné par un officier (Pseudo-1234). Ensuite tu choisiras ton mot de passe personnel.${TO==='officiers'?' Officiers : le mot de passe commun de l\'espace marche aussi.':''}</p>
+      <p class="hint" id="cxHelp">Première fois ? Entre ton pseudo et le code donné par un officier (Pseudo-1234). Ensuite tu choisiras ton mot de passe. Tu avais un ID de connexion ? C'est maintenant ton mot de passe.${TO==='officiers'?' Officiers : le mot de passe commun de l\'espace marche aussi.':''}</p>
       ${logged?'<div class="cx-go" data-x="go"></div>':''}`);
-    const f=$('#login'),input=$('#code'),err=$('#loginErr'),btn=$('button[type=submit]',f);
+    const f=$('#login'),input=$('#code'),who=$('#pseudo'),err=$('#loginErr'),btn=$('button[type=submit]',f);
     let busy=false;
     f.addEventListener('submit',async e=>{
       e.preventDefault();if(busy)return;
       const v=input.value.trim();err.textContent='';
-      if(!v){err.textContent='Entre ton mot de passe personnel (ou ton code d\'activation).';input.focus();return}
+      if(!v){err.textContent='Entre ton mot de passe (ou ton code d\'activation).';input.focus();return}
       busy=true;btn.disabled=true;btn.textContent='Vérification…';
-      try{await attempt(v)}
-      catch(x){err.textContent=x.message;busy=false;btn.disabled=false;btn.textContent='Entrer';input.focus();input.select()}
+      try{await attempt(v,who.value.trim(),logged)}
+      catch(x){const no=!who.value.trim()&&x.status!==429&&x.status!==0;
+        err.textContent=no?'Entre aussi ton pseudo : il faut les deux pour te connecter.':x.message;busy=false;btn.disabled=false;btn.textContent='Entrer';if(no)who.focus();else{input.focus();input.select()}}
     });
     if(logged&&$('[data-x=go]')){
       const links=[['Espace membre',PAGES.membre+'#/evenements',true],['Chef de guerre',PAGES.chef,logged.chief],['Officiers',PAGES.officiers,logged.officerSession]].filter(x=>x[2]);
       $('[data-x=go]').innerHTML=links.map(([l,h])=>`<a class="btn small" href="${esc(h)}">${esc(l)}</a>`).join('');
     }
-    if(matchMedia('(min-width:760px)').matches)input.focus({preventScroll:true});
+    if(matchMedia('(min-width:760px)').matches)(who.value?input:who).focus({preventScroll:true});
   }
 
-  /** Essaie un code d'activation / un ID (compte membre), puis le mot de passe des officiers ou le mot de passe root. */
-  async function attempt(v){
+  /**
+   * Essaie le compte membre (pseudo + mot de passe, ou code d'activation), puis le mot de passe commun des officiers ou le mot de
+   * passe root. Espace officiers demandé par une personne déjà connectée : l'ordre inverse, pour ne pas compter d'essai raté sur son compte.
+   */
+  async function attempt(v,n,logged){
+    const officers=()=>api('loginPassword',{password:v,n},'officiers').then(()=>true,e=>{if(e.status===429||e.status===0)throw e;return false});
+    const open=()=>hello('',()=>go(PAGES.officiers,BACK&&TO==='officiers'?BACK:''));
+    const first=TO==='officiers'&&!!logged&&logged.officer&&(!n||n===logged.n);
+    if(first&&await officers())return open();
     let j=null;
-    try{j=await api('login',{code:v},'membre')}
+    try{j=await api('login',{n,code:v},'membre')}
     catch(e){
-      if(e.status===429)throw e;
-      // Pas un compte membre : mot de passe des officiers (ou root)
-      try{await api('loginPassword',{password:v},'officiers')}
-      catch(e2){
-        if(e2.status===429)throw e2;
-        throw new Error('Code ou mot de passe incorrect. Code d\'activation : Pseudo-1234.');
-      }
-      return hello('',()=>go(PAGES.officiers,BACK&&TO==='officiers'?BACK:''));
+      if(e.status===429||e.status===0)throw e;
+      if(!first&&await officers())return open();
+      throw e;
     }
     const me=await api('me',{},'membre');
     const R=rights(me);
     ss.set('er2.welcome',String(j.n||R.n||'').slice(0,40));
+    if(!R.sys)last.set(String(j.n||R.n||'').slice(0,40));
     let secret=j.via==='id'?v:null;
     if(j.needId){
-      // Première connexion (code d'activation) : on propose de choisir son ID ; « Plus tard » laisse entrer sans
+      // Première connexion (code d'activation) : on propose de choisir son mot de passe ; « Plus tard » laisse entrer sans
       secret=await chooseId(R,j.n||R.n)||secret;
     }
     await finish(R,secret);
   }
 
-  /** Ouvre l'espace officiers avec l'ID personnel si la personne a un rang, puis redirige. */
+  /** Ouvre l'espace officiers avec le mot de passe personnel si la personne a un rang, puis redirige. */
   async function finish(R,secret){
     let officerOk=R.officerSession;
     if(R.officer&&!officerOk&&secret){
-      try{await api('loginPassword',{password:secret},'officiers');officerOk=true}catch(e){officerOk=false}
+      try{await api('loginPassword',{password:secret,n:R.n},'officiers');officerOk=true}catch(e){officerOk=false}
     }
     const d=dest(R,officerOk);
     // Page officiers demandée mais pas ouverte : on le dit au lieu de renvoyer en silence ailleurs
     if(TO==='officiers'&&(!officerOk||R.sys)){
-      ss.set('er2.cxmsg',R.officer?'Pour ouvrir l\'espace officiers, entre ton mot de passe personnel (celui choisi sur ton espace membre).':'Ton compte n\'a pas de rang d\'officier : tu as été envoyé vers ton espace.');
+      ss.set('er2.cxmsg',R.officer?'Pour ouvrir l\'espace officiers, entre ton pseudo et ton mot de passe personnel.':'Ton compte n\'a pas de rang d\'officier : tu as été envoyé vers ton espace.');
     }
     hello(R.n,()=>go(d.page,d.hash));
   }
@@ -125,13 +134,14 @@
   /* ---------- choix du mot de passe personnel (proposé à la première connexion) ---------- */
   function chooseId(R,pseudo){
     return new Promise(resolve=>{
-      const lead=R.officer?'Choisis ton mot de passe personnel : c\'est lui qui t\'ouvrira ensuite l\'espace officiers.':'Choisis ton mot de passe personnel : c\'est lui qui te servira à te reconnecter, et le code d\'activation ne marchera plus.';
+      const lead=R.officer?'Tu te reconnecteras avec ton pseudo et ce mot de passe : il t\'ouvrira aussi l\'espace officiers.':'Tu te reconnecteras avec ton pseudo et ce mot de passe ; le code d\'activation ne marchera plus.';
       card(`<p class="eyebrow">Bonjour ${esc(pseudo)}</p><h1 class="cx-h">Choisis ton mot de passe personnel</h1>
         <p class="lid-sub">${esc(lead)}</p>
-        <ul class="lid-rules"><li>8 à 40 caractères, avec au moins une lettre et un chiffre</li><li>pas d'espace au début ni à la fin</li><li>différent de ton pseudo (${esc(pseudo)}) et sans le contenir</li><li>secret : personne ne le voit, pas même les officiers. Note-le bien.</li></ul>
+        <ul class="lid-rules"><li>8 à 40 caractères, avec au moins une lettre et un chiffre</li><li>pas d'espace au début ni à la fin</li><li>différent de ton pseudo (${esc(pseudo)}) et sans le contenir</li><li>pas un mot trop courant (« diablo2026 », « azerty123 »…)</li><li>secret : personne ne le voit, pas même les officiers. Note-le bien.</li></ul>
         <form id="lid" novalidate>
-          <label for="id1">Ton mot de passe personnel pour accéder à la page</label>${secret('id1','autocomplete="new-password" autocapitalize="off" spellcheck="false"')}
-          <label for="id2">Confirme ton mot de passe personnel</label>${secret('id2','autocomplete="new-password" autocapitalize="off" spellcheck="false"')}
+          <input type="text" name="username" value="${esc(pseudo)}" autocomplete="username" readonly hidden>
+          <label for="id1">Ton mot de passe</label>${secret('id1','autocomplete="new-password" autocapitalize="off" spellcheck="false"')}
+          <label for="id2">Confirme ton mot de passe</label>${secret('id2','autocomplete="new-password" autocapitalize="off" spellcheck="false"')}
           <div class="err" id="lidErr" role="alert"></div>
           <div class="cx-acts"><button class="btn main" type="submit">Enregistrer mon mot de passe</button><button class="btn" type="button" data-x="later">Plus tard</button></div>
         </form>`);
@@ -170,7 +180,7 @@
     showForm(note||'',logged);
     if(code){
       const input=$('#code');input.value=code;
-      try{await attempt(code)}catch(x){$('#loginErr').textContent=x.message;const b=$('button[type=submit]');if(b){b.disabled=false;b.textContent='Entrer'}}
+      try{await attempt(code,'',null)}catch(x){$('#loginErr').textContent=x.message;const b=$('button[type=submit]');if(b){b.disabled=false;b.textContent='Entrer'}}
     }
   })();
 })();

@@ -122,24 +122,24 @@ function er2_core_manual(array &$d, string $id, string $date, string $k): void {
 return [
 
     /* ---------- connexion ---------- */
-    // Code d'activation « Pseudo-1234 » ou ID de connexion choisi (un seul champ)
+    // {n: pseudo, code: mot de passe personnel ou code d'activation}. Le code complet « Pseudo-1234 » marche aussi sans pseudo.
     'login' => ['role' => 'public', 'nodb' => true, 'fn' => function ($db, ER2Ctx $ctx) {
-        $r = er2_login($ctx->in['code'] ?? '');
-        // Pseudo du compte connecté (après succès seulement) ; needId : pas encore d'ID de connexion choisi
+        $r = er2_login($ctx->in['code'] ?? '', $ctx->in['n'] ?? '');
+        // Pseudo du compte connecté (après succès seulement) ; needId : pas encore de mot de passe personnel
         if (er2_is_sys($r['id'])) return ['ok' => true, 'n' => ER2_SYS[$r['id']]['n'], 'via' => 'sys', 'needId' => false];
         $m = er2_db()['members'][$r['id']] ?? [];
         er2_activity_log(er2_leads(er2_db(), $r['id']) ? 'chef' : 'membre', (string)($m['n'] ?? ''), 'login', [], null, (string)$r['id']);
         return ['ok' => true, 'n' => (string)($m['n'] ?? ''), 'via' => $r['via'], 'needId' => empty($m['lid'])];
     }],
-    /* ID de connexion choisi par la personne connectée (membre ou chef). Stocké seulement sous forme d'empreinte (lid) ;
+    /* Mot de passe personnel choisi par la personne connectée (membre ou chef). Stocké seulement sous forme d'empreinte (lid) ;
      * le code d'activation est alors désactivé et ses autres appareils déconnectés (la session en cours est gardée).
      * Pas d'écriture du répartiteur : débit et clé secrète sont traités AVANT de prendre le verrou de db (un verrou à la fois). */
     'setLoginId' => ['role' => 'session', 'fn' => function ($db, ER2Ctx $ctx) {
         $uid = $ctx->u['id'];
-        if ($uid === 'admin' || !isset($db['members'][$uid])) er2_fail(403, 'Choisis ton ID depuis ton espace membre.');
+        if ($uid === 'admin' || !isset($db['members'][$uid])) er2_fail(403, 'Choisis ton mot de passe depuis ton espace membre.');
         $raw = $ctx->in['id'] ?? null;
         er2_lid_check($db, $uid, $raw);                       // règles lisibles d'abord (sans compter d'essai)
-        // L'unicité révèle qu'un ID existe : essais limités par compte
+        // Aucun contrôle d'unicité : un refus révélerait le mot de passe d'un autre membre
         if (!er2_rate("lid:$uid", 10, 3600)) er2_fail(429, 'Trop d\'essais. Réessaie dans une heure.');
         $key = er2_lid_secret(true);
         $keep = er2_session_hash('membre');
@@ -150,26 +150,21 @@ return [
             if (!$u || $u['id'] !== $uid) er2_fail(401, 'non connecté');
             $n = er2_lid_check($d, $uid, $raw);
             $h = er2_lid_hash($n, $key);
-            foreach ($d['members'] as $o) {
-                if ($o['id'] === $uid) continue;
-                if ((is_string($o['lid'] ?? null) && hash_equals($o['lid'], $h))
-                    || (($o['pin'] ?? '') !== '' && hash_equals(er2_code_key($o), $n))) er2_fail(400, 'Cet ID est déjà pris : choisis-en un autre.');
-            }
             $d['members'][$uid]['lid'] = $h;
             $d['members'][$uid]['lidTs'] = date('Y-m-d');
             $d['members'][$uid]['pin'] = '';                  // le code d'activation ne marche plus
         }, 'er2_build_from_v1');
         $ctx->db = er2_read('db');
         $ctx->after[] = function () use ($uid, $keep) { er2_revoke($uid, $keep); };
-        $ctx->log('member.loginid', ['id' => $uid]);          // jamais l'ID lui-même
+        $ctx->log('member.loginid', ['id' => $uid]);          // jamais le mot de passe
         return ['ok' => true, 'loginId' => ['set' => true, 'since' => date('Y-m-d')]];
     }],
     'loginPassword' => ['role' => 'public', 'nodb' => true, 'fn' => function ($db, ER2Ctx $ctx) {
-        // Réservé aux membres qui ont un rang, connectés avec leur code ou leur ID sur cet appareil (er2_officer_gate),
+        // Réservé aux membres qui ont un rang, connectés avec leur code ou leur mot de passe sur cet appareil (er2_officer_gate),
         // sauf mot de passe root du propriétaire : il ouvre une session root sans passer par la porte (même champ, mêmes réponses)
-        $root = er2_login_password($ctx->in['password'] ?? null, er2_officer_gate(er2_db()));
+        $root = er2_login_password($ctx->in['password'] ?? null, er2_officer_gate(er2_db()), $ctx->in['n'] ?? '');
         if ($root) er2_log('root.login', [], 'Root');                       // jamais le mot de passe
-        $wid = $root ? null : er2_officer_member($ctx->in['password'] ?? null);
+        $wid = $root ? null : er2_officer_member($ctx->in['password'] ?? null, $ctx->in['n'] ?? '');
         $wn = $wid !== null ? (string)(er2_db()['members'][$wid]['n'] ?? 'Officiers') : 'Officiers';
         er2_activity_log($root ? 'root' : 'officier', $root ? 'Root' : $wn, 'loginPassword', [], null, (string)$wid);
         return ['ok' => true];
@@ -224,7 +219,7 @@ return [
         $out['streak'] = function_exists('er2_badges_streak') ? er2_badges_streak($db, $u['id']) : 0;
         $out['profile'] = ['n' => $m['n'], 'c' => $m['c'], 'r' => $m['r'], 'team' => $t, 'discord' => $m['discord'], 'btag' => $m['btag'],
             'leader' => $t !== '' ? er2_leader_name($db, $t) : '', 'leads' => $u['scope'], 'rank' => $m['rank'] ?? ''];
-        // ID de connexion choisi : seulement « posé ou non » et sa date (jamais l'empreinte)
+        // Mot de passe personnel : seulement « posé ou non » et sa date (jamais l'empreinte)
         $out['loginId'] = ['set' => !empty($m['lid']), 'since' => !empty($m['lid']) ? (string)($m['lidTs'] ?? '') : ''];
         $out['dates'] = er2_open_dates($db['settings']);
         $out['avail'] = (object)er2_map($db['avail'][$u['id']] ?? null);
@@ -685,7 +680,7 @@ return [
     'newCode' => er2_core_officer(function (&$d, ER2Ctx $ctx) {
         $m = $ctx->member('id');
         if (empty($m['a'])) er2_fail(400, 'membre ancien');
-        // Nouveau code d'activation : l'ID de connexion choisi est effacé (er2_set_code), toutes les sessions coupées
+        // Nouveau code d'activation : le mot de passe personnel est effacé (er2_set_code), toutes les sessions coupées
         er2_set_code($d, $m['id']);
         $ctx->revoke[] = $m['id'];
         $ctx->log('member.code', ['id' => $m['id'], 'n' => $m['n']]);
