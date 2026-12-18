@@ -250,3 +250,17 @@ form.grenfort .btn{justify-self:start}
 .grel-save{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}
 .grel-save input{flex:1 1 220px;min-width:0;font:inherit;font-size:14px}
 @media(max-width:759px){.grel-save .btn{width:100%}}
+
+/* ---------- GdO en 25 contre 25 : bataille commune aux trois équipes ---------- */
+.gbat{margin:0 0 14px;padding:12px 16px}
+.gbat-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
+.gbat-h .ct{margin:0;font-size:17px}
+.gbat-p{list-style:none;margin:10px 0 8px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.gbat-p li{display:flex;align-items:baseline;gap:8px;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--sunk)}
+.gbat-p li.me{border-color:var(--gold);background:var(--gold-bg)}
+.gbat-p li>b{color:var(--gold)}
+.gbat-p li>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gbat-p small{white-space:nowrap}
+.gbat-n{margin:0;font-size:14px}
+.gres .gres-n{margin:0 0 8px;font-size:13px}
+@media(max-width:759px){.gbat{padding:10px 12px}.gbat-p li{flex-wrap:wrap;gap:0 6px;padding:5px 8px}.gbat-p li>span{flex:1 0 100%;order:3;font-size:12.5px}}

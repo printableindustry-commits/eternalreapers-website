@@ -230,3 +230,15 @@
 @keyframes plvBlink{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 3px var(--gold),0 0 18px var(--gold-line)}}
 .plv-team.plv-blink{animation:plvBlink .7s ease-in-out 6}
 @media(prefers-reduced-motion:reduce){.plv-team.plv-blink{animation:none;box-shadow:0 0 0 3px var(--gold)}}
+
+/* chefs de bataille (GdO en 25 contre 25) */
+.plv-main{min-width:0}
+.plv-bat{margin:0 0 14px;padding:12px 16px}
+.plv-bh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:8px}
+.plv-bh .ct{margin:0;font-size:17px}
+.plv-bh .muted{font-size:13px}
+.plv-bl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px}
+.plv-b{display:flex;flex-direction:column;gap:4px;min-width:0}
+.plv-b>span{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:13.5px}
+.plv-b select{width:100%;min-width:0}
+@media(max-width:1199px){.plv-bl{grid-template-columns:repeat(2,minmax(0,1fr))}}

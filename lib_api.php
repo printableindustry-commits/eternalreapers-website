@@ -55,7 +55,9 @@ function er2_admin_view(array $d, ?array $u = null): array {
         $last = max($last, (int)($t['last'] ?? 0));
     }
     $hook = fn($w) => array_intersect_key(er2_hook_state($sec, $w), array_flip(['set', 'label', 'broken']));
-    return ['members' => $members, 'teams' => $teams, 'presence' => (object)er2_map($d['presence'] ?? null), 'avail' => (object)er2_map($d['avail'] ?? null),
+    $battles = [];
+    foreach (ER2_BATTLES as $b) $battles[] = ['b' => $b, 'leader' => er2_battle_leader($d, $b)];
+    return ['members' => $members, 'teams' => $teams, 'battles' => $battles, 'presence' => (object)er2_map($d['presence'] ?? null), 'avail' => (object)er2_map($d['avail'] ?? null),
         'results' => (object)er2_map($d['results'] ?? null), 'notes' => (object)er2_map($d['notes'] ?? null), 'settings' => $settings,
         'discordReady' => is_file(__DIR__ . '/discord_config.php'),
         'absences' => (object)er2_map($d['absences'] ?? null), 'points' => array_values(er2_map($d['points'] ?? null)),

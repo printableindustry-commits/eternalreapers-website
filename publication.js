@@ -11,7 +11,7 @@ const PUB_METRICS=[
     ['adversaire','Clan affronté','Adversaire : {adversaire}'],
     ['victoires','Victoires','🏆 Victoires : {victoires}'],
     ['defaites','Défaites','❌ Défaites : {defaites}'],
-    ['resultats','Résultats par équipe','📋 **Résultats par équipe**\n{resultats}'],
+    ['resultats','Résultats par équipe ou bataille','📋 **Résultats**\n{resultats}'],
     ['commentaire','Commentaire des officiers','📝 {commentaire}']]],
   ['Présence',[
     ['presence_gdo','Présence GDO','✅ Présence GDO : {presence_gdo}'],
@@ -83,8 +83,11 @@ function publicationView(root,data,me,apply){
       if(x.r==='gagne'){won++;s.v++}else if(x.r==='perdu'){lost++;s.d++}
       s.last=x.r;
     }));
-    const resultats=data.teams.filter(({t})=>perTeam[t]).map(({t})=>{const s=perTeam[t];
-      return resDates.length===1?`Équipe ${t} : ${s.last==='gagne'?'✅ Gagné':'❌ Perdu'}`:`Équipe ${t} : ${s.v} V · ${s.d} D`}).join('\n')||'—';
+    // 25 contre 25 : une ligne par bataille, et l'issue de la guerre si la période n'en compte qu'une
+    const rd=resDates.length===1?ER2.round(data,resDates[0]):null;
+    const codes=data.teams.map(({t})=>({t,l:'Équipe '+t})).concat(['8','4','2','1'].map(b=>({t:'B'+b,l:'Bataille '+b})));
+    const resultats=codes.filter(({t})=>perTeam[t]).map(({t,l})=>{const s=perTeam[t];
+      return resDates.length===1?`${l} : ${s.last==='gagne'?'✅ Gagné':'❌ Perdu'}`:`${l} : ${s.v} V · ${s.d} D`}).concat(rd&&rd.state?[`🏁 ${ER2.ROUND[rd.state]} (${rd.won}-${rd.lost})`]:[]).join('\n')||'—';
     const scores=data.members.filter(m=>m.a).map(m=>{
       const e=data.presence[m.id]||{};
       return {n:m.n,s:inP(gdo).filter(d=>e[d]&&e[d].p==='oui').length+inP(rite).filter(d=>e[d]&&e[d].v==='oui').length};

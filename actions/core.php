@@ -45,6 +45,12 @@ function er2_core_member_events(array $db, string $uid): array {
             $row['part'] = $part;
             $row['partName'] = $t !== null ? (string)($db['teams'][$t]['name'] ?? '') : '';
             $row['leader'] = $lid ? $db['members'][$lid]['n'] : '';
+            $bt = er2_battle_of($ev, $part);
+            if ($bt !== null) {                                                 // 25v25 : bataille commune à trois escouades
+                $bl = er2_battle_leader($db, $bt);
+                $row['battle'] = $bt; $row['battleParts'] = er2_battle_parts($ev, $bt);
+                $row['battleLeader'] = $bl !== null ? (string)$db['members'][$bl]['n'] : '';
+            }
         }
         $out[] = $row;
     }
@@ -183,7 +189,7 @@ return [
         $sec = er2_secrets_read();
         $abs = er2_hook_state($sec, 'abs');
         $out = ['user' => $me, 'settings' => array_intersect_key($s, array_flip(['riteDays', 'weeks', 'riteOn', 'noRite', 'lockBefore', 'lockAfter'])),
-            'warStart' => ER2_WAR_START, 'today' => date('Y-m-d'),
+            'warStart' => ER2_WAR_START, 'gdo25' => ER2_GDO25_START, 'today' => date('Y-m-d'),
             'officerSession' => er2_officer_session_ok($db),
             'clan' => ['name' => (string)$s['clanName'], 'alliance' => (string)$s['alliance'], 'camp' => (string)$s['camp'],
                 'absNotify' => $abs['set'] && !$abs['broken'] && !empty($s['notify']['absOn']), 'allianceShow' => (bool)$s['allianceShow']]];
@@ -235,8 +241,9 @@ return [
         $out['absences'] = array_values(array_map(fn($a) => ['id' => (string)$a['id'], 'from' => (string)$a['from'], 'to' => (string)$a['to']],
             array_filter(er2_map($db['absences'][$u['id']] ?? null), 'is_array')));
         $leads = [];
+        $led = er2_battle_led($db, $u['id']);                                  // chef de bataille (25v25) : ses GdO ouvrent l'espace chef
         foreach (er2_events($db, er2_window_start(), er2_window_end($s), ['cancelled' => false]) as $e) {
-            if ($e['mode'] !== 'adhoc') continue;
+            if ($e['mode'] !== 'adhoc' && !($led !== null && $e['type'] === 'g' && $e['date'] >= ER2_GDO25_START)) continue;
             $ev = er2_event($db, $e['key']);
             if ($ev && er2_event_scope($db, $ev, $u)) $leads[] = $e['key'];
         }
@@ -327,7 +334,17 @@ return [
                 $lid = er2_part_leader($db, $ev, $part);
                 $teams[] = ['t' => $part, 'chef' => $res['c'] ?? ($lid ? $db['members'][$lid]['n'] : ''), 'res' => $res['r'] ?? ''];
             }
-            return ['date' => $k['date'], 'event' => $ev['key'], 'label' => $ev['label'], 'gdo' => false, 'rite' => false, 'other' => true,
+            $battles = null;
+            if (er2_battles($ev)) {                                              // 25v25 : un résultat par bataille
+                $battles = [];
+                foreach (er2_battles($ev) as $b) {
+                    if (!array_intersect(er2_battle_parts($ev, $b), $scope)) continue;
+                    $bl = er2_battle_leader($db, $b);
+                    $battles[] = ['t' => 'B' . $b, 'label' => "Bataille $b", 'res' => er2_battle_result($db, $ev, $b),
+                        'chef' => $db['results'][$k['rk']]['B' . $b]['c'] ?? ($bl !== null ? (string)$db['members'][$bl]['n'] : '')];
+                }
+            }
+            return ['battles' => $battles, 'date' => $k['date'], 'event' => $ev['key'], 'label' => $ev['label'], 'gdo' => false, 'rite' => false, 'other' => true,
                 'rows' => $rows, 'teams' => $teams, 'note' => (object)($officer ? er2_map($db['notes'][$k['rk']] ?? null) : []), 'dates' => []];
         }
         $date = $ev ? $ev['date'] : $ctx->date('date');
@@ -357,13 +374,25 @@ return [
         // Clan affronté et commentaire : officiers uniquement. Les clés date#eN ne sont pas des dates de guerre.
         $notes = er2_map($db['notes']); $results = er2_map($db['results']);
         $dates = $officer ? array_keys($notes + $results)
-            : array_keys(array_filter($results, fn($r) => array_intersect_key(er2_map($r), array_flip($u['scope']))));
+            : array_keys(array_filter($results, fn($r) => array_intersect_key(er2_map($r), array_flip($u['scope']) + array_flip(array_map(fn($t) => 'B' . er2_battle_tier((string)$t), $u['scope'])))));
         foreach (er2_map($db['presence']) as $id => $byDate) {
             if (!$officer && !in_array($db['members'][$id]['team'] ?? '', $u['scope'], true)) continue;
             foreach (er2_map($byDate) as $dd => $p) if (!empty($p['p']) || !empty($p['v'])) $dates[] = $dd;
         }
         $dates = array_values(array_filter(array_unique(array_map('strval', $dates)), fn($x) => strpos($x, '#') === false));
-        return ['date' => $date, 'gdo' => er2_is_gdo($date), 'rite' => er2_is_rite($date, $db['settings']),
+        // GdO en 25v25 : un résultat par bataille (celles de son périmètre), à la place des résultats par équipe
+        $battles = null;
+        $gev = er2_is_gdo_occ($date) && $date >= ER2_GDO25_START ? er2_event($db, "g-$date") : null;
+        if ($gev) {
+            $sc = er2_event_scope($db, $gev, $u); $battles = [];
+            foreach (er2_battles($gev) as $b) {
+                if (!array_intersect(er2_battle_parts($gev, $b), $sc)) continue;
+                $bl = er2_battle_leader($db, $b);
+                $battles[] = ['t' => 'B' . $b, 'label' => "Bataille $b", 'res' => er2_battle_result($db, $gev, $b),
+                    'chef' => $db['results'][$date]['B' . $b]['c'] ?? ($bl !== null ? (string)$db['members'][$bl]['n'] : '')];
+            }
+        }
+        return ['battles' => $battles, 'date' => $date, 'gdo' => er2_is_gdo($date), 'rite' => er2_is_rite($date, $db['settings']),
             'rows' => $rows, 'teams' => $teams, 'note' => (object)($officer ? er2_map($db['notes'][$date] ?? null) : []), 'dates' => $dates];
     }],
 
@@ -399,6 +428,30 @@ return [
         $u = $ctx->u;
         $ev = er2_core_opt_event($ctx);
         $res = $ctx->pick('result', ['', 'gagne', 'perdu']);
+        // GdO en 25v25 : résultat de la bataille, désignée par 'B8' ou par l'une de ses équipes / parties. Saisi par un officier,
+        // le chef de bataille ou l'un des trois chefs d'escouade.
+        $tp = $ctx->in['part'] ?? ($ctx->in['team'] ?? null);
+        $gev = $ev; $bt = null;
+        if (!$gev && is_string($ctx->in['date'] ?? null) && $ctx->in['date'] >= ER2_GDO25_START && er2_is_gdo_occ($ctx->date('date'))) $gev = er2_event($d, 'g-' . $ctx->date('date'));
+        if ($gev && is_string($tp)) {
+            if (preg_match('/^B([8421])$/', $tp, $x)) {
+                if (!in_array($x[1], er2_battles($gev), true)) er2_fail(404, 'bataille introuvable');
+                $bt = $x[1];
+            } else {
+                $p = isset($ctx->in['part']) || $gev['mode'] === 'adhoc' ? $tp : (string)er2_team_part($gev, $tp);
+                $bt = er2_battle_of($gev, $p);
+            }
+        }
+        if ($bt !== null) {
+            if (!array_intersect(er2_battle_parts($gev, $bt), er2_event_scope($d, $gev, $u))) er2_fail(403, 'cette bataille n\'est pas la tienne');
+            er2_require_entry_open($d, $gev['date'], $u);
+            $rk = $gev['keys']['rk'];
+            $bl = er2_battle_leader($d, $bt);
+            if ($res === '') unset($d['results'][$rk]['B' . $bt]);
+            else $d['results'][$rk]['B' . $bt] = ['r' => $res, 'c' => $bl !== null ? (string)$d['members'][$bl]['n'] : ''];
+            if (empty($d['results'][$rk])) unset($d['results'][$rk]);
+            return ['ok' => true, 'battle' => $bt];
+        }
         if ($ev && $ev['mode'] === 'adhoc') {
             $part = $ctx->in['part'] ?? ($ctx->in['team'] ?? null);
             if (!is_string($part) || !in_array($part, $ev['parts'], true)) er2_fail(404, 'partie introuvable');
@@ -420,6 +473,17 @@ return [
         else $d['results'][$rk][$t] = ['r' => $res, 'c' => er2_leader_name($d, $t)];
         if (empty($d['results'][$rk])) unset($d['results'][$rk]);
         return ['ok' => true];
+    }],
+
+    // Issue de la guerre en cas d'égalité 2-2 (25v25) : le jeu départage au score, l'officier recopie ce qu'il voit
+    'setRound' => ['role' => 'officer', 'write' => true, 'fn' => function (&$d, ER2Ctx $ctx) {
+        $ev = $ctx->event('event');
+        $v = $ctx->pick('v', ['', 'gagne', 'perdu']);
+        if (!er2_battles($ev)) er2_fail(400, 'Cette GdO n\'est pas au format 25 contre 25.');
+        $rk = $ev['keys']['rk'];
+        if ($v === '') unset($d['notes'][$rk]['round']); else $d['notes'][$rk]['round'] = $v;
+        if (empty($d['notes'][$rk])) unset($d['notes'][$rk]);
+        return ['ok' => true, 'round' => er2_round($d, $ev)];
     }],
 
     'setNote' => ['role' => 'officer', 'write' => true, 'fn' => function (&$d, ER2Ctx $ctx) {
@@ -533,6 +597,8 @@ return [
         if ($m['team'] === $to) return ['ok' => true];
         er2_drop_leader($d, $m['id']); // il quitte son équipe : il n'en est plus le chef
         $d['members'][$m['id']]['team'] = $to;
+        // Chef de bataille parti sur un autre niveau : la place se libère
+        foreach (er2_map($d['battles'] ?? null) as $k => $id) if ($id === $m['id'] && 'B' . er2_battle_tier((string)$to) !== $k) unset($d['battles'][$k]);
         return ['ok' => true];
     }],
 
@@ -644,6 +710,14 @@ return [
         $m = $ctx->member('id');
         if (empty($m['a']) || $m['team'] === '') er2_fail(400, 'ce membre n\'a pas d\'équipe');
         $d['teams'][$m['team']]['leader'] = $m['id'];
+    }),
+    // {battle: '8'|'4'|'2'|'1', id|null} : chef de bataille (25v25), choisi parmi les trois équipes du niveau
+    'setBattleLeader' => er2_core_officer(function (&$d, ER2Ctx $ctx) {
+        $b = $ctx->pick('battle', ER2_BATTLES);
+        if (($ctx->in['id'] ?? null) === null) { unset($d['battles']['B' . $b]); return; }
+        $m = $ctx->member('id');
+        if (empty($m['a']) || er2_battle_tier((string)$m['team']) !== $b) er2_fail(400, "Choisis un joueur des équipes $b.1, $b.2 ou $b.3");
+        $d['battles']['B' . $b] = (string)$m['id'];
     }),
     'setChief' => er2_core_officer(function (&$d, ER2Ctx $ctx) { // case « chef de guerre » de la fiche : porte sur l'équipe du joueur
         $m = $ctx->member('id');

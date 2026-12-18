@@ -3,7 +3,7 @@
 // (fin de partie, « Mon assaut »…) ; le texte est lu SUR SON APPAREIL par Tesseract (WebAssembly), sans IA et sans
 // envoyer l'image. Seuls les mots lus partent au serveur, qui les rapproche des pseudos du clan (captureMatch).
 // Le chef relit, décoche si besoin, puis valide (captureApply) : présents, joueurs hors du groupe, remontée aux officiers.
-// Les captures lues (2 au plus par partie et par GdO) sont envoyées au serveur à la validation (upload.php, ER2.capApi de
+// Les captures lues (2 au plus par partie et par GdO, 4 en 25 contre 25) sont envoyées au serveur à la validation (upload.php, ER2.capApi de
 // captures.js) : le chef les revoit ensuite avec la GdO, les officiers dans Statistiques › GdO par équipe.
 // ER2.capRead(el, {event, part, rows, result, capCount, setResult(r)?, guard()?, compact?, onApplied(j), onPreview({present, absent} | null)?})
 //   onPreview : dès la lecture, le tableau des présences montre ce qui sera noté (aperçu, rien n'est enregistré avant « Valider »).
@@ -176,7 +176,7 @@
   ER2.capRead=function(el,o){
     // compact : bloc dans une carte existante (carte chef de l'espace membre) plutôt qu'une carte à part
     el.innerHTML=`${o.compact?'<p class="ocr-ttl">Remplir avec une capture</p>':'<h2 class="ct">Remplir avec une capture</h2>'}
-      <p class="ocr-hint"><b>Saisie manuelle, ou dépose tes captures (glisser-déposer) pour remplir automatiquement le tableau des présences.</b> Fin de partie, 2 captures au plus : les joueurs reconnus sont cochés présents. Lecture sur ton appareil ; les captures sont gardées à la validation.</p>
+      <p class="ocr-hint"><b>Saisie manuelle, ou dépose tes captures (glisser-déposer) pour remplir automatiquement le tableau des présences.</b> Fin de partie, ${o.battle?'4 captures au plus : les joueurs reconnus des trois équipes de la bataille sont cochés présents, chacun dans son équipe.':'2 captures au plus : les joueurs reconnus sont cochés présents.'} Lecture sur ton appareil ; les captures sont gardées à la validation.</p>
       <div class="ocr-drop" data-x="drop" tabindex="0" role="button" aria-label="Choisir des captures">
         <svg class="ocr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
         <span class="ocr-dt"><b>Déposer mes captures</b><span class="muted">glisser ici ou toucher pour choisir</span></span>
@@ -195,7 +195,7 @@
       return;
     }
     let busy=false, shots=[], mine=+o.capCount||0; // captures de la dernière lecture (envoyées à la validation), déjà gardées
-    const MAX=2, room=()=>Math.max(0,MAX-mine);
+    const MAX=o.battle?4:2, room=()=>Math.max(0,MAX-mine);
     const st=(t,err)=>{x('st').textContent=t;x('st').classList.toggle('err',!!err)};
     if(lastErr&&lastErr.key===o.event+'|'+o.part){st('⚠ '+lastErr.text,true);lastErr=null}
     drop.addEventListener('click',()=>{if(!busy)file.click()});
@@ -217,20 +217,20 @@
       const t0=performance.now(), pre=x('log');
       pre.textContent='';x('logBox').hidden=false;told=false;
       log=line=>{const l=`[${((performance.now()-t0)/1000).toFixed(1).padStart(5)} s] ${line}`;pre.textContent+=l+'\n';try{console.info('[capread] '+line)}catch(e){}};
-      log(`Lecture de ${files.length} capture(s)${extra?' (2 au plus : les suivantes sont ignorées)':''}, sur cet appareil`);
+      log(`Lecture de ${files.length} capture(s)${extra?` (${MAX} au plus : les suivantes sont ignorées)`:''}, sur cet appareil`);
       // Captures déjà gardées par ce chef pour sa partie (2 au plus)
       try{mine=(await api('listCaptures',{event:o.event})).filter(c=>c.part===o.part&&c.mine).length}catch(e){mine=+o.capCount||0}
       try{
         const rows=[],words=[],res=new Set();
         for(let i=0;i<files.length;i++){const r=await readShot(files[i],i,files.length,sure);rows.push(...r.rows);words.push(...r.words);if(r.result)res.add(r.result)}
         st('Recherche des pseudos dans le clan…');
-        log(`Envoi au serveur des mots lus seulement (pas de l'image) : ${Math.min(rows.length,40)} ligne(s), ${Math.min(new Set(words).size,300)} mot(s)`);
-        const m=await api('captureMatch',{event:o.event,part:o.part,rows:rows.slice(0,40),words:[...new Set(words)].slice(0,300)});
-        for(const f of m.found)log(`  « ${f.seen} » → ${f.n}${f.via?` (personnage ${f.via} du même compte)`:''} (${f.where==='group'?'dans la liste':'autre groupe du clan'}, ${f.src==='row'?'ligne du tableau':'mot de l\'image'})`);
+        log(`Envoi au serveur des mots lus seulement (pas de l'image) : ${Math.min(rows.length,60)} ligne(s), ${Math.min(new Set(words).size,300)} mot(s)`);
+        const m=await api('captureMatch',{event:o.event,part:o.part,rows:rows.slice(0,60),words:[...new Set(words)].slice(0,300)});
+        for(const f of m.found)log(`  « ${f.seen} » → ${f.n}${f.via?` (personnage ${f.via} du même compte)`:''} (${f.where==='group'?'dans la liste':f.where==='battle'?'même bataille, équipe '+f.part:'autre groupe du clan'}, ${f.src==='row'?'ligne du tableau':'mot de l\'image'})`);
         for(const u of m.unknown)log(`  « ${u.seen} » → aucun membre du clan`);
         log(`Terminé : ${m.found.length} reconnu(s), ${m.unknown.length} non reconnu(s)`);
         shots=files;
-        st(`Lu en ${Math.round((performance.now()-t0)/1000)} s. Vérifie puis valide.${extra?' (2 captures au plus : seules les 2 premières sont lues.)':''}`);
+        st(`Lu en ${Math.round((performance.now()-t0)/1000)} s. Vérifie puis valide.${extra?` (${MAX} captures au plus : seules les ${MAX} premières sont lues.)`:''}`);
         review(m,res.size===1?[...res][0]:'',sure);
       }catch(e){st('⚠ '+(e.message||'Lecture impossible'),true);log('Erreur : '+(e.message||e))}
       finally{busy=running=false;drop.classList.remove('busy');log=()=>{}}
@@ -251,7 +251,7 @@
     function capNote(){
       if(!window.ER2.capApi||!shots.length)return '';
       const n=toSend().length, left=shots.length-n;
-      return `<p class="muted ocr-cap">${n?`${n>1?'Les 2 captures seront gardées':'La capture sera gardée'} avec ${the}.`:''}${left?` ${left>1?left+' captures ne seront pas gardées':'1 capture ne sera pas gardée'} : tu en as déjà gardé ${mine} sur 2 pour ${thiz} (supprimes-en une pour la remplacer).`:''}</p>`;
+      return `<p class="muted ocr-cap">${n?`${n>1?`Les ${n} captures seront gardées`:'La capture sera gardée'} avec ${the}.`:''}${left?` ${left>1?left+' captures ne seront pas gardées':'1 capture ne sera pas gardée'} : tu en as déjà gardé ${mine} sur ${MAX} pour ${thiz} (supprimes-en une pour la remplacer).`:''}</p>`;
     }
     function review(m,result,sure){
       try{o.onPreview&&o.onPreview(null)}catch(e){}
@@ -260,12 +260,15 @@
       // Joueurs de la liste non vus : seuls ceux sans présence saisie seront notés absents (une saisie à la main l'emporte)
       const missing=o.rows.filter(r=>!r.ext&&!r.guest&&!seen.has(r.id)&&!r.real);
       const line=(k,v,label,note,cls,on=true)=>`<li class="${cls}"><label><input type="checkbox" data-${k}="${esc(v)}"${on?' checked':''}> <b>${esc(label)}</b></label> <span class="muted">${note}</span></li>`;
-      const inG=m.found.filter(f=>known.has(f.id)), out=m.found.filter(f=>!known.has(f.id));
+      const inG=m.found.filter(f=>known.has(f.id)), out=m.found.filter(f=>!known.has(f.id)&&f.where!=='battle');
+      // 25 contre 25 : joueurs des deux autres équipes de la bataille, notés dans leur propre tableau
+      const mates=m.found.filter(f=>!known.has(f.id)&&f.where==='battle').sort((a,b)=>a.part.localeCompare(b.part)||byName(a,b)), unseen=m.unseen||[];
       // Joueurs de la liste (placés, remplaçants, ajoutés à la main ou par une capture) pas encore reconnus : choix d'association
       const pick=o.rows.filter(r=>!r.locked&&!seen.has(r.id)).sort((a,b)=>(!!a.ext-!!b.ext)||a.n.localeCompare(b.n,'fr'));
       x('out').innerHTML=`<ul class="ocr-list">
           ${inG.map(f=>{const lk=o.rows.some(r=>r.id===f.id&&r.locked);
             return line('id',f.id,f.n,(f.via?'vient avec '+esc(f.via)+' · ':f.seen!==f.n?'lu « '+esc(f.seen)+' » · ':'')+(lk?'vu (présence tenue par son équipe)':'présent'),'ok')}).join('')}
+          ${mates.map(f=>line('id',f.id,f.n,`équipe ${esc(f.part)} · ${f.seen!==f.n?'lu « '+esc(f.seen)+' » · ':''}présent dans son équipe`,'ok')).join('')}
           ${out.map(f=>line('id',f.id,f.n,f.src==='row'?'pas dans ce groupe : ajouté et signalé aux officiers':'vu ailleurs sur la capture : coche s’il a joué avec ton groupe','warn',f.src==='row')).join('')}
         </ul>
         ${m.unknown.length?`<p class="ocr-sub">Pseudos non reconnus : associe-les à un joueur de la liste, sinon ajoute-les tels quels (un officier les identifiera).</p>
@@ -279,21 +282,23 @@
         ${result&&o.setResult?`<label class="ocr-res"><input type="checkbox" data-x="res" checked> Résultat lu : <b>${result==='gagne'?'Victoire':'Défaite'}</b></label>`:''}
         ${missing.length?`<label class="ocr-res ocr-miss"><input type="checkbox" data-x="abs" checked> <span>Noter absents s'ils n'ont pas de présence saisie : <b>${missing.map(r=>esc(r.n)).join(', ')}</b>.
           <span class="muted">Ils repassent présents s'ils apparaissent sur une autre capture ; ta saisie à la main l'emporte toujours.</span></span></label>`:''}
+        ${unseen.length?`<label class="ocr-res ocr-miss"><input type="checkbox" data-x="absB"> <span>Toute la bataille est sur mes captures : noter aussi absents <b>${unseen.length} joueur${unseen.length>1?'s':''}</b> des autres équipes.
+          <span class="muted">${unseen.map(r=>esc(r.n)+' ('+esc(r.part)+')').join(', ')}</span></span></label>`:''}
         ${capNote()}
         <div data-x="prog"></div>
         <p class="ocr-pre muted" data-x="pre"></p>
         <div class="gacts"><button type="button" class="btn main" data-x="ok">Valider et remplir le tableau</button><button type="button" class="btn" data-x="no">Annuler</button></div>`;
       const ok=x('ok');
       // Aperçu : joueurs cochés (ou associés à un pseudo) présents, joueurs non vus absents si la case est cochée
+      const absents=ids=>[...(x('abs')&&x('abs').checked?missing:[]),...(x('absB')&&x('absB').checked?unseen:[])].map(r=>r.id).filter(id=>!ids.includes(id));
       const chosen=()=>{
         const ids=$$('input[data-id]:checked',el).map(i=>i.dataset.id);
         $$('select[data-assoc]',el).forEach(s=>{if(s.value&&s.value!=='x'&&!s.value.startsWith('x:')&&!ids.includes(s.value))ids.push(s.value)});
-        const absent=x('abs')&&x('abs').checked?missing.map(r=>r.id).filter(id=>!ids.includes(id)):[];
-        return {present:ids,absent};
+        return {present:ids,absent:absents(ids)};
       };
       const preview=()=>{
-        const c=chosen(), n=c.present.filter(id=>known.has(id)).length;
-        if(x('pre'))x('pre').textContent=`Aperçu dans le tableau : ${n} présent${n>1?'s':''}${c.absent.length?`, ${c.absent.length} absent${c.absent.length>1?'s':''}`:''}. Rien n'est enregistré tant que tu n'as pas validé.`;
+        const c=chosen(), n=c.present.filter(id=>known.has(id)).length, nb=c.present.filter(id=>mates.some(f=>f.id===id)).length;
+        if(x('pre'))x('pre').textContent=`Aperçu dans le tableau : ${n} présent${n>1?'s':''}${c.absent.length?`, ${c.absent.length} absent${c.absent.length>1?'s':''}`:''}${nb?`, ${nb} présent${nb>1?'s':''} dans les autres équipes de la bataille`:''}. Rien n'est enregistré tant que tu n'as pas validé.`;
         try{o.onPreview&&o.onPreview(c)}catch(e){}
       };
       x('out').addEventListener('change',preview);
@@ -309,7 +314,7 @@
         const withRes=result&&x('res')&&x('res').checked;
         const send=toSend();
         // Absents : exactement les joueurs listés à l'écran, moins ceux que le chef a associés à un pseudo
-        const absentIds=x('abs')&&x('abs').checked?missing.map(r=>r.id).filter(id=>!ids.includes(id)):[];
+        const absentIds=absents(ids);
         const absentUnseen=absentIds.length>0;
         if(!ids.length&&!others.length&&!withRes&&!send.length&&!absentUnseen)return ui.toast('Rien de coché.','info');
         if(o.guard&&!(await o.guard()))return;

@@ -44,13 +44,19 @@
       if(t){const x=team(t);x.tot++;if(yes)x.oui++}
       if(yes&&(e.t?e.t!==home:!home))subs.push({m,t:e.t||''});
     }
-    for(const [t,r] of Object.entries(((data.results||{})[date])||{}))if(r&&(r.r==='gagne'||r.r==='perdu'))team(t).res=r.r;
+    const rd=ER2.round(data,date);
+    if(!rd)for(const [t,r] of Object.entries(((data.results||{})[date])||{}))if(r&&(r.r==='gagne'||r.r==='perdu'))team(t).res=r.r;
     const rows=[...teams.values()].filter(x=>x.tot||x.res);
     const label=x=>`Équipe ${one(x.t)}${x.name?' ('+one(x.name)+')':''}`;
     const reps=(reports||[]).filter(r=>r&&(r.event==='g-'+date||(!r.event&&r.date===date))).sort((a,b)=>(+a.ts||0)-(+b.ts||0));
     subs.sort((a,b)=>byName(a.m,b.m));
 
     const L=[`⚔️ **Récap de la GdO – ${fmt(date)}**`,''];
+    // 25 contre 25 : quatre batailles et l'issue de la guerre
+    if(rd){
+      L.push(`🏁 **${ER2.ROUND[rd.state]}** · ${plural(rd.won,'bataille')} gagnée${rd.won>1?'s':''}, ${rd.lost} perdue${rd.lost>1?'s':''}`);
+      L.push(rd.list.map(x=>`Bataille ${x.b} : ${x.r==='gagne'?'✅':x.r==='perdu'?'❌':'—'}`).join(' · '),'');
+    }
     if(rows.length)for(const x of rows)L.push(`**${label(x)}** : ${x.tot?`${plural(x.oui,'présent')} sur ${plural(x.tot,'noté')}`:'aucune présence notée'}${x.res==='gagne'?' · ✅ Gagné':x.res==='perdu'?' · ❌ Perdu':''}`);
     else L.push('Aucune présence notée.');
     L.push('',`👥 Total : ${plural(oui,'présent')} sur ${plural(tot,'noté')}`);
@@ -64,7 +70,7 @@
         for(const l of lines.slice(1))L.push('> '+l);
       }
     }else L.push('📝 Remarques des chefs : aucune');
-    return {text:L.join('\n'),teams:rows,oui,tot,subs,reports:reps};
+    return {text:L.join('\n'),teams:rows,oui,tot,subs,reports:reps,round:rd};
   }
 
   ER2.gdoRecap={dates,build,safe};

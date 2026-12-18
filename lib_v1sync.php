@@ -288,6 +288,8 @@ function er2_v1s_plan(array $d, array $src, array $v2made = []): array {
         $date = (string)$date;
         if (!is_array($list)) continue;
         if (!er2_v1s_date($date)) { $skip("Résultats du $date", 'date invalide ou avant le début des guerres', count($list)); continue; }
+        // 25v25 : un résultat par bataille, saisi en V2 ; ceux de la V1 (par équipe) ne s'y appliquent pas
+        if ($date >= ER2_GDO25_START && er2_is_gdo($date)) { $skip("Résultats du $date", 'GdO en 25 contre 25 : résultats par bataille, à saisir ici', count($list)); continue; }
         foreach ($list as $t => $res) {
             $t = (string)$t;
             $r = is_array($res) ? (string)($res['r'] ?? '') : '';

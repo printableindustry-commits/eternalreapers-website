@@ -280,6 +280,41 @@ function er2_group_team(array $db, array $ev, string $part): ?string {
     return $ev['mode'] === 'adhoc' ? null : er2_part_team($db, $ev, $part);
 }
 
+/** Joueurs des autres escouades de la bataille (25v25) : [id => partie] ; vide dans l'ancien format. */
+function er2_battle_mates(array $db, array $ev, string $part): array {
+    $b = er2_battle_of($ev, $part);
+    $out = [];
+    if ($b === null) return $out;
+    foreach (er2_battle_parts($ev, $b) as $p) {
+        if ($p === $part) continue;
+        foreach (array_merge(er2_event_members($db, $ev, $p), er2_group_subs($db, $ev, $p)) as $id) if (!isset($out[$id])) $out[$id] = $p;
+    }
+    return $out;
+}
+/** Bataille vue par un chef ou un officier : effectif, annonces et présences en nombres (aucun pseudo d'une autre escouade). */
+function er2_battle_info(array $db, array $ev, string $b): array {
+    $lid = er2_battle_leader($db, $b);
+    $out = ['id' => $b, 'size' => ER2_BATTLE_SIZE, 'leader' => $lid !== null ? (string)$db['members'][$lid]['n'] : '', 'leaderId' => (string)$lid,
+        'result' => er2_battle_result($db, $ev, $b), 'total' => 0, 'ann' => ['oui' => 0, 'non' => 0, 'pas_sur' => 0, 'sans' => 0],
+        'real' => ['oui' => 0, 'non' => 0, 'sans' => 0], 'parts' => []];
+    foreach (er2_battle_parts($ev, $b) as $p) {
+        $rows = er2_group_rows($db, $ev, $p);
+        $team = er2_group_team($db, $ev, $p);
+        $pl = er2_part_leader($db, $ev, $p);
+        $n = 0;
+        foreach ($rows as $r) {
+            if (!empty($r['locked'])) continue;                       // compté avec sa propre équipe
+            $out['real'][$r['real'] === '' ? 'sans' : $r['real']]++;
+            if (!empty($r['guest'])) continue;
+            $n++; $out['ann'][$r['ann'] === '' ? 'sans' : $r['ann']]++;
+        }
+        $out['total'] += $n;
+        $out['parts'][] = ['part' => $p, 'name' => $team !== null ? (string)($db['teams'][$team]['name'] ?? '') : '',
+            'leader' => $pl !== null ? (string)$db['members'][$pl]['n'] : '', 'n' => $n];
+    }
+    return $out;
+}
+
 /** « sam. 29 nov. · 20:30 » */
 function er2_group_when(array $ev): string {
     $j = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
@@ -316,8 +351,15 @@ return [
         $ansOpen = !$ev['created'] && !$ev['cancelled'] && !$locked && er2_core_is_open($db, $ev['date'], $ev['type']);
         $res = er2_map($db['results'][$ev['keys']['rk']] ?? null);
         $r = $ev['mode'] === 'adhoc' ? ($res[$part]['r'] ?? '') : ($team !== null ? ($res[$team]['r'] ?? '') : '');
+        $bt = er2_battle_of($ev, $part);                                   // GdO en 25v25 : un seul résultat, commun aux trois escouades
+        $battle = null;
+        if ($bt !== null) { $battle = er2_battle_info($db, $ev, $bt) + ['caps' => 0]; $r = $battle['result']; }
         $caps = 0;
-        foreach (er2_map(er2_media_read()['caps'][$ev['key']] ?? null) as $c) if (is_array($c) && (string)($c['part'] ?? '') === $part) $caps++;
+        foreach (er2_map(er2_media_read()['caps'][$ev['key']] ?? null) as $c) {
+            if (!is_array($c)) continue;
+            if ((string)($c['part'] ?? '') === $part) $caps++;
+            if ($battle !== null && er2_battle_of($ev, (string)($c['part'] ?? '')) === $bt) $battle['caps']++;
+        }
         $list = array_map(fn($e) => ['key' => $e['key'], 'label' => $e['label'], 'date' => $e['date'], 'time' => $e['time'], 'cancelled' => $e['cancelled']], $evs);
         return ['events' => $list, 'event' => $ev['key'],
             'info' => ['key' => $ev['key'], 'type' => $ev['type'], 'label' => $ev['label'], 'date' => $ev['date'], 'time' => $ev['time'],
@@ -329,7 +371,7 @@ return [
             'leader' => $lid ? (string)$db['members'][$lid]['n'] : '',
             'leaderId' => (string)$lid, 'mine' => $mine,
             'rows' => $rows, 'counts' => er2_group_counts($rows),
-            'result' => in_array($r, ['gagne', 'perdu'], true) ? $r : '', 'captures' => $caps];
+            'result' => in_array($r, ['gagne', 'perdu'], true) ? $r : '', 'captures' => $caps, 'battle' => $battle];
     }],
 
     // Présences réelles d'une partie en un seul envoi : tout est vérifié avant d'écrire (le moindre écart = 403, rien d'écrit)
@@ -375,40 +417,43 @@ return [
         [$ev, $part] = er2_cap_target($db, $ctx);
         er2_rate_or_429('cap:' . ($ctx->u['id'] ?? 'off'), 30, 600);   // une lecture = un appel : borne le coût et l'énumération du clan
         $rows = $ctx->in['rows'] ?? [];
-        if (!is_array($rows) || count($rows) > 40) er2_fail(400, 'lecture invalide');
+        if (!is_array($rows) || count($rows) > 60) er2_fail(400, 'lecture invalide');   // 25v25 : deux clans de 25 sur l'écran de fin
         $rows = array_values(array_filter(array_map(fn($r) => er2_cap_words($r, 12), $rows)));
         $words = er2_cap_words($ctx->in['words'] ?? [], 300);
         $inPart = er2_group_ids($db, $ev, $part);
+        $mates = array_diff_key(er2_battle_mates($db, $ev, $part), array_flip($inPart));   // autres escouades de la bataille (25v25)
+        $grp = array_merge($inPart, array_map('strval', array_keys($mates)));
         $mkeys = []; $gkeys = []; $root = [];
         foreach ($db['members'] as $id => $m) if (!empty($m['a'])) {
             $mkeys[(string)$id] = er2_cap_mkeys($m);
             $root[(string)$id] = er2_account_root($db, (string)$id);
-            if (in_array((string)$id, $inPart, true)) $gkeys[(string)$id] = $mkeys[(string)$id];
+            if (in_array((string)$id, $grp, true)) $gkeys[(string)$id] = $mkeys[(string)$id];
         }
         // Rerolls : un joueur de la partie est aussi reconnu sous les pseudos des autres personnages de son compte
         // (hors de la partie), avec la même tolérance ; le reste du clan reste à l'identique
         foreach ($gkeys as $gid => $ks) foreach ($root as $oid => $r) {
-            if ($oid !== $gid && $r === $root[$gid] && !in_array($oid, $inPart, true)) $gkeys[$gid] = array_values(array_unique(array_merge($gkeys[$gid], $mkeys[$oid])));
+            if ($oid !== $gid && $r === $root[$gid] && !in_array($oid, $grp, true)) $gkeys[$gid] = array_values(array_unique(array_merge($gkeys[$gid], $mkeys[$oid])));
         }
         // Personnage du même compte placé dans la partie (celui annoncé pour l'événement d'abord), ou null
-        $sib = function (string $id) use ($db, $ev, $inPart, $root): ?string {
-            if (in_array($id, $inPart, true) || !isset($root[$id])) return null;
-            $c = array_values(array_filter($inPart, fn($p) => $p !== $id && ($root[$p] ?? null) === $root[$id]));
+        $sib = function (string $id) use ($db, $ev, $grp, $root): ?string {
+            if (in_array($id, $grp, true) || !isset($root[$id])) return null;
+            $c = array_values(array_filter($grp, fn($p) => $p !== $id && ($root[$p] ?? null) === $root[$id]));
             if (!$c) return null;
             $pick = er2_account_pick($db, $id, $ev['key']);
             return in_array($pick, $c, true) ? $pick : $c[0];
         };
         $found = []; $none = [];
-        $add = function ($id, $seen, $src) use (&$found, $db, $inPart, $sib, $mkeys) {
+        $add = function ($id, $seen, $src) use (&$found, $db, $inPart, $grp, $mates, $sib, $mkeys) {
             // Lu sous le pseudo d'un autre personnage du compte (reroll / principal) : présent pour celui de la partie
             $via = null;
             $s = $sib($id);
             if ($s !== null) { $via = (string)$db['members'][$id]['n']; $id = $s; }
-            elseif (in_array($id, $inPart, true) && !in_array(er2_cap_key($seen), $mkeys[$id] ?? [], true)) {
+            elseif (in_array($id, $grp, true) && !in_array(er2_cap_key($seen), $mkeys[$id] ?? [], true)) {
                 foreach ($mkeys as $oid => $ks) if ($oid !== $id && in_array(er2_cap_key($seen), $ks, true) && er2_account_root($db, $oid) === er2_account_root($db, $id)) { $via = (string)$db['members'][$oid]['n']; break; }
             }
             if (isset($found[$id])) return;
-            $found[$id] = ['id' => $id, 'n' => (string)$db['members'][$id]['n'], 'seen' => $seen, 'where' => in_array($id, $inPart, true) ? 'group' : 'clan', 'src' => $src]
+            $found[$id] = ['id' => $id, 'n' => (string)$db['members'][$id]['n'], 'seen' => $seen, 'where' => in_array($id, $inPart, true) ? 'group' : (isset($mates[$id]) ? 'battle' : 'clan'), 'src' => $src]
+                + (isset($mates[$id]) ? ['part' => $mates[$id]] : [])
                 + ($via !== null ? ['via' => $via] : []);
         };
         // Pseudos hors clan déjà ajoutés à cette partie (par une capture précédente)
@@ -430,7 +475,16 @@ return [
             $id = er2_cap_best([$k], $gkeys) ?? er2_cap_best([$k], $mkeys, true);
             if ($id !== null) $add($id, $w, 'word');
         }
-        return ['found' => array_values($found), 'unknown' => array_values($none)];
+        $out = ['found' => array_values($found), 'unknown' => array_values($none)];
+        if (er2_battle_of($ev, $part) !== null) {
+            // Joueurs des autres escouades pas reconnus et sans présence saisie : le chef peut les noter absents (s'il a les 25 sur ses captures)
+            $out['unseen'] = [];
+            foreach ($mates as $id => $p) {
+                if (isset($found[$id]) || (string)(er2_map($db['presence'][$id][$ev['date']] ?? null)[$ev['keys']['p']] ?? '') !== '') continue;
+                $out['unseen'][] = ['id' => (string)$id, 'n' => (string)$db['members'][$id]['n'], 'part' => $p];
+            }
+        }
+        return $out;
     }],
 
     // Applique une lecture validée par le chef : présents (membres du clan), joueurs vus hors du groupe ajoutés à la partie,
@@ -461,10 +515,11 @@ return [
         $seen = $ctx->in['seen'] ?? [];
         if (!is_array($seen)) er2_fail(400, 'lecture invalide');
         $inPart0 = er2_group_ids($d, $ev, $part);
+        $mates = array_diff_key(er2_battle_mates($d, $ev, $part), array_flip($inPart0));   // autres escouades de la bataille (25v25)
         // manual : le chef ajoute lui-même un joueur venu dans sa partie (liste du clan ou saisie libre), sans capture à lire
         $manual = ($ctx->in['manual'] ?? false) === true;
         foreach ($ids as $id) {
-            if (in_array($id, $inPart0, true) || er2_is_officer($ctx->u) || $manual) continue;
+            if (in_array($id, $inPart0, true) || isset($mates[$id]) || er2_is_officer($ctx->u) || $manual) continue;
             $sv = $seen[$id] ?? null;
             if (!is_string($sv) || mb_strlen($sv) > 40 || !in_array(er2_cap_key($sv), er2_cap_mkeys($d['members'][$id]), true)) er2_fail(400, 'Ce joueur n\'a pas été lu sur la capture.');
         }
@@ -478,7 +533,14 @@ return [
         $owner = (string)($team ?? $part);
         $guestIds = er2_cap_guest_ids($d, $ev, $part); $ownIds = er2_cap_guest_ids($d, $ev, $part, true);
         $realIds = array_merge(er2_event_members($d, $ev, $part), er2_group_subs($d, $ev, $part));   // placés et remplaçants
+        $nMates = 0;
         foreach ($ids as $id) {
+            // Même bataille, autre escouade : présent dans le tableau de son équipe, sans ligne ajoutée ici ni remontée.
+            // Automatique : la saisie à la main de son chef d'escouade l'emporte.
+            if (isset($mates[$id])) {
+                if (er2_cap_auto($d, $id, $date, $pk, 'oui', er2_cap_owner_of($d, $ev, $id))) $nMates++;
+                continue;
+            }
             $cell = er2_map($d['presence'][$id][$date] ?? null);
             if (in_array($id, $inPart, true)) {
                 // Joueur de la partie, ou déjà ajouté par elle : comme une saisie de présences (sauf présence tenue par son équipe)
@@ -528,8 +590,8 @@ return [
         $absIds = $ctx->in['absentIds'] ?? [];
         if (!is_array($absIds) || count($absIds) > 60) er2_fail(400, 'liste invalide');
         foreach ($absIds as $id) {
-            if (!is_string($id) || !in_array($id, $realIds, true) || in_array($id, $ids, true)) continue;
-            if (er2_cap_auto($d, $id, $date, $pk, 'non', $owner)) $absent[] = $id;
+            if (!is_string($id) || in_array($id, $ids, true) || (!in_array($id, $realIds, true) && !isset($mates[$id]))) continue;
+            if (er2_cap_auto($d, $id, $date, $pk, 'non', isset($mates[$id]) ? er2_cap_owner_of($d, $ev, $id) : $owner)) $absent[] = $id;
         }
         if (count($list) > ER2_CAP_GUESTS) er2_fail(400, 'Trop de joueurs ajoutés à cette partie.');
         $d['capGuests'][$ev['key']][$part] = $list;
@@ -557,7 +619,7 @@ return [
         }
         $ctx->log('capture.apply', ['event' => $ev['key'], 'part' => $part, 'present' => count($ids), 'outside' => count($wrong), 'absent' => count($absent)]);
         $rows = er2_group_rows($d, $ev, $part);
-        return ['ok' => true, 'rows' => $rows, 'counts' => er2_group_counts($rows), 'outside' => $wrong, 'absent' => count($absent)];
+        return ['ok' => true, 'rows' => $rows, 'counts' => er2_group_counts($rows), 'outside' => $wrong, 'absent' => count($absent), 'mates' => $nMates];
     }],
 
     // Retire un joueur ajouté depuis une capture (erreur de lecture) ; la présence écrite par la capture est défaite
@@ -633,10 +695,11 @@ return [
             $rows = er2_group_rows($db, $ev, $part);
             if (!$rows && $team === null) continue;
             $lid = er2_part_leader($db, $ev, $part);
-            $r = $team !== null ? ($res[$team]['r'] ?? '') : ($res[$part]['r'] ?? '');
+            $bt = er2_battle_of($ev, $part);
+            $r = $bt !== null ? er2_battle_result($db, $ev, $bt) : ($team !== null ? ($res[$team]['r'] ?? '') : ($res[$part]['r'] ?? ''));
             $real = ['oui' => 0, 'non' => 0, 'sans' => 0];
             foreach ($rows as $x) $real[$x['real'] === '' ? 'sans' : $x['real']]++;
-            $teams[] = ['part' => $part, 'team' => $team, 'teamName' => $team !== null ? (string)($db['teams'][$team]['name'] ?? '') : '',
+            $teams[] = ['part' => $part, 'battle' => $bt, 'team' => $team, 'teamName' => $team !== null ? (string)($db['teams'][$team]['name'] ?? '') : '',
                 'leader' => $lid ? (string)$db['members'][$lid]['n'] : '',
                 'leaderId' => (string)($lid ?? ''),
                 'chiefEntry' => ['n' => $entries[$part]['n'] ?? 0, 'last' => $entries[$part]['last'] ?? 0, 'who' => $entries[$part]['who'] ?? ''],
@@ -665,6 +728,7 @@ return [
         usort($roster, fn($a, $b) => strcasecmp(er2_norm($a['n']), er2_norm($b['n'])));
         return ['events' => $list, 'event' => $ev['key'],
             'info' => ['key' => $ev['key'], 'label' => $ev['label'], 'date' => $ev['date'], 'time' => $ev['time'], 'cancelled' => $ev['cancelled']],
+            'battles' => array_map(fn($b) => er2_battle_info($db, $ev, $b), er2_battles($ev)), 'round' => er2_battles($ev) ? er2_round($db, $ev) : null,
             'teams' => $teams, 'roster' => $roster, 'classes' => array_values(er2_classes()), 'todo' => $todo];
     }],
 
@@ -709,6 +773,8 @@ return [
             $cell[$pk] = 'oui'; er2_cap_manual($cell, $pk);
             if (empty($cell['t'])) $cell['t'] = $owner;
             $d['presence'][$id][$date] = $cell;
+        } elseif (isset(er2_battle_mates($d, $ev, $part)[$id])) {             // autre escouade de la même bataille : présent chez elle
+            er2_cap_auto($d, $id, $date, $pk, 'oui', er2_cap_owner_of($d, $ev, $id));
         } elseif (!in_array($id, array_map(fn($g) => (string)($g['id'] ?? ''), $keep), true)) {
             $cell = er2_map($d['presence'][$id][$date] ?? null);
             $placed = er2_cap_placed($d, $ev, $id) !== null;
@@ -739,8 +805,9 @@ return [
         $part = er2_group_part($ctx, $ev, $scope, true);
         $rows = er2_group_rows($db, $ev, $part);
         $ok = count(array_filter($rows, fn($r) => $r['ann'] !== 'non'));
-        $n = max(1, (int)$ev['layout']['max'] - $ok);
-        $where = $part === 'T' ? 'le groupe' : "la partie $part";
+        $bt = er2_battle_of($ev, $part);
+        $n = max(1, ($bt !== null ? 8 : (int)$ev['layout']['max']) - $ok);
+        $where = $part === 'T' ? 'le groupe' : ($bt !== null ? "l'équipe $part (bataille $bt)" : "la partie $part");
         $text = "Renfort demandé : il manque $n joueur" . ($n > 1 ? 's' : '') . " dans $where de {$ev['label']} (" . er2_group_when($ev) . ").\n"
             . "Si tu es disponible, signale-toi à un officier.";
         return ['text' => $text, 'missing' => $n];

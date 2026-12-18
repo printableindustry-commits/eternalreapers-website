@@ -44,8 +44,9 @@ if (count($list) >= ER2_CAP_PER_EVENT) er2_fail(409, '80 captures au maximum par
 // Partie : 12 captures au plus ; un chef en dépose lui-même 2 au plus par partie et par événement (sa GdO)
 $officer = er2_is_officer($u);
 $uid = (string)$u['id'];
-$mineFull = fn($l) => !$officer && count(array_filter($l, fn($c) => ($c['part'] ?? '') === $part && ($c['by'] ?? '') === $uid)) >= ER2_CAP_PER_LEAD;
-$tooMany = 'Deux captures au maximum par GdO : supprimes-en une pour la remplacer.';
+$perLead = er2_cap_per_lead($ev, $part);
+$mineFull = fn($l) => !$officer && count(array_filter($l, fn($c) => ($c['part'] ?? '') === $part && ($c['by'] ?? '') === $uid)) >= $perLead;
+$tooMany = ($perLead === 2 ? 'Deux' : 'Quatre') . ' captures au maximum par GdO : supprimes-en une pour la remplacer.';
 if (count(array_filter($list, fn($c) => ($c['part'] ?? '') === $part)) >= ER2_CAP_PER_PART) er2_fail(409, '12 captures au maximum par partie.');
 if ($mineFull($list)) er2_fail(409, $tooMany);
 

@@ -66,7 +66,8 @@
     const teams=(data.teams||[]).map(t=>{
       const count=active.filter(m=>m.team===t.t).length, l=t.leader?byId[t.leader]:null;
       const leader=l&&l.a&&l.team===t.t?l:null;
-      return {t:t.t,name:t.name||'',count,leader,issue:count<TEAM_SIZE?'small':count>TEAM_SIZE?'big':null,noLeader:!leader};
+      const size=ER2.teamSize?ER2.teamSize(data,t.t):TEAM_SIZE;   // 9 pour l'équipe du chef de bataille
+      return {t:t.t,name:t.name||'',count,size,leader,issue:count<size?'small':count>size?'big':null,noLeader:!leader};
     });
 
     // Activité de chaque joueur actif
@@ -127,11 +128,11 @@
   const groupsOf=(items,key)=>{const m=new Map();items.forEach(x=>{const p=String(key(x)), i=p.indexOf('.'), k=i>0?p.slice(0,i):'~'+p;if(!m.has(k))m.set(k,[]);m.get(k).push(x)});return [...m.values()]};
   /** Case d'une équipe : code, nom, effectif sur 8, écart, chef manquant. */
   const teamTile=t=>{
-    const st=t.issue==='small'?'small':t.issue==='big'?'big':'ok', gap=Math.abs(t.count-TEAM_SIZE);
+    const st=t.issue==='small'?'small':t.issue==='big'?'big':'ok', gap=Math.abs(t.count-t.size);
     const note=t.issue==='small'?`${plural(gap,'place')} libre${gap>1?'s':''}`:t.issue==='big'?`${plural(gap,'joueur')} en trop`:'complète';
     return `<a class="hl-tile hl-${st}${t.noLeader?' hl-nolead':''}" href="#/members/groups" data-team="${esc(t.t)}" title="${esc(teamLabel(t)+' : '+t.count+' joueurs, '+note+(t.noLeader?', sans chef':''))}">
       <span class="hl-t1"><b>${esc(t.t)}</b>${t.name?`<span class="hl-tn">${esc(t.name)}</span>`:''}</span>
-      <span class="hl-t2"><b class="hl-cnt">${t.count}/${TEAM_SIZE}</b><small>${note}</small></span>
+      <span class="hl-t2"><b class="hl-cnt">${t.count}/${t.size}</b><small>${note}</small></span>
       ${t.noLeader?`<span class="hl-t3">${ui.badge('Sans chef','no')}</span>`:''}</a>`;
   };
   /** Joueurs silencieux par équipe (ordre des équipes, puis « Sans équipe »). */
@@ -166,7 +167,7 @@
         <section class="card hl-card hl-teams" data-x="hTeams">
           <div class="st-ch"><h2 class="ct">Équipes <small class="muted">${esc(teamSum(c))}</small></h2><a class="btn small" href="#/members/groups">Ouvrir les groupes</a></div>
           <div class="hl-tgrid">${groupsOf(c.teams,t=>t.t).map(g=>`<div class="hl-trow">${g.map(teamTile).join('')}</div>`).join('')}</div>
-          <p class="st-note">Effectif actuel de chaque équipe permanente, comparé à ${TEAM_SIZE} joueurs.</p>
+          <p class="st-note">Effectif actuel de chaque équipe permanente, comparé à ${TEAM_SIZE} joueurs (${TEAM_SIZE+1} pour l'équipe du chef de bataille).</p>
         </section>
         <div class="hl-pair">
           <section class="card hl-card" data-x="hAbs">

@@ -224,9 +224,20 @@ function er2_event_members(array $db, array $ev, string $part): array {
     return $out;
 }
 
-/** Parties visibles par une personne : officier = toutes ; chef permanent = la partie de son équipe ; chef à la volée = ses parties. */
+/** Parties visibles par une personne : officier = toutes ; chef permanent = la partie de son équipe ; chef à la volée = ses parties ;
+ *  chef de bataille (GdO en 25v25) = les trois parties de sa bataille, la sienne d'abord. */
 function er2_event_scope(array $db, array $ev, array $u): array {
     if (er2_is_officer($u)) return $ev['parts'];
+    $own = er2_event_scope_own($db, $ev, $u);
+    $b = er2_battle_led($db, (string)$u['id']);
+    if ($b === null) return $own;
+    $all = er2_battle_parts($ev, $b);
+    $mine = er2_part_of($db, $ev, (string)$u['id']);
+    if (!$own && $mine !== null && in_array($mine, $all, true)) $own = [$mine];
+    return array_values(array_unique(array_merge($own, $all)));
+}
+/** Périmètre hors rôle de chef de bataille. */
+function er2_event_scope_own(array $db, array $ev, array $u): array {
     if ($ev['mode'] === 'adhoc') {
         $out = [];
         foreach ($ev['leaders'] as $p => $id) if ($id === $u['id'] && in_array((string)$p, $ev['parts'], true)) $out[] = (string)$p;
@@ -245,6 +256,60 @@ function er2_member_status(array $db, array $ev, string $mid): string {
     $placed = er2_part_of($db, $ev, $mid) !== null;
     if ($placed) return 'placed';
     return $ev['vis'] === 'private' ? 'private' : 'notplanned';
+}
+
+/* ---------- GdO en 25v25 (patch 5.2) ----------
+ * À partir d'ER2_GDO25_START, les trois parties d'un niveau (8.1, 8.2, 8.3) jouent ensemble UNE bataille de 25 joueurs :
+ * trois escouades et un chef de bataille (le 25e, membre de l'une des trois). Les équipes, réponses et présences ne changent pas.
+ *  - db.battles['B8'] = id du chef de bataille ; il gère les trois parties de sa bataille (er2_event_scope) ;
+ *  - db.results[rk]['B8'] = résultat de la bataille (préfixe B : jamais confondu avec une équipe, ni avec un Rite du même jour) ;
+ *  - db.notes[rk]['round'] = issue de la guerre choisie par un officier en cas d'égalité 2-2.
+ * Les GdO d'avant gardent leurs 12 parties et leurs 12 résultats. */
+const ER2_GDO25_START = '2026-12-24';
+const ER2_BATTLES = ['8', '4', '2', '1'];
+const ER2_BATTLE_SIZE = 25;
+
+/** Niveau d'une équipe ou d'une partie : « 8.2 » → « 8 » ; null si ce n'est pas l'une des 12. */
+function er2_battle_tier(string $part): ?string { return in_array($part, ER2_PARTS_12, true) ? explode('.', $part)[0] : null; }
+/** Bataille jouée par une partie de cet événement, ou null (ancien format, Rite, autre type). */
+function er2_battle_of(array $ev, string $part): ?string {
+    return $ev['type'] === 'g' && $ev['date'] >= ER2_GDO25_START ? er2_battle_tier($part) : null;
+}
+/** Parties de l'événement qui jouent cette bataille. */
+function er2_battle_parts(array $ev, string $b): array {
+    return array_values(array_filter(array_map('strval', $ev['parts']), fn($p) => er2_battle_of($ev, $p) === $b));
+}
+/** Batailles de l'événement, dans l'ordre 8, 4, 2, 1 (liste vide : ancien format). */
+function er2_battles(array $ev): array { return array_values(array_filter(ER2_BATTLES, fn($b) => (bool)er2_battle_parts($ev, $b))); }
+/** Chef de bataille : membre actif d'une des trois équipes du niveau, ou null. */
+function er2_battle_leader(array $db, string $b): ?string {
+    $id = $db['battles']['B' . $b] ?? null;
+    $m = is_string($id) ? ($db['members'][$id] ?? null) : null;
+    return $m && !empty($m['a']) && er2_battle_tier((string)($m['team'] ?? '')) === $b ? $id : null;
+}
+/** Bataille dont ce membre est le chef, ou null. */
+function er2_battle_led(array $db, string $id): ?string {
+    foreach (ER2_BATTLES as $b) if (er2_battle_leader($db, $b) === $id) return $b;
+    return null;
+}
+/** Résultat d'une bataille : 'gagne', 'perdu' ou ''. */
+function er2_battle_result(array $db, array $ev, string $b): string {
+    $r = $db['results'][$ev['keys']['rk']]['B' . $b]['r'] ?? '';
+    return in_array($r, ['gagne', 'perdu'], true) ? $r : '';
+}
+/** Issue de la guerre : le clan qui gagne le plus de batailles l'emporte ; 2-2 se départage au score, lu en jeu par un officier.
+ *  ['won','lost','total','state' => 'gagne'|'perdu'|'egalite'|'']. */
+function er2_round(array $db, array $ev): array {
+    $bs = er2_battles($ev); $w = 0; $l = 0;
+    foreach ($bs as $b) { $r = er2_battle_result($db, $ev, $b); if ($r === 'gagne') $w++; elseif ($r === 'perdu') $l++; }
+    $half = count($bs) / 2; $state = '';
+    if ($bs && $w > $half) $state = 'gagne';
+    elseif ($bs && $l > $half) $state = 'perdu';
+    elseif ($bs && $w + $l === count($bs)) {
+        $n = $db['notes'][$ev['keys']['rk']]['round'] ?? '';
+        $state = in_array($n, ['gagne', 'perdu'], true) ? $n : 'egalite';
+    }
+    return ['won' => $w, 'lost' => $l, 'total' => count($bs), 'state' => $state, 'tie' => $bs && $w === $l && $w + $l === count($bs)];
 }
 
 /* ---------- absences et annonce effective ---------- */

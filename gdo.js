@@ -54,7 +54,7 @@
         <div><dt>Dernière saisie du chef</dt><dd>${c.n?esc(d(c.last)):'Aucune trace'}</dd></div>
         <div><dt>Enregistrements du chef</dt><dd>${c.n}</dd></div>
         <div><dt>Tableau</dt><dd>${t.real.oui} présent${t.real.oui>1?'s':''} · ${t.real.non} absent${t.real.non>1?'s':''} · <b>${t.real.sans}</b> non saisi${t.real.sans>1?'s':''} sur ${total}</dd></div>
-        <div><dt>Résultat</dt><dd>${t.result==='gagne'?'Gagné':t.result==='perdu'?'Perdu':'Non saisi'}</dd></div>
+        <div><dt>Résultat${t.battle?' de la bataille '+esc(t.battle):''}</dt><dd>${t.result==='gagne'?'Gagné':t.result==='perdu'?'Perdu':'Non saisi'}</dd></div>
       </dl>
       <div class="gdo-clog" data-x="clog"><div class="dc" data-x="ccal"></div><div><p class="muted gdo-clh" data-x="clhead">Historique des saisies du chef…</p><ul class="gdo-cl-list" data-x="cllist"></ul></div></div>
       <p class="hint">Ces traces viennent du journal des actions du site : les saisies faites avant la mise en ligne de ce suivi n'y figurent pas, et une saisie faite par un officier n'est pas comptée comme celle du chef.</p>`;
@@ -62,7 +62,8 @@
 
   function teamCard(t){
     const name=t.team!==null&&t.team!==undefined?`Équipe ${esc(t.team)}${t.teamName?' · '+esc(t.teamName):''}`:`Partie ${esc(t.part)}`;
-    const res=t.result==='gagne'?ui.badge('Gagné','ok'):t.result==='perdu'?ui.badge('Perdu','no'):ui.badge('Résultat non saisi','line','Sans résultat');
+    const wb=t.battle?'Bataille '+t.battle+' : ':'';
+    const res=t.result==='gagne'?ui.badge(wb+(wb?'gagnée':'Gagné'),'ok'):t.result==='perdu'?ui.badge(wb+(wb?'perdue':'Perdu'),'no'):wb?'':ui.badge('Résultat non saisi','line','Sans résultat');
     const rows=t.rows.map(r=>{
       const a=ANN[r.ann]||ANN[''], p=REAL[r.real]||REAL[''];
       const tag=r.sub?ui.badge('Remplaçant','gold','Rempl.'):r.ext?ui.badge('Non reconnu','no'):r.guest?ui.badge(r.locked?'Vu, présence tenue par son équipe':'Hors groupe','neutral','Hors groupe'):'';
@@ -83,7 +84,7 @@
     return `<section class="card gdo-team gdo-s-${st.k}${open?' open':''}" data-part="${esc(t.part)}" data-state="${st.todo?'todo':'ok'}">
       <button type="button" class="gdo-tile" data-x="toggle" aria-expanded="${open}" aria-controls="gdo-b-${esc(t.part)}" title="${esc(plain)}">
         <span class="gdo-t1"><b class="gdo-code">${esc(code)}</b>${t.teamName?`<span class="gdo-tn">${esc(t.teamName)}</span>`:''}<span class="gdo-chev" aria-hidden="true"></span></span>
-        <span class="gdo-t2">${st.badge}${t.result==='gagne'?ui.badge('Gagné','ok'):t.result==='perdu'?ui.badge('Perdu','no'):''}</span>
+        <span class="gdo-t2">${st.badge}${!t.battle&&t.result==='gagne'?ui.badge('Gagné','ok'):!t.battle&&t.result==='perdu'?ui.badge('Perdu','no'):''}</span>
         <span class="gdo-t3 muted"><span class="gdo-chef">${esc(t.leader||'Sans chef')}</span>${nc?`<span class="gdo-nc" title="${nc} capture${nc>1?'s':''}">${nc} capt.</span>`:''}</span>
       </button>
       <div class="gdo-body card" id="gdo-b-${esc(t.part)}"${open?'':' hidden'}>
@@ -102,17 +103,28 @@
     </section>`;
   }
 
+  const ROUND={gagne:['Guerre gagnée','ok'],perdu:['Guerre perdue','no'],egalite:['Égalité 2-2','neutral'],'':['Guerre non terminée','line']};
+  /** GdO en 25 contre 25 : les quatre batailles sur une ligne (résultat modifiable) et l'issue de la guerre. */
+  function battleBar(j){
+    if(!(j.battles||[]).length)return '';
+    const r=j.round, st=ROUND[r.state]||ROUND[''];
+    return `<section class="card gdo-bats"><div class="gdo-bath"><h2 class="ct">Batailles <small class="muted">25 contre 25</small></h2>
+        <span class="gdo-round">${ui.badge(st[0],st[1])} <span class="muted">${r.won} gagnée${r.won>1?'s':''} · ${r.lost} perdue${r.lost>1?'s':''} sur ${r.total}</span></span>
+        ${r.tie?'<span class="gdo-tie"><span class="muted">Départagée au score, le jeu affiche :</span><span data-x="tie"></span></span>':''}</div>
+      <div class="gdo-batl">${j.battles.map(b=>`<div class="gdo-bat" data-bat="${esc(b.id)}"><div class="gdo-b1"><b class="gdo-code">${esc(b.id)}</b><span class="gdo-chef">${esc(b.leader||'Sans chef de bataille')}</span></div>
+        <div class="gdo-b2 muted">${b.real.oui} présent${b.real.oui>1?'s':''}${b.real.sans?` · ${b.real.sans} non saisi${b.real.sans>1?'s':''}`:''}</div><div data-x="bres"></div></div>`).join('')}</div></section>`;
+  }
   /** Résumé de la GdO affichée et filtre des équipes. */
-  function sumBar(teams){
+  function sumBar(teams,bats){
     const st=teams.map(stateOf), n=k=>st.filter(x=>x.k===k).length, todo=st.filter(x=>x.todo).length;
-    const res=teams.filter(t=>t.result==='gagne'||t.result==='perdu').length, caps=teams.reduce((a,t)=>a+(t.captures||[]).length,0);
+    const of=(bats||[]).length?bats:teams, res=of.filter(t=>t.result==='gagne'||t.result==='perdu').length, caps=teams.reduce((a,t)=>a+(t.captures||[]).length,0);
     if(FILT==='todo'&&!todo)FILT='all';   // rien à compléter : on montre toutes les équipes
     const chip=(k,l,c)=>`<button type="button" data-filt="${k}" class="${FILT===k?'on':''}" aria-pressed="${FILT===k}">${l} <span class="gdo-n">${c}</span></button>`;
     return `<div class="gdo-sumbar">
       <ul class="gdo-kpis">
         <li class="${todo?'warn':'ok'}"><b>${todo}</b><span>tableau${todo>1?'x':''} à compléter</span></li>
         <li><b>${n('done')}</b><span>complet${n('done')>1?'s':''}</span></li>
-        <li><b>${res}/${teams.length}</b><span>résultats saisis</span></li>
+        <li><b>${res}/${of.length}</b><span>${of===teams?'résultats saisis':'batailles saisies'}</span></li>
         <li><b>${caps}</b><span>capture${caps>1?'s':''}</span></li>
       </ul>
       <div class="gdo-filt" role="group" aria-label="Afficher les équipes">${chip('todo','À compléter',todo)}${chip('done','Complètes',n('done'))}${chip('all','Toutes',teams.length)}</div>
@@ -151,7 +163,7 @@
     root.innerHTML=`<div class="gdo">
       <div class="gdo-bar"><label class="gfield"><span>GdO</span><select data-x="ev" aria-label="Choisir la GdO">${evs.map(e=>`<option value="${esc(e.key)}"${e.key===j.event?' selected':''}>${esc(e.label)} · ${esc(when(e))}</option>`).join('')}</select></label>
         <p class="muted gdo-help">Où en est chaque équipe sur cette GdO. Ouvre une équipe pour corriger ses présences, lire une capture ou voir celles déposées.</p></div>
-      ${j.teams.length?sumBar(j.teams)+`<div class="gdo-grid">${groups(j.teams).map(g=>`<div class="gdo-grp">${g.map(teamCard).join('')}</div>`).join('')}<p class="gdo-ok gdo-none" hidden>✓ Rien à afficher avec ce filtre.</p></div>`:'<p class="hint">Aucune équipe pour cette GdO.</p>'}
+      ${j.teams.length?battleBar(j)+sumBar(j.teams,j.battles)+`<div class="gdo-grid">${groups(j.teams).map(g=>`<div class="gdo-grp">${g.map(teamCard).join('')}</div>`).join('')}<p class="gdo-ok gdo-none" hidden>✓ Rien à afficher avec ce filtre.</p></div>`:'<p class="hint">Aucune équipe pour cette GdO.</p>'}
       ${otherCard(j.todo||[],j.event)}
     </div>`;
     const box=$('.gdo',root);
@@ -167,14 +179,33 @@
         if(parts?!parts.includes(t.part):t.part!==from&&ocr&&!ocr.hidden)return;
         c.replaceWith(ui.el(teamCard(t)));bindTeam(t);
       });
-      const sb=$('.gdo-sumbar',box);if(sb)sb.replaceWith(ui.el(sumBar(n.teams)));
+      const sb=$('.gdo-sumbar',box);if(sb)sb.replaceWith(ui.el(sumBar(n.teams,n.battles)));
+      const bb=$('.gdo-bats',box);if(bb&&n.battles.length){bb.replaceWith(ui.el(battleBar(n)));bindBattles(n)}
       const old=$('.gdo-other',box);if(old)old.replaceWith(ui.el(otherCard(n.todo||[],j.event)));
       applyFilt(box);
       if(ref)scrollBy(0,tile(ref).getBoundingClientRect().top-y0);       // la carte ne bouge pas à l'écran
       ER2.tblMore();
     };
     j.teams.forEach(bindTeam);
+    bindBattles(j);
     applyFilt(box);
+
+    /** Résultat de chaque bataille et, à 2-2, issue de la guerre : un clic enregistre, un second efface. */
+    function bindBattles(d){
+      const MAP={gagne:'oui',perdu:'non'}, BACK={oui:'gagne',non:'perdu'};
+      const put=(host,val,label,yes,no,send)=>{
+        const t=ui.presenceToggle(MAP[val]||'',async v=>{
+          $$('button',t).forEach(b=>b.disabled=true);
+          try{await send(BACK[v]||'');ui.toast('Résultat enregistré');await refresh(null,'')}
+          catch(e){t.set(MAP[val]||'');ui.toast(e.message,'err')}
+          finally{$$('button',t).forEach(b=>b.disabled=false)}
+        },{yes,no,label});
+        host.appendChild(t);
+      };
+      (d.battles||[]).forEach(b=>put($(`.gdo-bat[data-bat="${CSS.escape(b.id)}"] [data-x=bres]`,box),b.result,'Résultat de la bataille '+b.id,'Gagné','Perdu',result=>api('setResult',{event:j.event,part:'B'+b.id,result})));
+      const tie=$('[data-x=tie]',box);
+      if(tie)put(tie,d.round.state==='egalite'?'':d.round.state,'Issue de la guerre','Gagnée','Perdue',v=>api('setRound',{event:j.event,v}));
+    }
 
     /** Branche une carte d'équipe : onglets, présences modifiables par les officiers, lecture d'une capture, galerie. */
     function bindTeam(t){
@@ -232,7 +263,7 @@
         const open=oh.hidden;oh.hidden=!open;ob.setAttribute('aria-expanded',String(open));
         if(!open||oh.dataset.ready)return;
         oh.dataset.ready='1';
-        ER2.capRead(oh,{event:j.event,type:'g',part:t.part,rows:t.rows,result:t.result||'',capCount:(t.captures||[]).length,compact:true,
+        ER2.capRead(oh,{event:j.event,type:'g',part:t.part,battle:t.battle,rows:t.rows,result:t.result||'',capCount:(t.captures||[]).length,compact:true,
           guard:async()=>!edits()||ui.confirm('Des présences de cette équipe ne sont pas enregistrées. Continuer sans les enregistrer ?',{ok:'Continuer'}),
           setResult:t.team!==null&&t.team!==undefined?async result=>{await api('setResult',{event:j.event,team:t.team,result});t.result=result}:null,
           onApplied:()=>{delete EDIT[t.part];return refresh(null,t.part).then(()=>{const c=cardOf(root,t.part);if(c)$('.gdo-tile',c).scrollIntoView({block:'start'})})},

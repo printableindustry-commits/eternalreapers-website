@@ -25,6 +25,8 @@ function warView(root,me){
     <div class="tblwrap"><table class="grid wartable" data-x="tbl"></table></div>`;
   const x=n=>$(`[data-x=${n}]`,root);
   const other=()=>!!(data&&data.other);
+  /** Lignes du tableau des résultats : batailles (GdO en 25 contre 25), sinon équipes ou parties. */
+  const resList=()=>data.battles||data.teams;
 
   function drawCal(){
     x('title').textContent=MOIS[m]+' '+y;
@@ -54,7 +56,7 @@ function warView(root,me){
     if(other())bits.push(`${esc(data.label)} : <b>${n('ae','oui')}</b> annoncés, <b>${n('pe','oui')}</b>/${cur.length} présents`);
     if(data.gdo)bits.push(`GDO : <b>${n('ag','oui')}</b> annoncés, <b>${n('p','oui')}</b>/${cur.length} présents`);
     if(data.rite)bits.push(`Rite : <b>${n('ar','oui')}</b> annoncés, <b>${n('v','oui')}</b>/${cur.length} présents`);
-    bits.push(`Victoires <b>${data.teams.filter(t=>t.res==='gagne').length}</b> · Défaites <b>${data.teams.filter(t=>t.res==='perdu').length}</b>`);
+    bits.push(`${data.battles?'Batailles gagnées':'Victoires'} <b>${resList().filter(t=>t.res==='gagne').length}</b> · ${data.battles?'perdues':'Défaites'} <b>${resList().filter(t=>t.res==='perdu').length}</b>`);
     x('sum').innerHTML=bits.join(' &nbsp;|&nbsp; ');
   }
   function drawRows(){
@@ -71,9 +73,9 @@ function warView(root,me){
   }
   function draw(){
     x('when').textContent=fmt(sel,true)+(other()?' · '+data.label:'');
-    x('resHead').textContent=other()?'Partie':'Équipe';
-    x('res').innerHTML=data.teams.map(t=>`<tr data-team="${esc(t.t)}"><td class="tm">${esc(t.t)}</td><td class="pl">${esc(t.chef||'—')}</td><td class="c">
-      <select class="${t.res==='gagne'?'oui':t.res==='perdu'?'non':''}" aria-label="Résultat ${esc(t.t)}">${[['','—'],['gagne','Gagné'],['perdu','Perdu']].map(([o,l])=>`<option value="${o}"${o===t.res?' selected':''}>${l}</option>`).join('')}</select></td></tr>`).join('');
+    x('resHead').textContent=data.battles?'Bataille':other()?'Partie':'Équipe';
+    x('res').innerHTML=resList().map(t=>`<tr data-team="${esc(t.t)}"><td class="tm">${esc(data.battles?t.t.slice(1):t.t)}</td><td class="pl">${esc(t.chef||'—')}</td><td class="c">
+      <select class="${t.res==='gagne'?'oui':t.res==='perdu'?'non':''}" aria-label="Résultat ${esc(t.label||t.t)}">${[['','—'],['gagne','Gagné'],['perdu','Perdu']].map(([o,l])=>`<option value="${o}"${o===t.res?' selected':''}>${l}</option>`).join('')}</select></td></tr>`).join('');
     x('filter').innerHTML=`<option value="">${other()?'Toutes les parties':'Toutes les équipes'}</option>`+data.teams.map(t=>`<option value="${esc(t.t)}"${t.t===filter?' selected':''}>${other()?'Partie':'Équipe'} ${esc(t.t)}</option>`).join('');
     if(officer){$('#wClan',root).value=data.note.clan||'';$('#wNote',root).value=data.note.note||''}
     drawRows();sum();
@@ -120,7 +122,7 @@ function warView(root,me){
   x('next').onclick=()=>{if(++m>11){m=0;y++}drawCal()};
   x('filter').onchange=e=>{filter=e.target.value;drawRows();sum()};
   x('res').addEventListener('change',async e=>{
-    const tr=e.target.closest('tr'), t=data.teams.find(a=>a.t===tr.dataset.team), res=e.target.value;
+    const tr=e.target.closest('tr'), t=resList().find(a=>a.t===tr.dataset.team), res=e.target.value;
     const body=other()?{event:data.event,part:t.t,team:t.t,result:res}:{date:data.date,team:t.t,result:res};
     if(await save('setResult',body)){t.res=res;if(res&&!other())dates.add(data.date);drawCal()}
     draw();

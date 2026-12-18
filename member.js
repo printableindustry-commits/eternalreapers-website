@@ -83,6 +83,7 @@ function mbMainCard(ev,me,isNext){
     body=`<div class="ou-facts">
       <div class="ou-fact"><span>Ton placement</span><b data-x="part">${esc(mbPart(ev.part))}${ev.partName?`<small> · ${esc(ev.partName)}</small>`:''}</b></div>
       <div class="ou-fact"><span>Ton chef de groupe</span><b data-x="leader">${ev.leader?esc(ev.leader):'<small>Pas encore désigné</small>'}</b></div>
+      ${ev.battle?`<div class="ou-fact ou-bat"><span>Ta bataille · 25 contre 25</span><b data-x="battle">Bataille ${esc(ev.battle)}<small> · ${esc((ev.battleParts||[]).join(', '))}</small></b><p class="hint">Chef de bataille : ${ev.battleLeader?`<b>${esc(ev.battleLeader)}</b>`:'pas encore désigné'}</p></div>`:''}
     </div>`;
   }else if(ev.st==='private'){
     body=`<div class="ou-none" data-x="private"><b>Événement privé</b><p>Tu n'es pas placé sur cet événement : seuls les joueurs placés voient le détail.</p></div>`;
@@ -341,7 +342,7 @@ async function mbChefCard(host,me,want){
   });
   // Remplir avec une capture (capread.js) : lecture sur l'appareil, le chef relit puis valide
   const ocr=x('crOcr');
-  if(ocr)ER2.capRead(ocr,{event:ev.key,type:ev.type,part:g.part,rows:g.rows,result:g.result,capCount:+g.captures||0,compact:true,guard:unsaved,
+  if(ocr)ER2.capRead(ocr,{event:ev.key,type:ev.type,part:g.part,battle:g.battle,rows:g.rows,result:g.result,capCount:+g.captures||0,compact:true,guard:unsaved,
     setResult:g.team?async result=>{await api('setResult',{event:ev.key,team:g.team,result});g.result=result}:null,
     onApplied:()=>mbChefCard(host,me,ev.key).then(()=>{const t=$('.cr-sub',host);if(t)t.scrollIntoView({block:'start',behavior:'smooth'})}),
     onPreview:p=>{

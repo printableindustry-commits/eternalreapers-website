@@ -105,6 +105,17 @@ ER2.slots=cell=>{const o={};for(const k in cell||{})if(ER2.slotKeys.test(k))o[k]
  * ou 'settings:<id>' (section de Paramètres).
  * Lu à l'affichage (ordre de chargement des scripts sans importance) ; retirer une entrée suffit pour réafficher.
  */
+/** GdO en 25 contre 25 : batailles et issue de la guerre (miroir de er2_round). null si aucun résultat de bataille à cette date. */
+ER2.round=(data,date)=>{
+  const r=((data.results||{})[date])||{}, list=['8','4','2','1'].map(b=>({b,r:(r['B'+b]||{}).r||''}));
+  const won=list.filter(x=>x.r==='gagne').length, lost=list.filter(x=>x.r==='perdu').length;
+  if(!won&&!lost)return null;
+  const n=(((data.notes||{})[date])||{}).round;
+  return {list,won,lost,state:won>2?'gagne':lost>2?'perdu':won===2&&lost===2?(n==='gagne'||n==='perdu'?n:'egalite'):''};
+};
+ER2.ROUND={gagne:'Guerre gagnée',perdu:'Guerre perdue',egalite:'Égalité, à départager',"":'Guerre en cours'};
+/** Places d'une équipe : 8, et une de plus si elle compte le chef de bataille (25e joueur : 3 × 8 + 1). */
+ER2.teamSize=(data,t)=>8+((data.battles||[]).some(b=>{const m=b.leader&&(data.members||[]).find(x=>x.id===b.leader);return m&&m.a&&m.team===t})?1:0);
 ER2.hidden=new Set();
 function makeRegistry(kind){
   const map=new Map();

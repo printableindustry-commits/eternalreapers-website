@@ -278,3 +278,16 @@ p.gdo-other{margin-top:18px}
 }
 /* téléphone : lignes du tableau ouvert plus basses (boutons de 36 px, encore faciles à toucher) */
 @media(max-width:759px){html[data-theme=nouveau] .gdo-body .gtbl.gdo-tbl td{padding-top:2px;padding-bottom:2px;height:auto}html[data-theme=nouveau] .gdo-body .gtbl.gdo-tbl tr{padding-top:4px;padding-bottom:4px}html[data-theme=nouveau] .gdo-body .toggle-pa button{min-height:36px;padding:2px 10px}}
+
+/* GdO en 25 contre 25 : quatre batailles sur une ligne, issue de la guerre */
+.gdo-bats{margin:0 0 14px;padding:12px 16px}
+.gdo-bath{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:10px}
+.gdo-bath .ct{margin:0;font-size:17px}
+.gdo-tie{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px}
+.gdo-batl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gdo-bat{display:flex;flex-direction:column;gap:5px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--sunk)}
+.gdo-b1{display:flex;align-items:baseline;gap:8px;min-width:0;font-size:13.5px}
+.gdo-b2{font-size:12.5px}
+.gdo-bats .toggle-pa{display:flex;gap:4px}
+.gdo-bats .toggle-pa button{flex:1;min-width:0;min-height:32px;padding:3px 8px;font-size:13px}
+@media(max-width:759px){.gdo-bats{padding:10px}.gdo-batl{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.gdo-bats .toggle-pa button{min-height:36px}}

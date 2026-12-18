@@ -16,6 +16,15 @@ function grpTitle(g){
   const part=`<em class="gpart"><span class="l-long">${esc(p.l)}</span><span class="l-short">${esc(p.s)}</span></em>`;
   return name?`Groupe ${esc(name)} · ${part}`:part;
 }
+/** GdO en 25 contre 25 : la bataille commune aux trois équipes, sur une carte compacte. */
+function grpBattle(b,part,upcoming){
+  const k=upcoming?b.ann:b.real;
+  const n=upcoming?[[k.oui,'annoncés présents'],[k.pas_sur,'pas sûrs'],[k.non,'absents'],[k.sans,'sans réponse']]:[[k.oui,'présents'],[k.non,'absents'],[k.sans,'non saisis']];
+  return `<section class="card gbat" data-x="battle"><div class="gbat-h"><h2 class="ct">Bataille ${esc(b.id)} <small class="muted">25 contre 25</small></h2>
+      <span>Chef de bataille : ${b.leader?`<b>${esc(b.leader)}</b>`:'<span class="muted">pas encore désigné</span>'}</span></div>
+    <ul class="gbat-p">${b.parts.map(p=>`<li class="${p.part===part?'me':''}"><b>${esc(p.part)}</b><span>${esc(p.leader||'Sans chef')}</span><small class="muted">${p.n} j.</small></li>`).join('')}</ul>
+    <p class="gbat-n"><b>${b.total}/${b.size}</b> placés · ${n.filter((x,i)=>!i||x[0]).map(x=>`<b>${x[0]}</b> ${x[1]}`).join(' · ')}</p></section>`;
+}
 function grpEvLabel(e){return `${e.label} · ${ui.fmtEvent(e)}${e.cancelled?' (annulé)':''}`}
 
 async function groupView(root,ctx){
@@ -60,6 +69,7 @@ async function groupView(root,ctx){
         <h1 class="vt">${grpTitle(g)}</h1>${g.leader?`<p class="glead muted">Chef : ${esc(g.leader)}</p>`:''}${closed&&!info.cancelled?'<p class="glead muted" data-x="locked">Le délai de saisie est passé. Pour corriger une présence ou le résultat, demande à un officier.</p>':''}</div>
       <div class="gpills" data-x="pills"${upcoming?' hidden':''}>${pills}</div>
     </div>
+    ${g.battle?grpBattle(g.battle,g.part,upcoming):''}
     </div>
     <section class="card gcal" data-x="cal"></section></div>
     <div class="sb-box" data-x="subsBox" hidden></div>
@@ -88,7 +98,7 @@ async function groupView(root,ctx){
         <section class="card gmine" data-x="mine" hidden></section>
         ${hasOcr&&(!upcoming||isChief)&&(!closed||+g.captures)?`<section class="card gocr gcapcard" data-x="ocr"><h2 class="ct">Captures d'écran</h2>${closed?'':'<div data-x="ocrRead"></div>'}<div class="ocr-kept" data-x="ocrCaps"></div></section>`:''}
         ${hasCap?`<section class="card gcaps only-desktop" data-x="caps"></section>`:''}
-        ${(g.team||info.mode==='adhoc')&&!upcoming?`<section class="card gres"><h2 class="ct">Résultat de la partie</h2><div data-x="res"></div></section>`:''}
+        ${(g.team||info.mode==='adhoc')&&!upcoming?`<section class="card gres"><h2 class="ct">Résultat de la ${g.battle?'bataille '+esc(g.battle.id):'partie'}</h2>${g.battle?'<p class="muted gres-n">Un seul résultat pour les trois équipes.</p>':''}<div data-x="res"></div></section>`:''}
       </div>
     </div>
     ${isChief&&!closed?`<section class="card grel grel-wide" data-x="rel"></section>`:''}</div>`;
@@ -200,7 +210,7 @@ async function groupView(root,ctx){
       const body=info.mode==='adhoc'?{event:g.event,part:g.part,result}:{event:g.event,team:g.team,result};
       try{await api('setResult',body);last=result;ui.toast(result?'Résultat enregistré : '+(result==='gagne'?'gagné':'perdu'):'Résultat effacé')}
       catch(e){t.set(map[last]||'');ui.toast(e.message,'err')}
-    },{yes:'Gagné',no:'Perdu',label:'Résultat de la partie'});
+    },{yes:'Gagné',no:'Perdu',label:g.battle?'Résultat de la bataille':'Résultat de la partie'});
     setRes=async result=>{
       await api('setResult',info.mode==='adhoc'?{event:g.event,part:g.part,result}:{event:g.event,team:g.team,result});
       last=result;g.result=result;t.set(map[result]||'');
@@ -274,7 +284,7 @@ async function groupView(root,ctx){
   const tmr=(()=>{const t=new Date((ctx&&ctx.me&&ctx.me.today||info.date)+'T12:00:00');t.setDate(t.getDate()+1);return t.toISOString().slice(0,10)})();
   const today=(ctx&&ctx.me&&ctx.me.today)||'';
   const played=g.events.filter(e=>!e.cancelled&&today&&e.date<=today).slice(-1)[0];
-  if(ocrRead)ER2.capRead(ocrRead,{event:g.event,type:info.type,part:g.part,rows:g.rows,result:g.result,capCount:+g.captures||0,setResult:setRes,compact:true,
+  if(ocrRead)ER2.capRead(ocrRead,{event:g.event,type:info.type,part:g.part,battle:g.battle,rows:g.rows,result:g.result,capCount:+g.captures||0,setResult:setRes,compact:true,
     future:info.date>tmr,lastPlayed:played?{key:played.key,label:ui.fmtDay(played.date).toLowerCase()}:null,onSwitch:k=>go(k),
     guard:async()=>!GRP.dirty||ui.confirm('Des présences ne sont pas enregistrées. Continuer sans les enregistrer ?',{ok:'Continuer'}),
     onApplied:()=>{GRP.dirty=null;ER2.render({nav:true})},

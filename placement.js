@@ -58,7 +58,8 @@ function placementTeams(v,ctx){
           <div class="plv-mlist" data-x="mlist"></div>
         </div>
       </aside>
-      <div class="plv-grid" data-x="teams"></div>
+      <div class="plv-main"><section class="card plv-bat" data-x="bat" aria-label="Chefs de bataille"></section>
+      <div class="plv-grid" data-x="teams"></div></div>
     </div>`;
   const list=$('.plv-list',v), mlist=$('[data-x=mlist]',v), grid=$('[data-x=teams]',v), form=$('[data-x=new]',v);
 
@@ -87,12 +88,23 @@ function placementTeams(v,ctx){
     $('[data-x=count]',v).textContent=`${rows.length} affiché${rows.length>1?'s':''} · ${a.length} membre${a.length>1?'s':''}, dont ${none} sans équipe`;
     $('[data-x=hcount]',v).textContent=`${a.length} · ${none} sans équipe`;
   }
+  /** Chefs de bataille (GdO en 25 contre 25) : un par niveau, choisi dans ses trois équipes. */
+  function drawBattles(){
+    const box=$('[data-x=bat]',v), list=D().battles||[];
+    box.hidden=!list.length;if(!list.length)return;
+    box.innerHTML=`<div class="plv-bh"><h2 class="ct">Chefs de bataille</h2><span class="muted">25 contre 25, dès le 24 décembre : le 25<sup>e</sup> joueur, il gère les trois équipes de sa bataille.</span></div>
+      <div class="plv-bl">${list.map(x=>{
+        const ms=act().filter(m=>(m.team||'').startsWith(x.b+'.')).sort((a,b)=>a.team.localeCompare(b.team)||byName(a,b)), n=ms.length;
+        return `<label class="plv-b"><span><b>Bataille ${esc(x.b)}</b><small class="plv-cnt${n<25?' low':n>25?' high':''}">${n}/25</small></span>
+          <select data-bat="${esc(x.b)}" aria-label="Chef de la bataille ${esc(x.b)}"><option value="">Pas de chef</option>${ms.map(m=>`<option value="${esc(m.id)}"${m.id===x.leader?' selected':''}>${esc(m.n)} · ${esc(m.team)}</option>`).join('')}</select></label>`}).join('')}</div>`;
+  }
   function drawBoard(){
+    drawBattles();
     const q=norm(PLV.q.trim()), free=act().filter(m=>!m.team).sort(byName);
     grid.innerHTML=teams().map(x=>{
-      const l=lead(x.t), ms=inTeam(x.t).sort((a,b)=>(b.id===l)-(a.id===l)||byName(a,b)), n=ms.length;
+      const l=lead(x.t), ms=inTeam(x.t).sort((a,b)=>(b.id===l)-(a.id===l)||byName(a,b)), n=ms.length, sz=ER2.teamSize(D(),x.t);
       return `<section class="team plv-team" data-t="${esc(x.t)}" data-drop="${esc(x.t)}">
-        <h3><span class="plv-tn">Équipe ${esc(x.t)}${x.name?`<span class="plv-gn">${esc(x.name)}</span>`:''}</span><small class="plv-cnt${n<8?' low':n>8?' high':''}" title="8 joueurs par équipe">${n}/8</small><button type="button" class="plv-edit" data-a="editTeam" title="Modifier le nom et le chef" aria-label="Modifier l'équipe ${esc(x.t)}">✎</button></h3>
+        <h3><span class="plv-tn">Équipe ${esc(x.t)}${x.name?`<span class="plv-gn">${esc(x.name)}</span>`:''}</span><small class="plv-cnt${n<sz?' low':n>sz?' high':''}" title="${sz===8?'8 joueurs par équipe':'8 joueurs et le chef de bataille'}">${n}/${sz}</small><button type="button" class="plv-edit" data-a="editTeam" title="Modifier le nom et le chef" aria-label="Modifier l'équipe ${esc(x.t)}">✎</button></h3>
         ${ms.map(m=>{const on=m.id===l;return `<div class="plv-row${on?' lead':''}${q&&matches(m,q)?' hit':''}" data-id="${esc(m.id)}">${grip(m)}
           <button type="button" class="star${on?' on':''}" data-a="leader" aria-pressed="${on}" title="${on?'Chef d\'équipe (clique pour retirer le rôle)':'Nommer chef d\'équipe'}" aria-label="${on?'Retirer le rôle de chef à':'Nommer chef'} ${esc(m.n)}">♛</button>
           ${nameCell(m)}${fields(m)}
@@ -154,6 +166,7 @@ function placementTeams(v,ctx){
   v.addEventListener('change',e=>{
     const el=e.target;
     if(el.matches('[data-x=f]')){PLV.f=el.value;drawList();return}
+    if(el.matches('[data-bat]')){op('setBattleLeader',{battle:el.dataset.bat,id:el.value||null});return}
     if(el.matches('[data-add]')){if(el.value)move(el.value,el.closest('[data-t]').dataset.t);return}
     const f=el.dataset.f, host=f&&el.closest('[data-id]'), m=host&&get(host.dataset.id);if(!m)return;
     if(f==='t')return move(m.id,el.value);

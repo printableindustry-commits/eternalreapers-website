@@ -26,6 +26,7 @@ const ER2_ACT_MAP = [
     'resolveDetection' => ['captures', 'a traité une détection'], 'validateDetections' => ['captures', 'a validé des détections'],
     'move' => ['equipes', 'a déplacé un joueur'], 'place' => ['equipes', 'a placé un joueur'], 'addPart' => ['equipes', 'a ajouté une partie'], 'removePart' => ['equipes', 'a retiré une partie'],
     'assignPart' => ['equipes', 'a réaffecté une partie'], 'setPartLeader' => ['equipes', 'a changé un chef de partie'], 'setLeader' => ['equipes', 'a changé un chef de groupe'],
+    'setBattleLeader' => ['equipes', 'a changé un chef de bataille'], 'setRound' => ['presences', 'a saisi l\'issue d\'une guerre'],
     'updateTeam' => ['equipes', 'a modifié un groupe'], 'placementMode' => ['equipes', 'a changé le mode de placement'], 'groupReset' => ['equipes', 'a réinitialisé un groupe'],
     'draftSet' => ['equipes', 'a modifié le brouillon d\'équipes'], 'draftReset' => ['equipes', 'a effacé le brouillon d\'équipes'], 'draftApply' => ['equipes', 'a appliqué le brouillon d\'équipes'],
     'addMember' => ['membres', 'a ajouté un membre'], 'updateMember' => ['membres', 'a modifié une fiche'], 'removeMember' => ['membres', 'a retiré un membre'], 'restoreMember' => ['membres', 'a réintégré un membre'],

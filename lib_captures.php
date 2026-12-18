@@ -10,6 +10,7 @@ const ER2_CAP_MAX_SIDE = 4096;
 const ER2_CAP_MAX_PIXELS = 16 * 1024 * 1024;        // anti-bombe de décompression
 const ER2_CAP_PER_PART = 12;
 const ER2_CAP_PER_LEAD = 2;                          // captures déposées par un chef pour sa partie, par événement (officiers : non concernés)
+const ER2_CAP_PER_LEAD25 = 4;                        // GdO en 25v25 : le tableau de 25 joueurs demande plusieurs captures
 const ER2_CAP_PER_EVENT = 80;
 const ER2_CAP_TOTAL = 300 * 1024 * 1024;            // dossier data/captures
 const ER2_CAP_RATE = [30, 600];                     // envois par uid
@@ -40,6 +41,9 @@ function er2_cap_part_name(array $db, array $ev, string $part): string {
     $t = er2_part_team($db, $ev, $part);
     return $t !== null ? (string)($db['teams'][$t]['name'] ?? '') : '';
 }
+
+/** Captures qu'un chef peut déposer pour une partie de cet événement. */
+function er2_cap_per_lead(array $ev, string $part): int { return er2_battle_of($ev, $part) !== null ? ER2_CAP_PER_LEAD25 : ER2_CAP_PER_LEAD; }
 
 /** Parties visibles par cette personne pour cet événement (officier : toutes). */
 function er2_cap_scope(array $db, array $ev, array $u): array { return er2_event_scope($db, $ev, $u); }
