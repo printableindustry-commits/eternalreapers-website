@@ -237,6 +237,8 @@ function openMeMenu(){
       if(PAGE==='chef'){if(shell&&shell.roles.includes('chief'))items.push(['Guerres','#/guerres'])}
       else if(me.user.role==='chef'||(me.leadsEvents||[]).length)items.push(['Chef de guerre','chef.html']);
     }
+    // Guide de l'espace ouvert (wiki avec captures)
+    items.push(['Aide (guide)','wiki/guide-'+(PAGE==='membre'?'membre':PAGE==='chef'?'chef':'officiers')+'.html']);
     m.insertAdjacentHTML('beforeend',items.map(([l,h])=>`<a href="${esc(h)}" role="menuitem">${esc(l)}</a>`).join(''));
     // Mot de passe personnel : le choisir (s'il manque) ou le changer ; la carte s'ouvre en haut de la page
     if(!officer&&me.loginId){
@@ -542,6 +544,28 @@ async function livePulse(){
 setInterval(livePulse,LIVE_MS);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(livePulse,300)});
 document.addEventListener('er2:render',()=>{liveBase()});
+
+/* ---------- Appli installée : jamais à réinstaller, et fermée dès que la personne quitte le clan ----------
+ * Au retour sur l'appli (et toutes les 5 min à l'écran) : 1. session coupée côté serveur (membre retiré, nouveau code) → api()
+ * recharge la page, qui repasse en invité ; 2. des fichiers plus récents sont en ligne (?v= de la page) → la page se recharge,
+ * jamais pendant une saisie, et une seule fois par version. */
+let verAt=0;
+async function appCheck(){
+  if(document.hidden||!shell||!shell.rendered)return;
+  if(ER2.me)try{await api('pulse')}catch(e){if(e.status===401)return}
+  if(Date.now()-verAt<60000||liveBusy())return;
+  verAt=Date.now();
+  try{
+    const r=await fetch(location.pathname,{cache:'no-store'});if(!r.ok)return;
+    const html=await r.text(), have=new Set($$('script[src],link[href]').map(x=>x.getAttribute('src')||x.getAttribute('href')));
+    const neuf=[...html.matchAll(/(?:src|href)="([^"]+\?v=[^"]+)"/g)].map(m=>m[1]).filter(u=>!have.has(u)).join(' ');
+    if(!neuf||liveBusy()||sessionStorage.getItem('er2.maj')===neuf)return;
+    sessionStorage.setItem('er2.maj',neuf);location.reload();
+  }catch(e){}                                            // hors ligne : on réessaiera
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(appCheck,300)});
+addEventListener('pageshow',e=>{if(e.persisted)appCheck()});
+setInterval(appCheck,300000);
 
 /** Barre du haut sans onglets (invité, erreur, page refusée). */
 function drawGuestBar(){

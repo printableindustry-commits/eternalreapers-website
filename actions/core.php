@@ -620,6 +620,11 @@ return [
         if (isset($ctx->in['n'])) {
             $n = er2_core_name($d, $ctx->in['n'], $m['id']);
             if ($n !== $m['n']) unset($d['members'][$m['id']]['o'], $d['members'][$m['id']]['k']);
+            // Changement de pseudo : l'ancien reste connu (connexion, captures, imports)
+            if (er2_norm($n) !== er2_norm($m['n'])) {
+                $aka = array_filter(er2_map($m['aka'] ?? null), fn($a) => is_string($a) && er2_norm($a) !== er2_norm($n) && er2_norm($a) !== er2_norm($m['n']));
+                $d['members'][$m['id']]['aka'] = array_slice(array_merge(array_values($aka), [(string)$m['n']]), -10);
+            }
             $d['members'][$m['id']]['n'] = $n;
         }
         if (isset($ctx->in['c'])) $d['members'][$m['id']]['c'] = $ctx->pick('c', er2_classes());

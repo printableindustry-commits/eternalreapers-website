@@ -86,5 +86,13 @@ with Site() as site:
     t('tâche planifiée : tous les autres',j['ok'] and j.get('passwords')==15 and lents()==21 and not j.get('errors'),q.stdout+q.stderr)
     r=P(site)('login',n=n(25),code='Ancien-ID 25');t('compte passé par la tâche planifiée : entre',r[0]==200,r)
     avant=site.lire('db');q=subprocess.run([PHP,site.dir+'/cron.php'],capture_output=True,text=True,env=ENV);t('rien à refaire ensuite','passwords' not in json.loads(q.stdout) and site.lire('db')==avant,q.stdout)
+    # membre retiré du clan : déconnecté partout, et ne peut plus revenir
+    clear()
+    d=site.lire('db');d['members']['m50'].update(pin='5050',login=d['members']['m50']['n']);d['members']['m50'].pop('lid',None);site.ecrire('db',d)
+    x=P(site);code=d['members']['m50']['n']+'-5050';x('login',code=code)
+    t('avant le départ : connecté',x.who()=='m50')
+    r=site.api('admin','removeMember',id='m50');t('retrait du clan',r[0]==200,r[0])
+    for a in ('me','pulse'): r=x(a);t('après le départ : '+a+' refusé',r[0]==401,r)
+    r=P(site)('login',code=code);t('après le départ : plus de connexion',r[0]==401,r)
     t('aucune erreur PHP',not site.erreurs_php(),site.erreurs_php()[:3])
 raise SystemExit(t.fin())

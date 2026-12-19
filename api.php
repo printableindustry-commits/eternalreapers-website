@@ -7,7 +7,7 @@ require __DIR__ . '/lib_events.php';
 require __DIR__ . '/lib_api.php';
 if (is_file(__DIR__ . '/lib_notify.php')) require_once __DIR__ . '/lib_notify.php';
 
-const ER2_MODULES = ['core', 'public', 'member', 'group', 'events', 'placement', 'members', 'stats', 'captures', 'notify', 'settings', 'reports', 'subs', 'badges', 'archive', 'allies', 'draft', 'workbook', 'activity'];
+const ER2_MODULES = ['core', 'public', 'member', 'group', 'events', 'placement', 'members', 'stats', 'captures', 'notify', 'settings', 'reports', 'subs', 'badges', 'archive', 'allies', 'draft', 'workbook', 'activity', 'transfer'];
 
 /** Registre des actions de tous les modules ; une action déclarée deux fois est une erreur (conflit entre lots). */
 function er2_actions(): array {

@@ -196,7 +196,7 @@ p.cr-sub .gcount{color:var(--muted);font-size:12.5px;font-variant-numeric:tabula
 /* Événements : avec quel personnage (compte avec rerolls) */
 .evch{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 4px}
 .ev-page .evch{grid-column:2}
-@media(max-width:420px){.ev-page .evch{grid-column:1}}
+@media(max-width:520px){.ev-page .evch{grid-column:1}}
 .ou-next .evch{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .evch-l{font-size:13px;color:var(--muted);margin-right:2px}
 .evch-b{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--sunk);color:var(--text);font:inherit;font-size:13px;cursor:pointer;max-width:100%}

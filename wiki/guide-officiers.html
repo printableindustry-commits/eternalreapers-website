@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guide des officiers · Eternal Reapers</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+:root{--bg:#0e0c0b;--card:#1a1715;--line:#3a3128;--gold:#d8b46a;--text:#ece4d6;--muted:#a89c8a;--red:#e51e25}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--gold)}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);background:#141110;position:sticky;top:0;z-index:2}
+header img{width:40px;height:40px;border-radius:8px}
+header b{font:600 20px/1.1 Georgia,"Times New Roman",serif;letter-spacing:.04em;color:var(--gold);font-variant:small-caps}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font:600 32px/1.15 Georgia,serif;color:var(--text);margin:8px 0 6px;font-variant:small-caps}
+h2{font:600 24px/1.2 Georgia,serif;color:var(--gold);margin:0 0 4px;font-variant:small-caps}
+.lead{color:var(--muted);margin:0 0 18px;max-width:70ch}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+nav.tabs a{padding:9px 16px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--text);background:var(--card)}
+nav.tabs a:hover,nav.tabs a:focus-visible{border-color:var(--gold);color:var(--gold)}
+section.space{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:0 0 22px;scroll-margin-top:80px}
+.who{color:var(--muted);margin:0 0 16px}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+ol.steps li{display:flex;flex-direction:column;gap:10px}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;flex:none}
+.st{display:flex;gap:10px;align-items:flex-start;min-height:3.2em}
+.st p{margin:3px 0 0}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line)}
+.box{border-left:4px solid var(--gold);background:#16130f;padding:12px 16px;border-radius:8px;margin:14px 0}
+.box h3{margin:0 0 6px;font-size:17px;color:var(--gold)}
+.box p,.box ul{margin:4px 0}
+.notif{max-width:504px}
+.ios ol{padding-left:22px;margin:6px 0}
+kbd{font:inherit;padding:1px 7px;border:1px solid var(--line);border-radius:6px;background:#100e0c}
+footer{color:var(--muted);font-size:14px;text-align:center;padding:10px 16px 30px}
+@media(max-width:760px){
+  ol.steps{grid-template-columns:1fr;gap:26px}
+  figure img{max-width:380px;margin:0 auto}
+  .st{min-height:0}
+  h1{font-size:27px}
+}
+
+section.space h2{margin-bottom:6px}.shot{display:grid;gap:18px;align-items:start}.shot img{width:100%;border-radius:12px;border:1px solid var(--line)}
+.shot.tel{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
+ol.marks{list-style:none;margin:0;padding:0;display:grid;gap:10px}ol.marks li{display:flex;gap:10px;align-items:flex-start}ol.marks span+span{padding-top:3px}
+@media(max-width:760px){.shot.tel{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><img src="../icons/icon-192.png" alt=""><b>Eternal Reapers · Wiki</b></header>
+<main>
+  <h1>Guide des officiers</h1>
+  <p class="lead">Tout ce que tu fais dans l'espace Officier, écran par écran. En haut : <b>Membres et groupes</b>, <b>Statistiques</b>, <b>Paramètres</b>.</p>
+  <nav class="tabs" aria-label="Guides"><a href="guide-membre.html">Membre</a><a href="guide-chef.html">Chef de guerre</a><a href="guide-officiers.html" aria-current="page" style="border-color:var(--gold);color:var(--gold)">Officiers</a><a href="installer-appli.html">Installer l'appli</a></nav>
+  <nav class="tabs" aria-label="Sommaire"><a href="#connexion">Se connecter</a><a href="#membres">Membres</a><a href="#groupes">Groupes</a><a href="#brouillon">Brouillon d'équipes</a><a href="#retour">Pseudo et retour</a><a href="#invitation">Message d'invitation</a><a href="#gdo">GdO par équipe</a><a href="#remontees">Remontées des chefs</a><a href="#bilan">Bilan</a><a href="#detail">Détail des présences</a><a href="#sante">Santé du clan</a><a href="#publication">Publication Discord</a><a href="#alliance">Alliance</a><a href="#autres">Les autres onglets</a><a href="#parametres">Paramètres du clan</a></nav>
+  <section class="space" id="connexion">
+    <h2>Se connecter</h2>
+    <p class="who">La même connexion sert pour les trois espaces.</p>
+    <div class="shot tel"><figure><a href="img/guide-connexion.png"><img loading="lazy" src="img/guide-connexion.png" alt="Écran « Se connecter » avec les zones numérotées"></a></figure>
+      <ol class="marks"><li><span class="num">1</span><span>Ton <b>pseudo</b> exactement comme dans le clan.</span></li><li><span class="num">2</span><span>Ton <b>mot de passe</b>. La toute première fois : le code reçu d'un officier (Pseudo-1234), puis tu choisis ton mot de passe.</span></li><li><span class="num">3</span><span>Entrer. Tu restes connecté sur cet appareil.</span></li><li><span class="num">4</span><span><b>Mot de passe oublié</b> : ton chef de guerre et les officiers sont prévenus, ils te donnent un nouveau code.</span></li></ol></div>
+  </section>
+  <section class="space" id="membres">
+    <h2>Membres : la liste du clan</h2>
+    <p class="who">Membres et groupes › Membres.</p>
+    <div class="shot"><figure><a href="img/guide-officiers-membres.png"><img loading="lazy" src="img/guide-officiers-membres.png" alt="Écran « Membres : la liste du clan » avec les zones numérotées"></a></figure>
+      <ol class="marks"><li><span class="num">1</span><span><b>Ajouter un membre</b> : pseudo et classe, puis envoie-lui son code.</span></li><li><span class="num">2</span><span><b>Accès à redonner</b> : joueurs qui ont oublié leur mot de passe. « Donner un nouveau code » ou « Écarter » si la demande est douteuse. N'envoie le code qu'au compte Discord que tu connais, ou en jeu.</span></li><li><span class="num">3</span><span>Chercher un pseudo, ou filtrer la liste avec le menu à côté.</span></li><li><span class="num">4</span><span>Rang et points d'Ombre, enregistrés dès la saisie.</span></li><li><span class="num">5</span><span><b>Générer un code</b> : nouveau code d'accès (l'ancien mot de passe est effacé, ses appareils sont déconnectés).</span></li><li><span class="num">6</span><span>Le crayon ouvre la fiche : équipe, reroll, notes des officiers, <b>retirer du clan</b>. Un membre retiré est déconnecté de son appli ; son historique est conservé.</span></li></ol></div>
+  </section>
+  <section class="space" id="groupes">
+    <h2>Groupes : les équipes et les chefs</h2>
+    <p class="who">Membres et groupes › Groupes. Tout est enregistré tout seul.</p>
+    <div class="shot"><figure><a href="img/guide-officiers-groupes.png"><img loading="lazy" src="img/guide-officiers-groupes.png" alt="Écran « Groupes : les équipes et les chefs » avec les zones numérotées"></a></figure>
+      <ol class="marks"><li><span class="num">1</span><span>Ajouter un joueur directement dans une équipe.</span></li><li><span class="num">2</span><span>La liste complète : attrape un joueur par la poignée ⠿ et glisse-le dans une équipe.</span></li><li><span class="num">3</span><span>Le <b>chef de bataille</b> de chaque bataille 25 contre 25.</span></li><li><span class="num">4</span><span>Une équipe : la couronne désigne son <b>chef de guerre</b>, ✕ retire le joueur du groupe (pas du clan).</span></li></ol></div>
+  </section>
+  <section class="space" id="brouillon">
+    <h2>Brouillon d'équipes</h2>
+    <p class="who">Pour préparer une nouvelle composition sans rien changer pour les membres.</p>
+    <div class="shot"><figure><a href="img/guide-officiers-brouillon.png"><img loading="lazy" src="img/guide-officiers-brouillon.png" alt="Écran « Brouillon d'équipes » avec les zones numérotées"></a></figure>
+      <ol class="marks"><li><span class="num">1</span><span>Appliquer le brouillon d'un coup, ou tout effacer.</span></li><li><span class="num">2</span><span>Effectif et résonance de chaque équipe proposée.</span></li><li><span class="num">3</span><span>Chercher un joueur, puis choisir son « équipe proposée » sur sa ligne.</span></li></ol></div>
+  </section>
+  <section class="space" id="retour">
+    <h2>Pseudo et retour : garder les données</h2>
+    <p class="who">Membres et groupes › Pseudo et retour. À utiliser au lieu de recréer une fiche.</p>
+    <div class="shot"><figure><a href="img/guide-officiers-retour.png"><img loading="lazy" src="img/guide-officiers-retour.png" alt="Écran « Pseudo et retour : garder les données » avec les zones numérotées"></a></figure>
+      <ol class="marks"><li><span class="num">1</span><span><b>Changement de pseudo</b> : choisis le joueur, écris le nouveau pseudo. Présences, réponses et mot de passe restent ; l'ancien pseudo reste reconnu à la connexion et sur les captures.</span></li><li><span class="num">2</span><span><b>Ancien membre qui revient</b> : sa fiche et son historique sont repris et il reçoit un nouveau code. Choisis ensuite son équipe.</span></li><li><span class="num">3</span><span><b>Deux fiches pour la même personne</b> (rajouté à neuf) : choisis l'ancienne fiche et la fiche à garder. Le nombre de présences à transférer s'affiche avant de valider. Cela ne s'annule pas depuis le site.</span></li></ol></div>
+  </section>
+  <section class="space" id="invitation">
+    <h2>Message d'invitation</h2>
+    <p class="who">Le texte envoyé avec le code.</p>
+    <div class="shot"><figure><a href="img/guide-officiers-invitation.png"><img loading="lazy" src="img/guide-officiers-invitation.png" alt="Écran « Message d'invitation » avec les zones numérotées"></a></figure>
+      <ol class="marks"><li><span class="num">1</span><span>Un message pour les membres, un pour les chefs de guerre.</span></li><li><span class="num">2</span><span>Le texte. Les mots entre accolades ({pseudo}, {lien}, {code}) sont remplacés automatiquement.</span></li><li><span class="num">3</span><span>Enregistre pour tous les officiers.</span></li></ol></div>
+  </section>
+  <section class="space" id="gdo">
+    <h2>GdO par équipe : suivre une guerre</h2>
+    <p class="who">Statistiques › GdO par équipe.</p>
+    <div class="shot"><figure><a href="img/guide-officiers-gdo.png"><img loading="lazy" src="img/guide-officiers-gdo.png" alt="Écran « GdO par équipe : suivre une guerre » avec les zones numérotées"></a></figure>
+      <ol class="marks"><li><span class="num">1</span><span>Choisir la soirée.</span></li><li><span class="num">2</span><span>Résultat de chaque bataille 25 contre 25 : Gagné ou Perdu (un second clic efface).</span></li><li><span class="num">3</span><span>Filtrer : équipes dont le tableau de présence est à compléter, complètes, ou toutes.</span></li><li><span class="num">4</span><span>Ouvre une équipe pour corriger les présences ou lire une capture d'écran.</span></li></ol></div>
+  </section>
+  <section class="space" id="remontees">
+    <h2>Remontées des chefs</h2>
+    <p class="who">Les remarques envoyées par les chefs de guerre après une soirée.</p>
+    <div class="shot"><figure><a href="img/guide-officiers-remontees.png"><img loading="lazy" src="img/guide-officiers-remontees.png" alt="Écran « Remontées des chefs » avec les zones numérotées"></a></figure>
+      <ol class="marks"><li><span class="num">1</span><span>Lire par soirée, ou voir les chiffres.</span></li><li><span class="num">2</span><span>Ne voir que ce qui est à traiter. Marque « lue » ou réponds : le chef voit ta réponse.</span></li></ol></div>
+  </section>
+  <section class="space" id="bilan">
+    <h2>Bilan : ce qu'il reste à faire</h2>
+    <p class="who">Statistiques › Bilan. Réservé aux officiers.</p>
+    <div class="shot"><figure><a href="img/guide-officiers-bilan.png"><img loading="lazy" src="img/guide-officiers-bilan.png" alt="Écran « Bilan : ce qu'il reste à faire » avec les zones numérotées"></a></figure>
+      <ol class="marks"><li><span class="num">1</span><span>La période observée.</span></li><li><span class="num">2</span><span>Copie un résumé à coller dans le salon des officiers.</span></li><li><span class="num">3</span><span><b>À faire</b> : tableaux non remplis, résultats manquants, accès à redonner, équipes sans chef. Chaque bouton mène au bon écran.</span></li><li><span class="num">4</span><span>Présence, absences sans prévenir et résultats par équipe.</span></li></ol></div>
+  </section>
+  <section class="space" id="detail">
+    <h2>Détail des présences</h2>
+    <p class="who">Statistiques › Détail. Présent, absent prévenu et absent sans prévenir.</p>
+    <div class="shot"><figure><a href="img/guide-officiers-detail.png"><img loading="lazy" src="img/guide-officiers-detail.png" alt="Écran « Détail des présences » avec les zones numérotées"></a></figure>
+      <ol class="marks"><li><span class="num">1</span><span>Filtrer par jour ou par date.</span></li><li><span class="num">2</span><span>Répartition des présences.</span></li><li><span class="num">3</span><span>Comparaison des équipes.</span></li></ol></div>
+  </section>
+  <section class="space" id="sante">
+    <h2>Santé du clan</h2>
+    <p class="who">Ce qui demande ton attention.</p>
+    <div class="shot"><figure><a href="img/guide-officiers-sante.png"><img loading="lazy" src="img/guide-officiers-sante.png" alt="Écran « Santé du clan » avec les zones numérotées"></a></figure>
+      <ol class="marks"><li><span class="num">1</span><span>Les quatre chiffres clés.</span></li><li><span class="num">2</span><span>Équipes incomplètes, en trop-plein ou sans chef.</span></li><li><span class="num">3</span><span>Qui a prévenu d'une absence.</span></li><li><span class="num">4</span><span>Aucune réponse ni présence depuis 3 semaines : à contacter.</span></li></ol></div>
+  </section>
+  <section class="space" id="publication">
+    <h2>Publication Discord</h2>
+    <p class="who">Préparer un message à coller sur Discord.</p>
+    <div class="shot"><figure><a href="img/guide-officiers-publication.png"><img loading="lazy" src="img/guide-officiers-publication.png" alt="Écran « Publication Discord » avec les zones numérotées"></a></figure>
+      <ol class="marks"><li><span class="num">1</span><span>Choisir un modèle (bilan de GdO, rappel…).</span></li><li><span class="num">2</span><span>Toucher une donnée l'ajoute au message ou l'enlève.</span></li><li><span class="num">3</span><span>Le texte, modifiable.</span></li><li><span class="num">4</span><span>Copie le message final, chiffres remplis.</span></li></ol></div>
+  </section>
+  <section class="space" id="alliance">
+    <h2>Alliance</h2>
+    <p class="who">Statistiques › Alliance.</p>
+    <div class="shot"><figure><a href="img/guide-officiers-alliance.png"><img loading="lazy" src="img/guide-officiers-alliance.png" alt="Écran « Alliance » avec les zones numérotées"></a></figure>
+      <ol class="marks"><li><span class="num">1</span><span>Nom de l'alliance.</span></li><li><span class="num">2</span><span>Points Immortel et Ombre de chaque clan, avec l'évolution depuis le dernier relevé.</span></li><li><span class="num">3</span><span>Ajouter un clan de l'alliance.</span></li></ol></div>
+  </section>
+  <section class="space" id="autres">
+    <h2>Les autres onglets</h2>
+    <p class="who"><b>Par compte</b> : un joueur et ses rerolls comptent une fois par soirée. <b>Joueurs alliés</b> : les renforts venus d'autres clans. <b>Historique</b> : qui a fait quoi sur le site. <b>Archive Excel</b> : les anciennes données importées.</p>
+  </section>
+  <section class="space" id="parametres">
+    <h2>Paramètres du clan</h2>
+    <p class="who">Les réglages valent pour tout le clan.</p>
+    <div class="shot"><figure><a href="img/guide-officiers-parametres.png"><img loading="lazy" src="img/guide-officiers-parametres.png" alt="Écran « Paramètres du clan » avec les zones numérotées"></a></figure>
+      <ol class="marks"><li><span class="num">1</span><span>Nommer le chef de clan et les officiers.</span></li><li><span class="num">2</span><span>Jours des Rites, semaines ouvertes aux réponses, verrouillage.</span></li><li><span class="num">3</span><span>Nom du clan, alliance, lien de contact, page publique.</span></li></ol></div>
+  </section>
+</main>
+<footer>Les noms des captures sont fictifs.</footer>
+</body>
+</html>

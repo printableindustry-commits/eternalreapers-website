@@ -131,6 +131,8 @@ Tous les chemins sont relatifs à eternalreapers-v2/. Mode binaire pour logo.png
        off-events.js
        placement.js
        off-members.js
+       off-transfer.js                (officiers : Membres › Pseudo et retour)
+       actions/transfer.php
        off-roles.js
        set-mcp.js
        set-notify.js
@@ -179,6 +181,11 @@ Tous les chemins sont relatifs à eternalreapers-v2/. Mode binaire pour logo.png
        wiki/img/officiers-1.png  wiki/img/officiers-2.png  wiki/img/officiers-3.png
        wiki/img/notif-installee.png
      Lien à donner aux membres : https://<domaine>/eternalreapers-v2/wiki/installer-appli.html
+
+  2.6d Guides avec captures encadrées (menu Profil › Aide ; noms fictifs, aucune donnée)
+       wiki/guide-membre.html         wiki/guide-chef.html         wiki/guide-officiers.html
+       tous les wiki/img/guide-*.png  (mode binaire)
+       À refaire à chaque écran modifié :  python tests/wiki/build.py  (contenu : tests/wiki/guide.py ; rien à envoyer de tests/)
 
   2.7  Les trois pages, EN DERNIER (elles chargent les nouveaux fichiers en ?v=7.7)
        index.html
