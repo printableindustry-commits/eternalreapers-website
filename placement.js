@@ -58,7 +58,7 @@ function placementTeams(v,ctx){
           <div class="plv-mlist" data-x="mlist"></div>
         </div>
       </aside>
-      <div class="plv-main"><section class="card plv-bat" data-x="bat" aria-label="Chefs de bataille"></section>
+      <div class="plv-main"><p class="hint plv-25" data-x="intro">Guerre des ombres en <b>25 contre 25</b> dès le 24 décembre : chaque bataille réunit trois équipes de 8, plus son chef de bataille (le 25<sup>e</sup>).</p>
       <div class="plv-grid" data-x="teams"></div></div>
     </div>`;
   const list=$('.plv-list',v), mlist=$('[data-x=mlist]',v), grid=$('[data-x=teams]',v), form=$('[data-x=new]',v);
@@ -88,20 +88,15 @@ function placementTeams(v,ctx){
     $('[data-x=count]',v).textContent=`${rows.length} affiché${rows.length>1?'s':''} · ${a.length} membre${a.length>1?'s':''}, dont ${none} sans équipe`;
     $('[data-x=hcount]',v).textContent=`${a.length} · ${none} sans équipe`;
   }
-  /** Chefs de bataille (GdO en 25 contre 25) : un par niveau, choisi dans ses trois équipes. */
-  function drawBattles(){
-    const box=$('[data-x=bat]',v), list=D().battles||[];
-    box.hidden=!list.length;if(!list.length)return;
-    box.innerHTML=`<div class="plv-bh"><h2 class="ct">Chefs de bataille</h2><span class="muted">25 contre 25, dès le 24 décembre : le 25<sup>e</sup> joueur, il gère les trois équipes de sa bataille.</span></div>
-      <div class="plv-bl">${list.map(x=>{
-        const ms=act().filter(m=>(m.team||'').startsWith(x.b+'.')).sort((a,b)=>a.team.localeCompare(b.team)||byName(a,b)), n=ms.length;
-        return `<label class="plv-b"><span><b>Bataille ${esc(x.b)}</b><small class="plv-cnt${n<25?' low':n>25?' high':''}">${n}/25</small></span>
-          <select data-bat="${esc(x.b)}" aria-label="Chef de la bataille ${esc(x.b)}"><option value="">Pas de chef</option>${ms.map(m=>`<option value="${esc(m.id)}"${m.id===x.leader?' selected':''}>${esc(m.n)} · ${esc(m.team)}</option>`).join('')}</select></label>`}).join('')}</div>`;
+  /** En-tête d'un bloc de 25 : effectif et chef de bataille, choisi parmi les joueurs des trois équipes. */
+  function battleHead(x){
+    const ms=act().filter(m=>(m.team||'').startsWith(x.b+'.')).sort((a,b)=>a.team.localeCompare(b.team)||byName(a,b)), n=ms.length;
+    return `<header class="plv-bh"><h2 class="ct">Bataille ${esc(x.b)}</h2><small class="plv-cnt${n<25?' low':n>25?' high':''}" title="25 joueurs par bataille">${n}/25</small>
+      <label class="plv-b"><span>Chef de bataille</span><select data-bat="${esc(x.b)}" aria-label="Chef de la bataille ${esc(x.b)}"><option value="">Pas de chef</option>${ms.map(m=>`<option value="${esc(m.id)}"${m.id===x.leader?' selected':''}>${esc(m.n)} · ${esc(m.team)}</option>`).join('')}</select></label></header>`;
   }
   function drawBoard(){
-    drawBattles();
     const q=norm(PLV.q.trim()), free=act().filter(m=>!m.team).sort(byName);
-    grid.innerHTML=teams().map(x=>{
+    const card=x=>{
       const l=lead(x.t), ms=inTeam(x.t).sort((a,b)=>(b.id===l)-(a.id===l)||byName(a,b)), n=ms.length, sz=ER2.teamSize(D(),x.t);
       return `<section class="team plv-team" data-t="${esc(x.t)}" data-drop="${esc(x.t)}">
         <h3><span class="plv-tn">Équipe ${esc(x.t)}${x.name?`<span class="plv-gn">${esc(x.name)}</span>`:''}</span><small class="plv-cnt${n<sz?' low':n>sz?' high':''}" title="${sz===8?'8 joueurs par équipe':'8 joueurs et le chef de bataille'}">${n}/${sz}</small><button type="button" class="plv-edit" data-a="editTeam" title="Modifier le nom et le chef" aria-label="Modifier l'équipe ${esc(x.t)}">✎</button></h3>
@@ -113,7 +108,14 @@ function placementTeams(v,ctx){
           <option value="">${free.length?'＋ Ajouter un membre sans équipe…':'Aucun membre sans équipe'}</option>
           ${free.map(m=>`<option value="${esc(m.id)}">${esc(m.n)} – ${esc(CLASSES[m.c]||'')}</option>`).join('')}</select></div>
       </section>`;
-    }).join('');
+    };
+    // Format 25 contre 25 : un bloc par bataille (8, 4, 2, 1), ses trois équipes dedans
+    const battles=D().battles||[], of=x=>battles.find(b=>x.t.startsWith(b.b+'.'));
+    const rest=teams().filter(x=>!of(x));
+    $('[data-x=intro]',v).hidden=!battles.length;
+    grid.innerHTML=battles.map(b=>{const l=teams().filter(x=>of(x)===b);
+      return l.length?`<section class="plv-battle" data-b="${esc(b.b)}" aria-label="Bataille ${esc(b.b)}">${battleHead(b)}<div class="plv-bteams">${l.map(card).join('')}</div></section>`:''}).join('')
+      +(rest.length?`<div class="plv-bteams">${rest.map(card).join('')}</div>`:'');
   }
   const applyFold=()=>{list.classList.toggle('folded',!!PLV.fold);$('[data-x=fold]',v).setAttribute('aria-expanded',String(!PLV.fold))};
   /** Redessine sans perdre le défilement de la liste ni le champ en cours de saisie (src : champ qui vient d'être enregistré). */

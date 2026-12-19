@@ -233,12 +233,14 @@
 
 /* chefs de bataille (GdO en 25 contre 25) */
 .plv-main{min-width:0}
-.plv-bat{margin:0 0 14px;padding:12px 16px}
-.plv-bh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:8px}
-.plv-bh .ct{margin:0;font-size:17px}
-.plv-bh .muted{font-size:13px}
-.plv-bl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px}
-.plv-b{display:flex;flex-direction:column;gap:4px;min-width:0}
-.plv-b>span{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:13.5px}
-.plv-b select{width:100%;min-width:0}
-@media(max-width:1199px){.plv-bl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Format 25 contre 25 : un bloc par bataille */
+.plv-25{margin:0 0 12px}
+.plv-grid{grid-template-columns:minmax(0,1fr)}
+.plv-battle{min-width:0;border:2px solid var(--gold);border-radius:14px;padding:10px}
+.plv-bh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 10px;padding:0 2px}
+.plv-bh .ct{margin:0;font-size:20px}
+.plv-b{display:flex;align-items:center;gap:8px;margin-left:auto;min-width:0}
+.plv-b span{font-size:13px;color:var(--muted);white-space:nowrap}
+.plv-b select{min-width:0;max-width:220px}
+.plv-bteams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(410px,100%),1fr));gap:12px;min-width:0}
+@media(max-width:759px){.plv-battle{padding:6px}.plv-b{margin-left:0;width:100%}.plv-b select{flex:1;max-width:none}}

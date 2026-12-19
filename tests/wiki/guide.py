@@ -27,8 +27,8 @@ OFFICIER = ('guide-officiers', 'Guide des officiers',
   ('groupes', 'Groupes : les équipes et les chefs', 'Membres et groupes › Groupes. Tout est enregistré tout seul.', O('members/groups', 1100, [
       ('input[name=n]', 'Ajouter un joueur directement dans une équipe.'),
       ('h2~Membres du clan^', 'La liste complète : attrape un joueur par la poignée ⠿ et glisse-le dans une équipe.'),
-      ('h2~Chefs de bataille^', 'Le <b>chef de bataille</b> de chaque bataille 25 contre 25.'),
-      ('h3~8.1^', 'Une équipe : la couronne désigne son <b>chef de guerre</b>, ✕ retire le joueur du groupe (pas du clan).')])),
+      ('.plv-bh', 'Un bloc par <b>bataille 25 contre 25</b> (8, 4, 2, 1) : son effectif sur 25 et son <b>chef de bataille</b>.'),
+      ('.plv-team', 'Une des trois équipes de la bataille : la couronne désigne son <b>chef de guerre</b>, ✕ retire le joueur du groupe (pas du clan).')])),
   ('brouillon', 'Brouillon d\'équipes', 'Pour préparer une nouvelle composition sans rien changer pour les membres.', O('members/draft', 1000, [
       ('button~Rien à appliquer+button~Tout effacer', 'Appliquer le brouillon d\'un coup, ou tout effacer.'),
       ('h2~Bilan par équipe^', 'Effectif et résonance de chaque équipe proposée.'),
